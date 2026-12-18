@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     const body = await readJson(request, 96 * 1024);
     const { id, elo, color, result, pgn } = body;
     const mode = body.mode ?? DEFAULT_GAME_MODE;
-    if (!isGameMode(mode)) throw new ApiError(400, "Choose a supported game mode.");
+    if (!isGameMode(mode) || mode !== 'teddychess') throw new ApiError(400, "Choose a supported game mode.");
     if ((body.opponentType !== undefined && body.opponentType !== "teddy") || body.roomId !== undefined) {
       throw new ApiError(400, "Online games are saved automatically by their room.");
     }

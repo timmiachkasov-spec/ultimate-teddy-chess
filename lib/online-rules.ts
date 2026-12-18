@@ -1,4 +1,6 @@
 import { Chess, type Color, type Move, type Square } from 'chess.js';
+import type { GameMode } from './game-modes.ts';
+import { createVariant, playVariant, setupSwap, readyVariant, squareIndex, viewVariant, type VariantState } from './variant-rules.ts';
 import type { OnlineAction, OnlineMove } from './online-types.ts';
 
 export const MAX_ROOM_PLIES = 800;
@@ -9,6 +11,8 @@ export const MAX_ROOM_REQUEST_ID_LENGTH = 128;
 export type RoomGameState = {
   status: 'waiting' | 'playing' | 'finished' | 'cancelled';
   pgn: string;
+  variant?: VariantState;
+  setupRevision?: {w:number;b:number};
   result: '1-0' | '0-1' | '1/2-1/2' | null;
   reason: string | null;
   drawOffer: Color | null;
@@ -39,24 +43,26 @@ const winnerResult = (color: Color): '1-0' | '0-1' => color === 'w' ? '1-0' : '0
 const bytes = (value: string): number => new TextEncoder().encode(value).byteLength;
 
 /** Treat request bodies as untrusted. Never accept a board, actor, or result from a client. */
-export function parseOnlineAction(input: unknown): OnlineAction {
+export function parseOnlineAction(input: unknown, mode:GameMode='teddychess'): OnlineAction {
   const invalid = (message = 'Invalid game action.'): never => { throw new OnlineRulesError('INVALID_ACTION', message, 400); };
   if (!input || typeof input !== 'object' || Array.isArray(input)) return invalid();
   const value = input as Record<string, unknown>;
   if (!requestIdIsValid(value.requestId)) return invalid('A valid request ID is required.');
   if (!Number.isSafeInteger(value.expectedRevision) || (value.expectedRevision as number) < 0) return invalid('A valid room revision is required.');
   const base = { requestId: value.requestId, expectedRevision: value.expectedRevision as number };
-  const allowed = value.type === 'move'
+  const allowed = value.type === 'move' || value.type === 'swap'
     ? new Set(['type', 'from', 'to', 'promotion', 'expectedRevision', 'requestId'])
     : new Set(['type', 'expectedRevision', 'requestId']);
   if (Object.keys(value).some(key => !allowed.has(key))) return invalid('Unexpected game action fields.');
-  if (value.type === 'move') {
-    if (typeof value.from !== 'string' || !/^[a-h][1-8]$/.test(value.from)
-      || typeof value.to !== 'string' || !/^[a-h][1-8]$/.test(value.to) || value.from === value.to) return invalid('Choose valid source and destination squares.');
+  if (value.type === 'move' || value.type === 'swap') {
+    const square=mode==='xiangqi'?/^[a-i][0-9]$/:/^[a-h][1-8]$/;
+    if (typeof value.from !== 'string' || !square.test(value.from)
+      || typeof value.to !== 'string' || !square.test(value.to) || value.from === value.to) return invalid('Choose valid source and destination squares.');
     if (value.promotion !== undefined && (typeof value.promotion !== 'string' || !/^[qrbn]$/.test(value.promotion))) return invalid('Choose a queen, rook, bishop, or knight for promotion.');
+    if (value.type === 'swap') { if (value.promotion !== undefined) return invalid(); return { type: 'swap', from:value.from, to:value.to, ...base }; }
     return { type: 'move', from: value.from, to: value.to, ...(value.promotion === undefined ? {} : { promotion: value.promotion as string }), ...base };
   }
-  if (value.type === 'resign' || value.type === 'offer-draw' || value.type === 'accept-draw'
+  if (value.type === 'ready' || value.type === 'resign' || value.type === 'offer-draw' || value.type === 'accept-draw'
     || value.type === 'decline-draw' || value.type === 'cancel') return { type: value.type, ...base };
   return invalid();
 }
@@ -108,7 +114,8 @@ function publicPlayerName(value: string): string {
   return value;
 }
 
-export function createRoomState(): RoomGameState {
+export function createRoomState(mode: GameMode = 'teddychess'): RoomGameState {
+  if(mode!=='teddychess')return {status:'waiting',pgn:'',variant:createVariant(mode),result:null,reason:null,drawOffer:null,recentRequests:[]};
   const game = new Chess();
   game.setHeader('Event', 'TeddyChess online');
   game.setHeader('Site', 'Ultimate Teddy Chess');
@@ -119,6 +126,7 @@ export function createRoomState(): RoomGameState {
 export function startRoomGame(state: RoomGameState, players: { white: string; black: string }): RoomGameState {
   assertState(state);
   if (state.status !== 'waiting') throw new OnlineRulesError('ALREADY_STARTED', 'This room is no longer waiting for a player.');
+  if(state.variant)return {...state,status:'playing',...(state.variant.mode==='secret'?{setupRevision:{w:1,b:1}}:{})};
   const { game } = loadGame(state);
   game.setHeader('White', publicPlayerName(players.white));
   game.setHeader('Black', publicPlayerName(players.black));
@@ -154,9 +162,11 @@ function finish(state: RoomGameState, game: Chess, result: Finished): RoomGameSt
 export function applyRoomAction(state: RoomGameState, actorColor: Color, input: OnlineAction, hostColor: Color): RoomGameState {
   assertState(state);
   if (!isColor(actorColor) || !isColor(hostColor)) throw new OnlineRulesError('INVALID_ACTION', 'A valid player color is required.', 403);
-  const action = parseOnlineAction(input);
+  const action = parseOnlineAction(input,state.variant?.mode??'teddychess');
   if (hasRoomRequest(state, actorColor, action.requestId)) return state;
   if (state.status === 'finished' || state.status === 'cancelled') throw new OnlineRulesError('GAME_FINISHED', 'This game has already ended.');
+  if(state.variant)return applyVariantAction(state,actorColor,action,hostColor);
+  if(action.type==='ready'||action.type==='swap')throw new OnlineRulesError('INVALID_ACTION','This mode has no setup phase.',400);
   const { game, history } = loadGame(state);
   let next: RoomGameState;
   if (action.type === 'cancel') {
@@ -196,7 +206,28 @@ export function applyRoomAction(state: RoomGameState, actorColor: Color, input: 
 }
 
 /** Public board/history only: no user IDs, legal-move hints, evaluations, or bot data. */
-export function roomPosition(state: RoomGameState): { fen: string; pgn: string; moves: OnlineMove[] } {
+function applyVariantAction(state:RoomGameState,actor:Color,action:OnlineAction,host:Color):RoomGameState {
+ let v=state.variant!,next={...state};
+ const fail=(msg:string):never=>{throw new OnlineRulesError('ILLEGAL_MOVE',msg,400);};
+ if(action.type==='cancel'){
+  if(actor!==host||state.status!=='waiting')return fail('Only the host can cancel an unopened room.');
+  next={...next,status:'cancelled',reason:'Cancelled by the host'};
+ }else{
+  if(state.status!=='playing')return fail('Wait for your opponent to join.');
+  try{
+   if(action.type==='swap')v=setupSwap(v,actor,squareIndex(v.mode,action.from),squareIndex(v.mode,action.to));
+   else if(action.type==='ready')v=readyVariant(v,actor);
+   else if(action.type==='move'){if(v.turn!==actor)return fail('Wait for your opponent’s move.');v=playVariant(v,{from:squareIndex(v.mode,action.from),to:squareIndex(v.mode,action.to),promotion:action.promotion as import('./variant-rules.ts').Kind|undefined});next.drawOffer=next.drawOffer===actor?actor:null;}
+   else if(action.type==='resign')v={...v,result:winnerResult(opposite(actor)),reason:colorName(actor)+' resigned'};
+   else if(action.type==='offer-draw'){if(next.drawOffer!==null)return fail('A draw offer is already pending.');next.drawOffer=actor;}
+   else {if(!next.drawOffer||next.drawOffer===actor)return fail('No opponent draw offer to answer.');next.drawOffer=null;if(action.type==='accept-draw')v={...v,result:'1/2-1/2',reason:'Draw by agreement'};}
+  }catch(e){if(e instanceof OnlineRulesError)throw e;return fail(e instanceof Error?e.message:'Invalid action.');}
+  if(v.result){next={...next,status:'finished',result:v.result as RoomGameState['result'],reason:v.reason,drawOffer:null,pgn:JSON.stringify({mode:v.mode,board:v.board,history:v.history.map(m=>[m.from,m.to,m.color]),result:v.result})};}
+ }
+ return {...next,variant:v,recentRequests:[...state.recentRequests.slice(-(MAX_RECENT_ROOM_REQUESTS-1)),{id:action.requestId,actor}]};
+}
+export function roomPosition(state: RoomGameState, viewer:Color='w'): { fen: string; pgn: string; moves: OnlineMove[]; variant?: import('./variant-rules.ts').VariantView } {
+  if(state.variant){const v=viewVariant(state.variant,viewer,state.status==='finished');return {fen:'variant:'+state.variant.mode,pgn:state.status==='finished'?state.pgn:'',variant:v,moves:v.history.map(m=>({from:m.from,to:m.to,color:m.color,san:m.san,piece:'?',uci:m.from+m.to,fen:'',beforeFen:''}))};}
   const { game, history } = loadGame(state);
   return {
     fen: game.fen(), pgn: serialize(game),

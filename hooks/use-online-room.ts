@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Color } from 'chess.js';
-import type { GameMode } from '@/lib/game-modes';
+import { isGameMode, type GameMode } from '@/lib/game-modes';
 import type { OnlineAction, OnlineRoom, OnlineRoomSummary } from '@/lib/online-types';
 
 const STORAGE_KEY = 'ultimate-teddy.online-room';
@@ -10,7 +10,7 @@ const CODE = /^[A-Z0-9]{8}$/;
 export const normalizeRoomCode = (value: string) => value.toUpperCase().replace(/[\s-]/g, '');
 export type OnlineConnection = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'offline' | 'account';
 export type OnlineIntent = { type: 'move'; from: string; to: string; promotion?: string }
-  | { type: 'resign' | 'offer-draw' | 'accept-draw' | 'decline-draw' | 'cancel' };
+  | { type: 'swap'; from:string; to:string } | { type: 'ready' | 'resign' | 'offer-draw' | 'accept-draw' | 'decline-draw' | 'cancel' };
 type Snapshot = { code: string; revision: number; fen: string };
 type ClientError = { message: string; kind: 'connection' | 'action' | 'uncertain' };
 type Mutation = { id: number; epoch: number; view: number; identity: string; controller: AbortController };
@@ -22,7 +22,7 @@ class RoomRequestError extends Error {
 function isRoomSummary(value: unknown): value is OnlineRoomSummary {
   if (!value || typeof value !== 'object') return false;
   const room = value as OnlineRoomSummary;
-  return typeof room.code === 'string' && CODE.test(room.code) && room.mode === 'teddychess'
+  return typeof room.code === 'string' && CODE.test(room.code) && isGameMode(room.mode)
     && ['waiting', 'playing', 'finished', 'cancelled'].includes(room.status)
     && Number.isSafeInteger(room.revision) && room.revision >= 0
     && ['w', 'b'].includes(room.yourColor);

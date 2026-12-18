@@ -107,7 +107,7 @@ class OnlineService {
 
   private dto(row: RoomRow): OnlineRoom {
     const state = parseState(row);
-    return { ...this.summary(row, state), ...roomPosition(state) };
+    return { ...this.summary(row, state), ...roomPosition(state,this.summary(row,state).yourColor) };
   }
 
   async list(): Promise<OnlineRoomSummary[]> {
@@ -151,7 +151,7 @@ class OnlineService {
       if (count.rows[0].total >= MAX_WAITING_ROOMS) {
         throw new RoomApiError(429, 'ROOM_LIMIT', 'You already have three open invitations. Join or cancel one before creating another.');
       }
-      const state = createRoomState();
+      const state = createRoomState(body.mode as GameMode);
       for (let attempt = 0; attempt < 5; attempt++) {
         const inserted = await client.query<RoomRow>(`INSERT INTO online_rooms
           (id, code, mode, host_user_id, host_name, host_color, status, state_json, revision, created_at, updated_at, expires_at)
@@ -192,8 +192,8 @@ class OnlineService {
 
   private actionPayload(action: OnlineAction): string {
     // Revision is deliberately excluded: an accepted retry is still the same action.
-    return action.type === 'move'
-      ? JSON.stringify({ type: action.type, from: action.from, to: action.to, promotion: action.promotion ?? null })
+    return action.type === 'move' || action.type === 'swap'
+      ? JSON.stringify({ type: action.type, from: action.from, to: action.to, promotion: action.type==='move'?action.promotion??null:null })
       : JSON.stringify({ type: action.type });
   }
 
@@ -223,22 +223,28 @@ class OnlineService {
 
   async act(rawCode: unknown, body: Record<string, unknown>): Promise<OnlineRoom> {
     const code = normalizeRoomCode(rawCode);
-    const action = parseOnlineAction(body);
-    const payload = this.actionPayload(action);
     return withTransaction(async client => {
       // All writers lock this row before reading the ledger or state. Concurrent
       // retries see the committed winner, including its durable request entry.
       const row = await this.find(code, client, true);
       this.assertMember(row);
+      const action=parseOnlineAction(body,row.mode);
+      const payload=this.actionPayload(action);
       if (await this.acceptedRequest(client, row, action, payload)) return this.dto(row);
       this.assertOpen(row);
-      if (action.expectedRevision !== row.revision) {
+      const actorColor = row.host_user_id === this.account.user_id ? row.host_color : otherColor(row.host_color);
+      const prior=parseState(row);
+      // The two secret setups commute. Permit a revision changed only by the
+      // opponent, never silently reorder swaps from two devices of the same player.
+      const independentSetup=(action.type==='swap'||action.type==='ready')&&prior.variant?.phase==='setup'
+        &&action.expectedRevision<row.revision&&action.expectedRevision>=(prior.setupRevision?.[actorColor]??row.revision);
+      if (action.expectedRevision !== row.revision && !independentSetup) {
         throw new RoomApiError(409, 'STALE_REVISION', 'The room changed. Your board has been refreshed; try your action again.', this.dto(row));
       }
-      const actorColor = row.host_user_id === this.account.user_id ? row.host_color : otherColor(row.host_color);
-      const state = applyRoomAction(parseState(row), actorColor, action, row.host_color);
+      let state = applyRoomAction(prior, actorColor, action, row.host_color);
       const now = Date.now();
       const nextRevision = row.revision + 1;
+      if(action.type==='swap'||action.type==='ready')state={...state,setupRevision:{...(prior.setupRevision??{w:row.revision,b:row.revision}),[actorColor]:nextRevision}};
       const expiry = state.status === 'waiting' ? Number(row.expires_at) : now + ACTIVE_ROOM_LIFETIME;
       const updated = await client.query<RoomRow>(`UPDATE online_rooms SET state_json = $1::jsonb, status = $2,
         revision = $3, updated_at = $4, expires_at = $5 WHERE id = $6 AND revision = $7 AND expires_at > $4 RETURNING *`,

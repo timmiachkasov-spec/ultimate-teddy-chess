@@ -1,0 +1,12 @@
+# UTC variants update
+
+All existing TeddyChess accounts, room codes, standard games, and database tables remain compatible. Variants use the existing server-authoritative room persistence and request ledger; there is no database migration. Variant online finished matches have a saved result and final room board; the original chess replay/PGN analyzer is not used for nonstandard rules.
+
+- **TeddyChess 960:** bishops on opposite colors, king between rooks, mirrored back ranks. Select the king and then the intended rook to castle. 
+- **Secret Identity:** back-rank swaps only; pawns stay in their normal rows. Once both players lock in, the game starts. During play the server returns opposing pieces as question marks, not their true identities. Castling is off. The final board is revealed after the match. The legal moves/check feedback may permit players to infer information. Two players can independently swap or lock in without a conflicting revision; same-player actions still use revision checking.
+- **Trapdoor:** one ring is removed after every 12 plies (each player's individual move counts as one). A king on the removed ring loses, or both kings falling is a draw. Pawns promote at the current far edge. Castling uses king-to-rook selection until the first ring falls.
+- **Xiang-Qi:** 9×10 intersections, palace, river, cannon screen, horse-leg blocking, elephant-eye blocking, facing-general rule, and loss if no legal move. Threefold repetition and the common UTC move limits are used as simplified draw rules rather than a full tournament perpetual-check/chase adjudicator.
+
+Classic online moves receive local asynchronous Stockfish ratings for the latest move. They never block sending moves. Variant badges are lightweight, provisional checks (not Stockfish analysis); secret play does not disclose tactical ratings/identities before the reveal. Variant practice has an experimental strength slider and manual Teddy turn with a one-second pause. Variant practice does not yet save into account history.
+
+Verification: existing standard rule groups; variant rule groups including all 960 distinct starting layouts; production PostgreSQL variant room/account-history integration; two independent Chromium processes playing and saving each mode. Test scripts: `node scripts/check-variant-rules.mjs`, `npm run test:rules`, and `scripts/check-variant-integration.mjs` (requires isolated local PostgreSQL and a production build).

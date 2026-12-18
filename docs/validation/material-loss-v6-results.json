@@ -1,0 +1,218 @@
+{
+  "generatedAt": "2026-12-18T16:27:50.691Z",
+  "ratingVersion": 6,
+  "scope": "Exact bundled WASM, default quick review, independently legal material-loss continuations.",
+  "passed": 3,
+  "failed": 0,
+  "records": [
+    {
+      "id": "hanging-queen-quick",
+      "pass": true,
+      "milliseconds": 938,
+      "verifiedLine": [
+        "Qd6",
+        "Rxd6",
+        "Kf2",
+        "Ke7"
+      ],
+      "verifiedMaterialChange": -9,
+      "category": "blunder",
+      "quality": "blunder",
+      "version": 6,
+      "loss": 1242,
+      "bestMove": "d2h6",
+      "explanation": "Qd6 leaves White at a serious disadvantage. Qh6 gives better chances. A strong reply is Rxd6. Provisional quick review. A deeper review may change this rank.",
+      "confidence": "medium",
+      "depth": 17,
+      "outcomeLoss": 79.96,
+      "decisionImpact": 78.46350197834788,
+      "boundaryReviewed": false,
+      "quickReview": true,
+      "consequence": "losing-position",
+      "material": {
+        "change": -10,
+        "bestChange": 0,
+        "plies": 12,
+        "settled": false
+      },
+      "bestSan": "Qh6",
+      "playedSan": "Qd6",
+      "alternatives": [
+        {
+          "uci": "d2h6",
+          "san": "Qh6",
+          "cp": 490,
+          "mate": null
+        },
+        {
+          "uci": "d2c3",
+          "san": "Qc3",
+          "cp": 487,
+          "mate": null
+        },
+        {
+          "uci": "d2g5",
+          "san": "Qg5",
+          "cp": 437,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "Qh6",
+        "Re7+",
+        "Kd2",
+        "Rd7+",
+        "Ke3",
+        "Re7+"
+      ],
+      "playedLine": [
+        "Qd6",
+        "Rxd6",
+        "Ke2",
+        "Rd4",
+        "Ke3",
+        "Rc4"
+      ]
+    },
+    {
+      "id": "losing-queen-for-rook-trade-quick",
+      "pass": true,
+      "milliseconds": 936,
+      "verifiedLine": [
+        "Qxd7+",
+        "Kxd7",
+        "Kd2",
+        "Ke6"
+      ],
+      "verifiedMaterialChange": -4,
+      "category": "blunder",
+      "quality": "blunder",
+      "version": 6,
+      "loss": 503,
+      "bestMove": "d2h6",
+      "explanation": "Qxd7+ gives up material in the checked line. Qh6 avoids that loss. A strong reply is Kxd7. Provisional quick review. A deeper review may change this rank.",
+      "confidence": "medium",
+      "depth": 18,
+      "outcomeLoss": 36.44,
+      "decisionImpact": 34.937186543617145,
+      "boundaryReviewed": false,
+      "quickReview": true,
+      "consequence": "material-loss",
+      "material": {
+        "change": -4,
+        "bestChange": 0,
+        "plies": 12,
+        "settled": true
+      },
+      "bestSan": "Qh6",
+      "playedSan": "Qxd7+",
+      "alternatives": [
+        {
+          "uci": "d2h6",
+          "san": "Qh6",
+          "cp": 503,
+          "mate": null
+        },
+        {
+          "uci": "d2c3",
+          "san": "Qc3",
+          "cp": 477,
+          "mate": null
+        },
+        {
+          "uci": "d2g5",
+          "san": "Qg5",
+          "cp": 452,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "Qh6",
+        "Rf7",
+        "Ke2",
+        "Re7+",
+        "Kd2",
+        "Rd7+"
+      ],
+      "playedLine": [
+        "Qxd7+",
+        "Kxd7",
+        "Ke2",
+        "Ke6",
+        "Kf3",
+        "Kf5"
+      ]
+    },
+    {
+      "id": "hanging-knight-with-pawn-recapture-quick",
+      "pass": true,
+      "milliseconds": 921,
+      "verifiedLine": [
+        "Nh3",
+        "gxh3",
+        "gxh3",
+        "Nf6",
+        "d4",
+        "d5"
+      ],
+      "verifiedMaterialChange": -2,
+      "category": "blunder",
+      "quality": "blunder",
+      "version": 6,
+      "loss": 638,
+      "bestMove": "e2e4",
+      "explanation": "Nh3 gives up material in the checked line. e4 avoids that loss. A strong reply is gxh3. Provisional quick review. A deeper review may change this rank.",
+      "confidence": "medium",
+      "depth": 14,
+      "outcomeLoss": 43.95,
+      "decisionImpact": 42.45046474273141,
+      "boundaryReviewed": false,
+      "quickReview": true,
+      "consequence": "material-loss",
+      "material": {
+        "change": -3,
+        "bestChange": 0,
+        "plies": 12,
+        "settled": true
+      },
+      "bestSan": "e4",
+      "playedSan": "Nh3",
+      "alternatives": [
+        {
+          "uci": "e2e4",
+          "san": "e4",
+          "cp": 44,
+          "mate": null
+        },
+        {
+          "uci": "c2c4",
+          "san": "c4",
+          "cp": 41,
+          "mate": null
+        },
+        {
+          "uci": "d2d4",
+          "san": "d4",
+          "cp": 30,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "e4",
+        "d5",
+        "exd5",
+        "c6",
+        "d4",
+        "cxd5"
+      ],
+      "playedLine": [
+        "Nh3",
+        "gxh3",
+        "gxh3",
+        "Nf6",
+        "d4",
+        "d5"
+      ]
+    }
+  ]
+}

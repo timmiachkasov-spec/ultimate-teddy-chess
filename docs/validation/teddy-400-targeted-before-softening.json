@@ -1,0 +1,142 @@
+{
+  "phase": "before-user-specific-400-softening",
+  "purpose": "Inspect whether 400 leaves tactical chances; not an Elo calibration and not evidence that it is easier than the published bot.",
+  "strengthSourceSha256": "a9b18222e7da49701f98361e42314d49e8d6da69bb2c1750672b7d0254918997",
+  "method": "64 choices per position. Each decision used seededRandom(Math.imul(i+1,2654435761)>>>0), i=0..63. Fixed-node deterministic search results were cached within each position; all sampling and priors ran anew. Deep scores are the app chooser guard, not an independent rating oracle.",
+  "notes": "The published-vs-current comparison subsequently found the current400 stronger, prompting a separate user-specific weakening. This diagnostic is preserved as pre-change evidence.",
+  "positions": [
+    {
+      "id": "quiet-italian",
+      "count": 64,
+      "depths": [
+        1,
+        1,
+        9
+      ],
+      "choices": [
+        {
+          "move": "c1f4",
+          "count": 10,
+          "guardLossCp": 636
+        },
+        {
+          "move": "b3f7",
+          "count": 10,
+          "guardLossCp": 646
+        },
+        {
+          "move": "f3e5",
+          "count": 9,
+          "guardLossCp": 545
+        },
+        {
+          "move": "c1e3",
+          "count": 6,
+          "guardLossCp": 22
+        },
+        {
+          "move": "c1d2",
+          "count": 6,
+          "guardLossCp": 40
+        },
+        {
+          "move": "c1g5",
+          "count": 5,
+          "guardLossCp": 33
+        },
+        {
+          "move": "c1h6",
+          "count": 5,
+          "guardLossCp": 603
+        },
+        {
+          "move": "h2h3",
+          "count": 4,
+          "guardLossCp": 3
+        },
+        {
+          "move": "b1d2",
+          "count": 3,
+          "guardLossCp": 0
+        },
+        {
+          "move": "g2g3",
+          "count": 3,
+          "guardLossCp": 89
+        },
+        {
+          "move": "d3d4",
+          "count": 2,
+          "guardLossCp": 51
+        },
+        {
+          "move": "c3c4",
+          "count": 1,
+          "guardLossCp": 109
+        }
+      ],
+      "guardLossAtLeast500Cp": 34
+    },
+    {
+      "id": "scholars-mate-threat",
+      "sanHistory": [
+        "e4",
+        "e5",
+        "Bc4",
+        "Nc6",
+        "Qh5"
+      ],
+      "count": 64,
+      "depths": [
+        1,
+        1,
+        11
+      ],
+      "choices": [
+        {
+          "move": "d7d5",
+          "count": 25,
+          "guardLossCp": 215,
+          "guardMate": null
+        },
+        {
+          "move": "g8h6",
+          "count": 22,
+          "guardLossCp": 44,
+          "guardMate": null
+        },
+        {
+          "move": "g7g6",
+          "count": 11,
+          "guardLossCp": 0,
+          "guardMate": null
+        },
+        {
+          "move": "f8e7",
+          "count": 3,
+          "guardLossCp": null,
+          "guardMate": -1
+        },
+        {
+          "move": "g8f6",
+          "count": 1,
+          "guardLossCp": null,
+          "guardMate": -1
+        },
+        {
+          "move": "d7d6",
+          "count": 1,
+          "guardLossCp": null,
+          "guardMate": -1
+        },
+        {
+          "move": "b7b6",
+          "count": 1,
+          "guardLossCp": null,
+          "guardMate": -1
+        }
+      ],
+      "allowsMateInOne": 6
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+CREATE INDEX "auth_rate_limits_window_start" ON "auth_rate_limits" USING btree ("window_start");

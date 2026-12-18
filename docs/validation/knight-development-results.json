@@ -1,0 +1,427 @@
+{
+  "ratingVersion": 4,
+  "engine": "Bundled Stockfish 19 lite single-thread WASM",
+  "review": "Standard live-game review, no deep-review override",
+  "scope": "Four positions; six normal knight moves and one move allowing immediate checkmate. This does not claim that every developing move is good.",
+  "passed": 7,
+  "failed": 0,
+  "records": [
+    {
+      "position": "initial-white",
+      "prior": [],
+      "move": "g1f3",
+      "pass": true,
+      "milliseconds": 1069,
+      "category": "well-known",
+      "quality": "good",
+      "version": 4,
+      "loss": 14,
+      "bestMove": "e2e4",
+      "explanation": "Nf3 is a named book move in Réti / Zukertort Opening. Nf3 is close to the best move, e4, and keeps a similar outlook.",
+      "confidence": "medium",
+      "depth": 17,
+      "outcomeLoss": 1.29,
+      "bestSan": "e4",
+      "playedSan": "Nf3",
+      "opening": "Réti / Zukertort Opening",
+      "development": {
+        "piece": "knight",
+        "from": "g1",
+        "to": "f3"
+      },
+      "alternatives": [
+        {
+          "uci": "e2e4",
+          "san": "e4",
+          "cp": 35,
+          "mate": null
+        },
+        {
+          "uci": "d2d4",
+          "san": "d4",
+          "cp": 26,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "d4",
+        "exd4"
+      ],
+      "playedLine": [
+        "Nf3",
+        "d5",
+        "d4",
+        "e6",
+        "c4",
+        "Nf6"
+      ]
+    },
+    {
+      "position": "initial-white",
+      "prior": [],
+      "move": "b1c3",
+      "pass": true,
+      "milliseconds": 1398,
+      "category": "well-known",
+      "quality": "neutral",
+      "version": 4,
+      "loss": 40,
+      "bestMove": "e2e4",
+      "explanation": "Nc3 is a named book move in Van Geet Opening. Nc3 is playable. e4 is a little more precise.",
+      "confidence": "high",
+      "depth": 16,
+      "outcomeLoss": 3.68,
+      "bestSan": "e4",
+      "playedSan": "Nc3",
+      "opening": "Van Geet Opening",
+      "development": {
+        "piece": "knight",
+        "from": "b1",
+        "to": "c3"
+      },
+      "alternatives": [
+        {
+          "uci": "e2e4",
+          "san": "e4",
+          "cp": 38,
+          "mate": null
+        },
+        {
+          "uci": "d2d4",
+          "san": "d4",
+          "cp": 24,
+          "mate": null
+        },
+        {
+          "uci": "g1f3",
+          "san": "Nf3",
+          "cp": 23,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nf6",
+        "Nc3",
+        "Nc6"
+      ],
+      "playedLine": [
+        "Nc3",
+        "d5",
+        "d4",
+        "Nf6",
+        "Bf4",
+        "a6"
+      ]
+    },
+    {
+      "position": "after-e4-black",
+      "prior": [
+        "e2e4"
+      ],
+      "move": "b8c6",
+      "pass": true,
+      "milliseconds": 2325,
+      "category": "well-known",
+      "quality": "good",
+      "version": 4,
+      "loss": 5,
+      "bestMove": "e7e5",
+      "explanation": "Nc6 is a named book move in Nimzowitsch Defense. Nc6 is close to the best move, e5, and keeps a similar outlook.",
+      "confidence": "high",
+      "depth": 16,
+      "outcomeLoss": 0.46,
+      "bestSan": "e5",
+      "playedSan": "Nc6",
+      "opening": "Nimzowitsch Defense",
+      "development": {
+        "piece": "knight",
+        "from": "b8",
+        "to": "c6"
+      },
+      "alternatives": [
+        {
+          "uci": "e7e5",
+          "san": "e5",
+          "cp": -24,
+          "mate": null
+        },
+        {
+          "uci": "e7e6",
+          "san": "e6",
+          "cp": -29,
+          "mate": null
+        },
+        {
+          "uci": "c7c5",
+          "san": "c5",
+          "cp": -38,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "e5",
+        "Nf3",
+        "Nc6",
+        "d4",
+        "exd4",
+        "Nxd4"
+      ],
+      "playedLine": [
+        "Nc6",
+        "d4",
+        "d5",
+        "e5",
+        "Bf5",
+        "Nf3"
+      ]
+    },
+    {
+      "position": "after-e4-black",
+      "prior": [
+        "e2e4"
+      ],
+      "move": "g8f6",
+      "pass": true,
+      "milliseconds": 1425,
+      "category": "well-known",
+      "quality": "good",
+      "version": 4,
+      "loss": 24,
+      "bestMove": "e7e5",
+      "explanation": "Nf6 is a named book move in Alekhine Defense. Nf6 is close to the best move, e5, and keeps a similar outlook.",
+      "confidence": "high",
+      "depth": 17,
+      "outcomeLoss": 2.19,
+      "bestSan": "e5",
+      "playedSan": "Nf6",
+      "opening": "Alekhine Defense",
+      "development": {
+        "piece": "knight",
+        "from": "g8",
+        "to": "f6"
+      },
+      "alternatives": [
+        {
+          "uci": "e7e5",
+          "san": "e5",
+          "cp": -32,
+          "mate": null
+        },
+        {
+          "uci": "c7c5",
+          "san": "c5",
+          "cp": -38,
+          "mate": null
+        },
+        {
+          "uci": "e7e6",
+          "san": "e6",
+          "cp": -38,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "e5",
+        "Nf3",
+        "Nc6",
+        "d4",
+        "exd4",
+        "Nxd4"
+      ],
+      "playedLine": [
+        "Nf6",
+        "e5",
+        "Nd5",
+        "d4",
+        "d6",
+        "c4"
+      ]
+    },
+    {
+      "position": "after-d4-black",
+      "prior": [
+        "d2d4"
+      ],
+      "move": "b8c6",
+      "pass": true,
+      "milliseconds": 2446,
+      "category": "well-known",
+      "quality": "neutral",
+      "version": 4,
+      "loss": 44,
+      "bestMove": "d7d5",
+      "explanation": "Nc6 is a named book move in Mikenas Defense. Nc6 is playable. d5 is a little more precise.",
+      "confidence": "high",
+      "depth": 17,
+      "outcomeLoss": 4.02,
+      "bestSan": "d5",
+      "playedSan": "Nc6",
+      "opening": "Mikenas Defense",
+      "development": {
+        "piece": "knight",
+        "from": "b8",
+        "to": "c6"
+      },
+      "alternatives": [
+        {
+          "uci": "d7d5",
+          "san": "d5",
+          "cp": -24,
+          "mate": null
+        },
+        {
+          "uci": "g8f6",
+          "san": "Nf6",
+          "cp": -24,
+          "mate": null
+        },
+        {
+          "uci": "e7e6",
+          "san": "e6",
+          "cp": -30,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "d5",
+        "c4",
+        "e6",
+        "Nc3",
+        "Nf6",
+        "Bg5"
+      ],
+      "playedLine": [
+        "Nc6",
+        "d5",
+        "Ne5",
+        "f4",
+        "Ng6",
+        "f5"
+      ]
+    },
+    {
+      "position": "after-d4-black",
+      "prior": [
+        "d2d4"
+      ],
+      "move": "g8f6",
+      "pass": true,
+      "milliseconds": 10,
+      "category": "well-known",
+      "quality": "good",
+      "version": 4,
+      "loss": 1,
+      "bestMove": "d7d5",
+      "explanation": "Nf6 is a named book move in Indian Defense. Nf6 is close to the best move, d5, and keeps a similar outlook.",
+      "confidence": "high",
+      "depth": 17,
+      "outcomeLoss": 0.09,
+      "bestSan": "d5",
+      "playedSan": "Nf6",
+      "opening": "Indian Defense",
+      "development": {
+        "piece": "knight",
+        "from": "g8",
+        "to": "f6"
+      },
+      "alternatives": [
+        {
+          "uci": "d7d5",
+          "san": "d5",
+          "cp": -22,
+          "mate": null
+        },
+        {
+          "uci": "e7e6",
+          "san": "e6",
+          "cp": -29,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "d5",
+        "c4",
+        "e6",
+        "Nc3",
+        "Nf6",
+        "Bg5"
+      ],
+      "playedLine": [
+        "Nf6",
+        "c4",
+        "e6",
+        "Nc3",
+        "Bb4",
+        "Bd2"
+      ]
+    },
+    {
+      "position": "scholars-mate-threat-black",
+      "prior": [
+        "e2e4",
+        "e7e5",
+        "f1c4",
+        "b8c6",
+        "d1h5"
+      ],
+      "move": "g8f6",
+      "pass": true,
+      "milliseconds": 2354,
+      "category": "blunder",
+      "quality": "blunder",
+      "version": 4,
+      "loss": 0,
+      "bestMove": "g7g6",
+      "explanation": "Nf6 allows a forced mate beginning with Qxf7#. g6 resists better.",
+      "confidence": "high",
+      "depth": 18,
+      "outcomeLoss": 53.4,
+      "bestSan": "g6",
+      "playedSan": "Nf6",
+      "development": {
+        "piece": "knight",
+        "from": "g8",
+        "to": "f6"
+      },
+      "alternatives": [
+        {
+          "uci": "g7g6",
+          "san": "g6",
+          "cp": 37,
+          "mate": null
+        },
+        {
+          "uci": "d8e7",
+          "san": "Qe7",
+          "cp": 4,
+          "mate": null
+        },
+        {
+          "uci": "d8f6",
+          "san": "Qf6",
+          "cp": -17,
+          "mate": null
+        }
+      ],
+      "bestLine": [
+        "g6",
+        "Qf3",
+        "Nf6",
+        "Ne2",
+        "Na5",
+        "d3"
+      ],
+      "playedLine": [
+        "Nf6",
+        "Qxf7#"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "startedAt": "2026-12-18T19:23:43.895Z",
+  "runtime": "v24.24.0",
+  "sourceHashes": {
+    "lib/auth-security.ts": "c966624ae20101f36ec34274b8864350efa424bc1e93da2d7e818910ae910cb7",
+    "lib/auth.ts": "c1148188e1e73691967d6f6424439f1012ca5aa0a41c8cc4ea0562d6d059e8a2",
+    "scripts/check-render-auth.mjs": "25960d6a790fee294a3f50a852d97ed682d81382dbb5255ed38b51f162e0083f"
+  },
+  "scope": "Cryptographic primitives and input/session boundaries; live routes and database transactions are separate integration checks.",
+  "references": [
+    "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+    "https://nodejs.org/api/crypto.html"
+  ],
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "password policy permits long Unicode phrases without trimming or character-class rules",
+      "passed": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "password hash agrees with independent Node scrypt at the OWASP 32 MiB profile",
+      "passed": true,
+      "elapsedMs": 1142
+    },
+    {
+      "name": "equal passwords receive distinct random salts and hashes",
+      "passed": true,
+      "elapsedMs": 525
+    },
+    {
+      "name": "missing or malformed hashes fail closed without accepting database-supplied KDF costs",
+      "passed": true,
+      "elapsedMs": 1073
+    },
+    {
+      "name": "expensive password work is bounded and recovers after overload",
+      "passed": true,
+      "elapsedMs": 569
+    },
+    {
+      "name": "session tokens are canonical random 32-byte values and only their domain-separated hashes persist",
+      "passed": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "recovery codes preserve case, allow surrounding whitespace, and compare only full hashes",
+      "passed": true,
+      "elapsedMs": 0
+    },
+    {
+      "name": "production cookies are Secure HttpOnly same-site host-only with server-aligned expiry",
+      "passed": true,
+      "elapsedMs": 0
+    },
+    {
+      "name": "request session parsing rejects forged Sites identity and invalid cookie encodings",
+      "passed": true,
+      "elapsedMs": 2
+    },
+    {
+      "name": "throttle keys hide subjects and separate operations and deployment secrets",
+      "passed": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "network hints cannot override account identity or choose caller-supplied forwarding prefixes",
+      "passed": true,
+      "elapsedMs": 4
+    },
+    {
+      "name": "missing or short AUTH_SECRET fails closed",
+      "passed": true,
+      "elapsedMs": 0
+    },
+    {
+      "name": "auth sources remain unchanged while measuring",
+      "passed": true,
+      "elapsedMs": 2
+    }
+  ]
+}

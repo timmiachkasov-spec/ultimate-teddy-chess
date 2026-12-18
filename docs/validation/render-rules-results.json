@@ -1,0 +1,122 @@
+{
+  "generatedAt": "2026-12-18T19:26:40.157Z",
+  "scope": "Pure authoritative TeddyChess room rules; server identity/CAS/persistence are separate integration checks.",
+  "sources": {
+    "lib/online-rules.ts": "26e4edb85fd27aa1ccdc7840c92be0d1c0696d49dead25ad2fa67ae09a11c3bb",
+    "scripts/check-online-rules.mjs": "6ea4774e8b0825fb86eb9cd4b3dbd30ced8115e807e19893fd78324f901ebaea"
+  },
+  "passed": 22,
+  "failed": 0,
+  "records": [
+    {
+      "id": "waiting rooms start once with public player names and immutable inputs",
+      "pass": true,
+      "milliseconds": 10
+    },
+    {
+      "id": "only the current player can make a legal move with their own piece",
+      "pass": true,
+      "milliseconds": 10
+    },
+    {
+      "id": "pinned pieces cannot expose their king",
+      "pass": true,
+      "milliseconds": 9
+    },
+    {
+      "id": "castling moves king and rook for both colors and queenside",
+      "pass": true,
+      "milliseconds": 36
+    },
+    {
+      "id": "castling through check or after losing rights is rejected",
+      "pass": true,
+      "milliseconds": 9
+    },
+    {
+      "id": "en passant removes the passed pawn and remains available through a non-move action",
+      "pass": true,
+      "milliseconds": 10
+    },
+    {
+      "id": "expired or king-exposing en passant is rejected",
+      "pass": true,
+      "milliseconds": 8
+    },
+    {
+      "id": "promotion requires a legal piece and supports underpromotion for both colors",
+      "pass": true,
+      "milliseconds": 5
+    },
+    {
+      "id": "queen promotion that stalemates is drawn; rook promotion can continue",
+      "pass": true,
+      "milliseconds": 3
+    },
+    {
+      "id": "checkmate finishes with the correct result and finished games are immune",
+      "pass": true,
+      "milliseconds": 6
+    },
+    {
+      "id": "checkmate takes precedence over the fifty-move draw counter",
+      "pass": true,
+      "milliseconds": 5
+    },
+    {
+      "id": "stalemate and insufficient material automatically draw",
+      "pass": true,
+      "milliseconds": 3
+    },
+    {
+      "id": "full saved history triggers automatic threefold repetition",
+      "pass": true,
+      "milliseconds": 12
+    },
+    {
+      "id": "only the opponent can accept or decline a draw offer",
+      "pass": true,
+      "milliseconds": 2
+    },
+    {
+      "id": "a sender move preserves their offer and an opponent move declines it",
+      "pass": true,
+      "milliseconds": 2
+    },
+    {
+      "id": "either player can resign independent of whose turn it is",
+      "pass": true,
+      "milliseconds": 1
+    },
+    {
+      "id": "only the host can cancel, and only while the room is waiting",
+      "pass": true,
+      "milliseconds": 1
+    },
+    {
+      "id": "duplicate request IDs are per actor and return the current snapshot without replay",
+      "pass": true,
+      "milliseconds": 2
+    },
+    {
+      "id": "the recent-request window stays bounded without changing chess history",
+      "pass": true,
+      "milliseconds": 18
+    },
+    {
+      "id": "action parsing rejects client boards, spoofed colors, malformed revisions and oversized IDs",
+      "pass": true,
+      "milliseconds": 0
+    },
+    {
+      "id": "persisted PGN, result, request and history bounds fail closed",
+      "pass": true,
+      "milliseconds": 161
+    },
+    {
+      "id": "public position output contains only board state and verified move history",
+      "pass": true,
+      "milliseconds": 5
+    }
+  ]
+}

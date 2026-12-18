@@ -1,0 +1,96 @@
+{
+  "startedAt": "2026-12-18T19:25:13.001Z",
+  "runtime": "v24.24.0",
+  "scope": "Real production Next HTTP routes with an isolated, temporary, loopback PostgreSQL database. No production service or user records.",
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "origin, JSON type, size, field, and password checks reject invalid writes before accounts exist",
+      "passed": true,
+      "elapsedMs": 71
+    },
+    {
+      "name": "anonymous and forged Sites identity headers cannot authenticate a visitor",
+      "passed": true,
+      "elapsedMs": 10
+    },
+    {
+      "name": "registration persists salted credentials and hashed tokens with a production host cookie",
+      "passed": true,
+      "elapsedMs": 372
+    },
+    {
+      "name": "case-insensitive username collisions roll back the entire registration transaction",
+      "passed": true,
+      "elapsedMs": 319
+    },
+    {
+      "name": "login accepts username case differences and issues independent server sessions",
+      "passed": true,
+      "elapsedMs": 252
+    },
+    {
+      "name": "wrong passwords and unknown accounts return the same safe error and no cookie",
+      "passed": true,
+      "elapsedMs": 524
+    },
+    {
+      "name": "logout revokes the exact server session and rejects cross-origin logout",
+      "passed": true,
+      "elapsedMs": 39
+    },
+    {
+      "name": "server session expiry is enforced even when a client replays its cookie",
+      "passed": true,
+      "elapsedMs": 248
+    },
+    {
+      "name": "accounts and current sessions survive a real server process restart",
+      "passed": true,
+      "elapsedMs": 722
+    },
+    {
+      "name": "recovery rotates its one-time code and password while revoking every old session",
+      "passed": true,
+      "elapsedMs": 763
+    },
+    {
+      "name": "two simultaneous recovery requests can redeem one code only once",
+      "passed": true,
+      "elapsedMs": 278
+    },
+    {
+      "name": "a password verified before recovery cannot create a stale session after recovery commits",
+      "passed": true,
+      "elapsedMs": 949
+    },
+    {
+      "name": "the account session cap prunes old sessions without interrupting the latest login",
+      "passed": true,
+      "elapsedMs": 2532
+    },
+    {
+      "name": "concurrent attempts cannot bypass the atomic per-account throttle and restart preserves it",
+      "passed": true,
+      "elapsedMs": 942
+    },
+    {
+      "name": "auth source files remain unchanged during the live integration run",
+      "passed": true,
+      "elapsedMs": 1
+    }
+  ],
+  "sourceHashes": {
+    "lib/auth.ts": "c1148188e1e73691967d6f6424439f1012ca5aa0a41c8cc4ea0562d6d059e8a2",
+    "lib/auth-security.ts": "c966624ae20101f36ec34274b8864350efa424bc1e93da2d7e818910ae910cb7",
+    "lib/server-validation.ts": "07ccba842b771abdfd890b47a02054d5b4dc76f7a1268f03b4ca8f7c83bdee4d",
+    "db/index.ts": "4b34571deba3c3693ef01435945a23131e67b421538e3456cf9d3250f99c744e",
+    "app/api/auth/register/route.ts": "b8abce57abfd57c6f1e0f643a5ccf5ee13e38165322d6659b292131647281aa9",
+    "app/api/auth/login/route.ts": "3a74b6bfd2f7d5d84b2ecdb3d672fff965fd16a2ee9acaa7af438c48ee772f58",
+    "app/api/auth/logout/route.ts": "b058f69e3da7f8bcf800fa286fbab8e1f7a85b24ed36ff8d53efd20019b23073",
+    "app/api/auth/recover/route.ts": "71684df79998ad4bb99bc21f34ac64eb6b505a45938a4332b2d25e37cd86c8d7",
+    "scripts/check-render-auth-integration.mjs": "2032487fad4072b46729718e5b867df250cd199873a35852396a85079c088e3a"
+  },
+  "finishedAt": "2026-12-18T19:25:22.102Z"
+}

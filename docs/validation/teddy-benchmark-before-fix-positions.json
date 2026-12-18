@@ -1,0 +1,3848 @@
+{
+  "generatedAt": "2026-12-18T10:21:50.167Z",
+  "phase": "positions",
+  "engine": "Bundled Stockfish 19 lite single-thread WASM",
+  "interpretation": "A small reproducible diagnostic suite for this app. Slider numbers are requested/approximate strengths, not measured human, FIDE, Chess.com, or Lichess ratings.",
+  "reproducibility": "Fixed positions, paired colors, fixed node budgets, recorded seeds. Custom novice sampling is seeded. Native Stockfish UCI weakening uses internal clock-seeded randomness and is not bitwise reproducible.",
+  "oracle": "Independent full-strength UCI client with fresh hash, common-root scores and typed mate/WDL. Same binary/evaluation as the app; does not use app labels, caches, or move selection.",
+  "levels": [
+    200,
+    800,
+    1200,
+    1320,
+    1600,
+    2000,
+    2400
+  ],
+  "seeds": [
+    20261218,
+    20261219
+  ],
+  "maxPlies": 140,
+  "failures": [],
+  "positions": {
+    "cases": [
+      {
+        "id": "quiet-italian",
+        "theme": "quiet maneuvering",
+        "fen": "r1bq1rk1/bpp2ppp/p1np1n2/4p3/4P3/1BPP1N2/PP3PPP/RNBQR1K1 w - - 2 9",
+        "context": {
+          "playedMoves": [
+            "e2e4",
+            "e7e5",
+            "g1f3",
+            "b8c6",
+            "f1c4",
+            "f8c5",
+            "c2c3",
+            "g8f6",
+            "d2d3",
+            "d7d6",
+            "e1g1",
+            "e8g8",
+            "f1e1",
+            "a7a6",
+            "c4b3",
+            "c5a7"
+          ]
+        },
+        "side": "w",
+        "referenceDepth": 16,
+        "referenceNodes": 1440000,
+        "referenceBest": {
+          "move": "b1d2",
+          "cp": 19,
+          "mate": null,
+          "depth": 16,
+          "line": [
+            "b1d2",
+            "h7h6",
+            "d2f1",
+            "f8e8",
+            "h2h3",
+            "c8e6",
+            "c1e3",
+            "a7e3",
+            "f1e3",
+            "d6d5",
+            "e4d5",
+            "f6d5",
+            "e3d5",
+            "e6d5",
+            "d3d4",
+            "d5b3",
+            "d1b3",
+            "e5d4",
+            "e1e8",
+            "d8e8",
+            "b3b7",
+            "d4c3",
+            "b2c3"
+          ],
+          "wdl": {
+            "win": 38,
+            "draw": 953,
+            "loss": 9
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "b3f7",
+            "milliseconds": 274,
+            "reference": {
+              "cp": -593,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 0,
+                "loss": 1000
+              }
+            },
+            "expectedScoreLoss": 0.5145,
+            "centipawnLoss": 612,
+            "balancedCentipawnLoss": 600
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "b1d2",
+            "milliseconds": 210,
+            "reference": {
+              "cp": 19,
+              "mate": null,
+              "wdl": {
+                "win": 38,
+                "draw": 953,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "c1g5",
+            "milliseconds": 221,
+            "reference": {
+              "cp": -10,
+              "mate": null,
+              "wdl": {
+                "win": 12,
+                "draw": 961,
+                "loss": 27
+              }
+            },
+            "expectedScoreLoss": 0.022,
+            "centipawnLoss": 29,
+            "balancedCentipawnLoss": 29
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "b1d2",
+            "milliseconds": 251,
+            "reference": {
+              "cp": 19,
+              "mate": null,
+              "wdl": {
+                "win": 38,
+                "draw": 953,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "c1g5",
+            "milliseconds": 347,
+            "reference": {
+              "cp": -10,
+              "mate": null,
+              "wdl": {
+                "win": 12,
+                "draw": 961,
+                "loss": 27
+              }
+            },
+            "expectedScoreLoss": 0.022,
+            "centipawnLoss": 29,
+            "balancedCentipawnLoss": 29
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "b1d2",
+            "milliseconds": 303,
+            "reference": {
+              "cp": 19,
+              "mate": null,
+              "wdl": {
+                "win": 38,
+                "draw": 953,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "c1g5",
+            "milliseconds": 252,
+            "reference": {
+              "cp": -10,
+              "mate": null,
+              "wdl": {
+                "win": 12,
+                "draw": 961,
+                "loss": 27
+              }
+            },
+            "expectedScoreLoss": 0.022,
+            "centipawnLoss": 29,
+            "balancedCentipawnLoss": 29
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "c1g5",
+            "milliseconds": 212,
+            "reference": {
+              "cp": -10,
+              "mate": null,
+              "wdl": {
+                "win": 12,
+                "draw": 961,
+                "loss": 27
+              }
+            },
+            "expectedScoreLoss": 0.022,
+            "centipawnLoss": 29,
+            "balancedCentipawnLoss": 29
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "h2h3",
+            "milliseconds": 381,
+            "reference": {
+              "cp": 19,
+              "mate": null,
+              "wdl": {
+                "win": 38,
+                "draw": 953,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "c1g5",
+            "milliseconds": 356,
+            "reference": {
+              "cp": -10,
+              "mate": null,
+              "wdl": {
+                "win": 12,
+                "draw": 961,
+                "loss": 27
+              }
+            },
+            "expectedScoreLoss": 0.022,
+            "centipawnLoss": 29,
+            "balancedCentipawnLoss": 29
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "d1e2",
+            "milliseconds": 548,
+            "reference": {
+              "cp": -4,
+              "mate": null,
+              "wdl": {
+                "win": 16,
+                "draw": 963,
+                "loss": 21
+              }
+            },
+            "expectedScoreLoss": 0.017,
+            "centipawnLoss": 23,
+            "balancedCentipawnLoss": 23
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "b3c2",
+            "milliseconds": 569,
+            "reference": {
+              "cp": 1,
+              "mate": null,
+              "wdl": {
+                "win": 19,
+                "draw": 963,
+                "loss": 18
+              }
+            },
+            "expectedScoreLoss": 0.014,
+            "centipawnLoss": 18,
+            "balancedCentipawnLoss": 18
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "h2h3",
+            "milliseconds": 736,
+            "reference": {
+              "cp": 19,
+              "mate": null,
+              "wdl": {
+                "win": 38,
+                "draw": 953,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "h2h3",
+            "milliseconds": 721,
+            "reference": {
+              "cp": 19,
+              "mate": null,
+              "wdl": {
+                "win": 38,
+                "draw": 953,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          }
+        ],
+        "milliseconds": 8814
+      },
+      {
+        "id": "quiet-italian-black-mirror",
+        "theme": "quiet maneuvering",
+        "fen": "rnbqr1k1/pp3ppp/1bpp1n2/4p3/4P3/P1NP1N2/BPP2PPP/R1BQ1RK1 b - - 2 9",
+        "context": {
+          "playedMoves": [
+            "e7e5",
+            "e2e4",
+            "g8f6",
+            "b1c3",
+            "f8c5",
+            "f1c4",
+            "c7c6",
+            "g1f3",
+            "d7d6",
+            "d2d3",
+            "e8g8",
+            "e1g1",
+            "f8e8",
+            "a2a3",
+            "c5b6",
+            "c4a2"
+          ],
+          "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+        },
+        "side": "b",
+        "referenceDepth": 15,
+        "referenceNodes": 1260000,
+        "referenceBest": {
+          "move": "b8d7",
+          "cp": 23,
+          "mate": null,
+          "depth": 15,
+          "line": [
+            "b8d7",
+            "f1e1",
+            "d7f8",
+            "h2h3",
+            "h7h6",
+            "c1e3",
+            "b6c7",
+            "d3d4",
+            "e5d4",
+            "d1d4",
+            "c8e6",
+            "a2e6",
+            "e8e6",
+            "a1d1"
+          ],
+          "wdl": {
+            "win": 44,
+            "draw": 948,
+            "loss": 8
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "b6f2",
+            "milliseconds": 244,
+            "reference": {
+              "cp": -588,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 0,
+                "loss": 1000
+              }
+            },
+            "expectedScoreLoss": 0.518,
+            "centipawnLoss": 611,
+            "balancedCentipawnLoss": 600
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "b8d7",
+            "milliseconds": 259,
+            "reference": {
+              "cp": 23,
+              "mate": null,
+              "wdl": {
+                "win": 44,
+                "draw": 948,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "c8e6",
+            "milliseconds": 260,
+            "reference": {
+              "cp": 0,
+              "mate": null,
+              "wdl": {
+                "win": 18,
+                "draw": 964,
+                "loss": 18
+              }
+            },
+            "expectedScoreLoss": 0.018,
+            "centipawnLoss": 23,
+            "balancedCentipawnLoss": 23
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "b8d7",
+            "milliseconds": 285,
+            "reference": {
+              "cp": 23,
+              "mate": null,
+              "wdl": {
+                "win": 44,
+                "draw": 948,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "c8e6",
+            "milliseconds": 247,
+            "reference": {
+              "cp": 0,
+              "mate": null,
+              "wdl": {
+                "win": 18,
+                "draw": 964,
+                "loss": 18
+              }
+            },
+            "expectedScoreLoss": 0.018,
+            "centipawnLoss": 23,
+            "balancedCentipawnLoss": 23
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "b8d7",
+            "milliseconds": 239,
+            "reference": {
+              "cp": 23,
+              "mate": null,
+              "wdl": {
+                "win": 44,
+                "draw": 948,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "d6d5",
+            "milliseconds": 192,
+            "reference": {
+              "cp": -24,
+              "mate": null,
+              "wdl": {
+                "win": 7,
+                "draw": 946,
+                "loss": 47
+              }
+            },
+            "expectedScoreLoss": 0.038,
+            "centipawnLoss": 47,
+            "balancedCentipawnLoss": 47
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "d6d5",
+            "milliseconds": 190,
+            "reference": {
+              "cp": -24,
+              "mate": null,
+              "wdl": {
+                "win": 7,
+                "draw": 946,
+                "loss": 47
+              }
+            },
+            "expectedScoreLoss": 0.038,
+            "centipawnLoss": 47,
+            "balancedCentipawnLoss": 47
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "h7h6",
+            "milliseconds": 355,
+            "reference": {
+              "cp": 20,
+              "mate": null,
+              "wdl": {
+                "win": 39,
+                "draw": 953,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0.0025,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "b6c7",
+            "milliseconds": 367,
+            "reference": {
+              "cp": -5,
+              "mate": null,
+              "wdl": {
+                "win": 15,
+                "draw": 963,
+                "loss": 22
+              }
+            },
+            "expectedScoreLoss": 0.0215,
+            "centipawnLoss": 28,
+            "balancedCentipawnLoss": 28
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "c8e6",
+            "milliseconds": 518,
+            "reference": {
+              "cp": 0,
+              "mate": null,
+              "wdl": {
+                "win": 18,
+                "draw": 964,
+                "loss": 18
+              }
+            },
+            "expectedScoreLoss": 0.018,
+            "centipawnLoss": 23,
+            "balancedCentipawnLoss": 23
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "a7a5",
+            "milliseconds": 431,
+            "reference": {
+              "cp": 2,
+              "mate": null,
+              "wdl": {
+                "win": 20,
+                "draw": 963,
+                "loss": 17
+              }
+            },
+            "expectedScoreLoss": 0.0165,
+            "centipawnLoss": 21,
+            "balancedCentipawnLoss": 21
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "h7h6",
+            "milliseconds": 491,
+            "reference": {
+              "cp": 20,
+              "mate": null,
+              "wdl": {
+                "win": 39,
+                "draw": 953,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0.0025,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "b6c7",
+            "milliseconds": 569,
+            "reference": {
+              "cp": -5,
+              "mate": null,
+              "wdl": {
+                "win": 15,
+                "draw": 963,
+                "loss": 22
+              }
+            },
+            "expectedScoreLoss": 0.0215,
+            "centipawnLoss": 28,
+            "balancedCentipawnLoss": 28
+          }
+        ],
+        "milliseconds": 7624
+      },
+      {
+        "id": "quiet-queens-gambit",
+        "theme": "quiet development",
+        "fen": "rnbq1rk1/p1p1bpp1/1p2pn1p/3p4/2PP3B/2N1PN2/PP3PPP/R2QKB1R w KQ - 0 8",
+        "context": {
+          "playedMoves": [
+            "d2d4",
+            "d7d5",
+            "c2c4",
+            "e7e6",
+            "b1c3",
+            "g8f6",
+            "c1g5",
+            "f8e7",
+            "e2e3",
+            "e8g8",
+            "g1f3",
+            "h7h6",
+            "g5h4",
+            "b7b6"
+          ]
+        },
+        "side": "w",
+        "referenceDepth": 16,
+        "referenceNodes": 1440000,
+        "referenceBest": {
+          "move": "d1b3",
+          "cp": 21,
+          "mate": null,
+          "depth": 16,
+          "line": [
+            "d1b3",
+            "c8b7",
+            "h4f6",
+            "e7f6",
+            "c4d5",
+            "e6d5",
+            "f1e2",
+            "f8e8",
+            "h2h4",
+            "c7c5",
+            "d4c5",
+            "b8d7",
+            "c5b6",
+            "d7c5",
+            "b3c2"
+          ],
+          "wdl": {
+            "win": 42,
+            "draw": 950,
+            "loss": 8
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "c3d5",
+            "milliseconds": 280,
+            "reference": {
+              "cp": -485,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 0,
+                "loss": 1000
+              }
+            },
+            "expectedScoreLoss": 0.517,
+            "centipawnLoss": 506,
+            "balancedCentipawnLoss": 506
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "c4d5",
+            "milliseconds": 277,
+            "reference": {
+              "cp": 14,
+              "mate": null,
+              "wdl": {
+                "win": 32,
+                "draw": 957,
+                "loss": 11
+              }
+            },
+            "expectedScoreLoss": 0.0065,
+            "centipawnLoss": 7,
+            "balancedCentipawnLoss": 7
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "h4f6",
+            "milliseconds": 259,
+            "reference": {
+              "cp": 13,
+              "mate": null,
+              "wdl": {
+                "win": 30,
+                "draw": 959,
+                "loss": 11
+              }
+            },
+            "expectedScoreLoss": 0.0075,
+            "centipawnLoss": 8,
+            "balancedCentipawnLoss": 8
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "f1d3",
+            "milliseconds": 282,
+            "reference": {
+              "cp": 5,
+              "mate": null,
+              "wdl": {
+                "win": 22,
+                "draw": 963,
+                "loss": 15
+              }
+            },
+            "expectedScoreLoss": 0.0135,
+            "centipawnLoss": 16,
+            "balancedCentipawnLoss": 16
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "h4f6",
+            "milliseconds": 210,
+            "reference": {
+              "cp": 13,
+              "mate": null,
+              "wdl": {
+                "win": 30,
+                "draw": 959,
+                "loss": 11
+              }
+            },
+            "expectedScoreLoss": 0.0075,
+            "centipawnLoss": 8,
+            "balancedCentipawnLoss": 8
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "f1d3",
+            "milliseconds": 260,
+            "reference": {
+              "cp": 5,
+              "mate": null,
+              "wdl": {
+                "win": 22,
+                "draw": 963,
+                "loss": 15
+              }
+            },
+            "expectedScoreLoss": 0.0135,
+            "centipawnLoss": 16,
+            "balancedCentipawnLoss": 16
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "f3e5",
+            "milliseconds": 181,
+            "reference": {
+              "cp": -6,
+              "mate": null,
+              "wdl": {
+                "win": 15,
+                "draw": 962,
+                "loss": 23
+              }
+            },
+            "expectedScoreLoss": 0.021,
+            "centipawnLoss": 27,
+            "balancedCentipawnLoss": 27
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "f3e5",
+            "milliseconds": 202,
+            "reference": {
+              "cp": -6,
+              "mate": null,
+              "wdl": {
+                "win": 15,
+                "draw": 962,
+                "loss": 23
+              }
+            },
+            "expectedScoreLoss": 0.021,
+            "centipawnLoss": 27,
+            "balancedCentipawnLoss": 27
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "f3e5",
+            "milliseconds": 321,
+            "reference": {
+              "cp": -6,
+              "mate": null,
+              "wdl": {
+                "win": 15,
+                "draw": 962,
+                "loss": 23
+              }
+            },
+            "expectedScoreLoss": 0.021,
+            "centipawnLoss": 27,
+            "balancedCentipawnLoss": 27
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "a1c1",
+            "milliseconds": 349,
+            "reference": {
+              "cp": 14,
+              "mate": null,
+              "wdl": {
+                "win": 31,
+                "draw": 958,
+                "loss": 11
+              }
+            },
+            "expectedScoreLoss": 0.007,
+            "centipawnLoss": 7,
+            "balancedCentipawnLoss": 7
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "d1b3",
+            "milliseconds": 606,
+            "reference": {
+              "cp": 21,
+              "mate": null,
+              "wdl": {
+                "win": 42,
+                "draw": 950,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "a1c1",
+            "milliseconds": 473,
+            "reference": {
+              "cp": 14,
+              "mate": null,
+              "wdl": {
+                "win": 31,
+                "draw": 958,
+                "loss": 11
+              }
+            },
+            "expectedScoreLoss": 0.007,
+            "centipawnLoss": 7,
+            "balancedCentipawnLoss": 7
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "a1c1",
+            "milliseconds": 526,
+            "reference": {
+              "cp": 14,
+              "mate": null,
+              "wdl": {
+                "win": 31,
+                "draw": 958,
+                "loss": 11
+              }
+            },
+            "expectedScoreLoss": 0.007,
+            "centipawnLoss": 7,
+            "balancedCentipawnLoss": 7
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "a1c1",
+            "milliseconds": 595,
+            "reference": {
+              "cp": 14,
+              "mate": null,
+              "wdl": {
+                "win": 31,
+                "draw": 958,
+                "loss": 11
+              }
+            },
+            "expectedScoreLoss": 0.007,
+            "centipawnLoss": 7,
+            "balancedCentipawnLoss": 7
+          }
+        ],
+        "milliseconds": 8347
+      },
+      {
+        "id": "quiet-queens-gambit-black-mirror",
+        "theme": "quiet development",
+        "fen": "r2qkb1r/pp3ppp/2n1pn2/2pp3b/3P4/1P2PN1P/P1P1BPP1/RNBQ1RK1 b kq - 0 8",
+        "context": {
+          "playedMoves": [
+            "d7d5",
+            "d2d4",
+            "c7c5",
+            "e2e3",
+            "b8c6",
+            "g1f3",
+            "c8g4",
+            "f1e2",
+            "e7e6",
+            "e1g1",
+            "g8f6",
+            "h2h3",
+            "g4h5",
+            "b2b3"
+          ],
+          "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+        },
+        "side": "b",
+        "referenceDepth": 16,
+        "referenceNodes": 1260000,
+        "referenceBest": {
+          "move": "d8b6",
+          "cp": 18,
+          "mate": null,
+          "depth": 16,
+          "line": [
+            "d8b6",
+            "c1b2",
+            "h5f3",
+            "e2f3",
+            "c5d4",
+            "e3d4",
+            "f8e7",
+            "c2c3",
+            "e8g8",
+            "f3e2",
+            "a8d8",
+            "b1d2",
+            "f8e8",
+            "a2a4",
+            "f6e4"
+          ],
+          "wdl": {
+            "win": 37,
+            "draw": 954,
+            "loss": 9
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "c6d4",
+            "milliseconds": 220,
+            "reference": {
+              "cp": -454,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 0,
+                "loss": 1000
+              }
+            },
+            "expectedScoreLoss": 0.514,
+            "centipawnLoss": 472,
+            "balancedCentipawnLoss": 472
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "c5d4",
+            "milliseconds": 231,
+            "reference": {
+              "cp": 7,
+              "mate": null,
+              "wdl": {
+                "win": 24,
+                "draw": 962,
+                "loss": 14
+              }
+            },
+            "expectedScoreLoss": 0.009,
+            "centipawnLoss": 11,
+            "balancedCentipawnLoss": 11
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "h5f3",
+            "milliseconds": 266,
+            "reference": {
+              "cp": 4,
+              "mate": null,
+              "wdl": {
+                "win": 21,
+                "draw": 963,
+                "loss": 16
+              }
+            },
+            "expectedScoreLoss": 0.0115,
+            "centipawnLoss": 14,
+            "balancedCentipawnLoss": 14
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "c5d4",
+            "milliseconds": 211,
+            "reference": {
+              "cp": 7,
+              "mate": null,
+              "wdl": {
+                "win": 24,
+                "draw": 962,
+                "loss": 14
+              }
+            },
+            "expectedScoreLoss": 0.009,
+            "centipawnLoss": 11,
+            "balancedCentipawnLoss": 11
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "h5f3",
+            "milliseconds": 234,
+            "reference": {
+              "cp": 4,
+              "mate": null,
+              "wdl": {
+                "win": 21,
+                "draw": 963,
+                "loss": 16
+              }
+            },
+            "expectedScoreLoss": 0.0115,
+            "centipawnLoss": 14,
+            "balancedCentipawnLoss": 14
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "c5d4",
+            "milliseconds": 263,
+            "reference": {
+              "cp": 7,
+              "mate": null,
+              "wdl": {
+                "win": 24,
+                "draw": 962,
+                "loss": 14
+              }
+            },
+            "expectedScoreLoss": 0.009,
+            "centipawnLoss": 11,
+            "balancedCentipawnLoss": 11
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "a8c8",
+            "milliseconds": 206,
+            "reference": {
+              "cp": 15,
+              "mate": null,
+              "wdl": {
+                "win": 33,
+                "draw": 957,
+                "loss": 10
+              }
+            },
+            "expectedScoreLoss": 0.0025,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "f6e4",
+            "milliseconds": 199,
+            "reference": {
+              "cp": -1,
+              "mate": null,
+              "wdl": {
+                "win": 18,
+                "draw": 963,
+                "loss": 19
+              }
+            },
+            "expectedScoreLoss": 0.0145,
+            "centipawnLoss": 19,
+            "balancedCentipawnLoss": 19
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "c5d4",
+            "milliseconds": 343,
+            "reference": {
+              "cp": 7,
+              "mate": null,
+              "wdl": {
+                "win": 24,
+                "draw": 962,
+                "loss": 14
+              }
+            },
+            "expectedScoreLoss": 0.009,
+            "centipawnLoss": 11,
+            "balancedCentipawnLoss": 11
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "h5f3",
+            "milliseconds": 295,
+            "reference": {
+              "cp": 4,
+              "mate": null,
+              "wdl": {
+                "win": 21,
+                "draw": 963,
+                "loss": 16
+              }
+            },
+            "expectedScoreLoss": 0.0115,
+            "centipawnLoss": 14,
+            "balancedCentipawnLoss": 14
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "d8b6",
+            "milliseconds": 525,
+            "reference": {
+              "cp": 18,
+              "mate": null,
+              "wdl": {
+                "win": 37,
+                "draw": 954,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "a8c8",
+            "milliseconds": 545,
+            "reference": {
+              "cp": 15,
+              "mate": null,
+              "wdl": {
+                "win": 33,
+                "draw": 957,
+                "loss": 10
+              }
+            },
+            "expectedScoreLoss": 0.0025,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "c5d4",
+            "milliseconds": 665,
+            "reference": {
+              "cp": 7,
+              "mate": null,
+              "wdl": {
+                "win": 24,
+                "draw": 962,
+                "loss": 14
+              }
+            },
+            "expectedScoreLoss": 0.009,
+            "centipawnLoss": 11,
+            "balancedCentipawnLoss": 11
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "a8c8",
+            "milliseconds": 646,
+            "reference": {
+              "cp": 15,
+              "mate": null,
+              "wdl": {
+                "win": 33,
+                "draw": 957,
+                "loss": 10
+              }
+            },
+            "expectedScoreLoss": 0.0025,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          }
+        ],
+        "milliseconds": 8342
+      },
+      {
+        "id": "isolated-pawn-tarrasch",
+        "theme": "central structure",
+        "fen": "r1bq1rk1/pp2bppp/2n2n2/2pp4/3P4/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 5 9",
+        "context": {
+          "playedMoves": [
+            "d2d4",
+            "d7d5",
+            "c2c4",
+            "e7e6",
+            "b1c3",
+            "c7c5",
+            "c4d5",
+            "e6d5",
+            "g1f3",
+            "b8c6",
+            "g2g3",
+            "g8f6",
+            "f1g2",
+            "f8e7",
+            "e1g1",
+            "e8g8"
+          ]
+        },
+        "side": "w",
+        "referenceDepth": 15,
+        "referenceNodes": 1260000,
+        "referenceBest": {
+          "move": "c1g5",
+          "cp": 31,
+          "mate": null,
+          "depth": 15,
+          "line": [
+            "c1g5",
+            "c5c4",
+            "a1c1",
+            "c8e6",
+            "e2e3",
+            "a8b8",
+            "b2b3",
+            "b7b5",
+            "f3e5",
+            "c6e5",
+            "d4e5",
+            "f6g4",
+            "g5e7",
+            "d8e7"
+          ],
+          "wdl": {
+            "win": 56,
+            "draw": 940,
+            "loss": 4
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "e2e4",
+            "milliseconds": 316,
+            "reference": {
+              "cp": -163,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 69,
+                "loss": 931
+              }
+            },
+            "expectedScoreLoss": 0.4915,
+            "centipawnLoss": 194,
+            "balancedCentipawnLoss": 194
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "d4c5",
+            "milliseconds": 293,
+            "reference": {
+              "cp": 28,
+              "mate": null,
+              "wdl": {
+                "win": 49,
+                "draw": 946,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.004,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "c1f4",
+            "milliseconds": 297,
+            "reference": {
+              "cp": 22,
+              "mate": null,
+              "wdl": {
+                "win": 39,
+                "draw": 955,
+                "loss": 6
+              }
+            },
+            "expectedScoreLoss": 0.0095,
+            "centipawnLoss": 9,
+            "balancedCentipawnLoss": 9
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "d4c5",
+            "milliseconds": 350,
+            "reference": {
+              "cp": 28,
+              "mate": null,
+              "wdl": {
+                "win": 49,
+                "draw": 946,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.004,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "b2b3",
+            "milliseconds": 388,
+            "reference": {
+              "cp": 13,
+              "mate": null,
+              "wdl": {
+                "win": 27,
+                "draw": 964,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0.017,
+            "centipawnLoss": 18,
+            "balancedCentipawnLoss": 18
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "d4c5",
+            "milliseconds": 319,
+            "reference": {
+              "cp": 28,
+              "mate": null,
+              "wdl": {
+                "win": 49,
+                "draw": 946,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.004,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "d4c5",
+            "milliseconds": 303,
+            "reference": {
+              "cp": 28,
+              "mate": null,
+              "wdl": {
+                "win": 49,
+                "draw": 946,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.004,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "f1e1",
+            "milliseconds": 228,
+            "reference": {
+              "cp": 0,
+              "mate": null,
+              "wdl": {
+                "win": 16,
+                "draw": 968,
+                "loss": 16
+              }
+            },
+            "expectedScoreLoss": 0.026,
+            "centipawnLoss": 31,
+            "balancedCentipawnLoss": 31
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "d4c5",
+            "milliseconds": 344,
+            "reference": {
+              "cp": 28,
+              "mate": null,
+              "wdl": {
+                "win": 49,
+                "draw": 946,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.004,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "d4c5",
+            "milliseconds": 349,
+            "reference": {
+              "cp": 28,
+              "mate": null,
+              "wdl": {
+                "win": 49,
+                "draw": 946,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.004,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "d4c5",
+            "milliseconds": 707,
+            "reference": {
+              "cp": 28,
+              "mate": null,
+              "wdl": {
+                "win": 49,
+                "draw": 946,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.004,
+            "centipawnLoss": 3,
+            "balancedCentipawnLoss": 3
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "c1g5",
+            "milliseconds": 593,
+            "reference": {
+              "cp": 31,
+              "mate": null,
+              "wdl": {
+                "win": 56,
+                "draw": 940,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "c1g5",
+            "milliseconds": 817,
+            "reference": {
+              "cp": 31,
+              "mate": null,
+              "wdl": {
+                "win": 56,
+                "draw": 940,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "c1g5",
+            "milliseconds": 679,
+            "reference": {
+              "cp": 31,
+              "mate": null,
+              "wdl": {
+                "win": 56,
+                "draw": 940,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          }
+        ],
+        "milliseconds": 9330
+      },
+      {
+        "id": "isolated-pawn-tarrasch-black-mirror",
+        "theme": "central structure",
+        "fen": "r1bq1rk1/pp2ppbp/2n2np1/3p4/2PP4/2N2N2/PP2BPPP/R1BQ1RK1 b - - 5 9",
+        "context": {
+          "playedMoves": [
+            "d7d5",
+            "d2d4",
+            "c7c5",
+            "e2e3",
+            "b8c6",
+            "c2c4",
+            "c5d4",
+            "e3d4",
+            "g8f6",
+            "b1c3",
+            "g7g6",
+            "g1f3",
+            "f8g7",
+            "f1e2",
+            "e8g8",
+            "e1g1"
+          ],
+          "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+        },
+        "side": "b",
+        "referenceDepth": 16,
+        "referenceNodes": 1080000,
+        "referenceBest": {
+          "move": "c8g4",
+          "cp": 40,
+          "mate": null,
+          "depth": 16,
+          "line": [
+            "c8g4",
+            "c4d5",
+            "f6d5",
+            "h2h3",
+            "g4e6",
+            "f1e1",
+            "a8c8",
+            "e2f1",
+            "a7a6",
+            "c3e4",
+            "d8c7",
+            "e4c5",
+            "c6d4",
+            "f3d4",
+            "c7c5",
+            "d4e6",
+            "f7e6"
+          ],
+          "wdl": {
+            "win": 77,
+            "draw": 920,
+            "loss": 3
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "f6d7",
+            "milliseconds": 295,
+            "reference": {
+              "cp": -220,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 7,
+                "loss": 993
+              }
+            },
+            "expectedScoreLoss": 0.5335,
+            "centipawnLoss": 260,
+            "balancedCentipawnLoss": 260
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "d5c4",
+            "milliseconds": 267,
+            "reference": {
+              "cp": 30,
+              "mate": null,
+              "wdl": {
+                "win": 54,
+                "draw": 941,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.0125,
+            "centipawnLoss": 10,
+            "balancedCentipawnLoss": 10
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "c8f5",
+            "milliseconds": 211,
+            "reference": {
+              "cp": 16,
+              "mate": null,
+              "wdl": {
+                "win": 30,
+                "draw": 962,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0.026,
+            "centipawnLoss": 24,
+            "balancedCentipawnLoss": 24
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "c8g4",
+            "milliseconds": 283,
+            "reference": {
+              "cp": 40,
+              "mate": null,
+              "wdl": {
+                "win": 77,
+                "draw": 920,
+                "loss": 3
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "c8f5",
+            "milliseconds": 260,
+            "reference": {
+              "cp": 16,
+              "mate": null,
+              "wdl": {
+                "win": 30,
+                "draw": 962,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0.026,
+            "centipawnLoss": 24,
+            "balancedCentipawnLoss": 24
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "c8g4",
+            "milliseconds": 301,
+            "reference": {
+              "cp": 40,
+              "mate": null,
+              "wdl": {
+                "win": 77,
+                "draw": 920,
+                "loss": 3
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "f8e8",
+            "milliseconds": 150,
+            "reference": {
+              "cp": 1,
+              "mate": null,
+              "wdl": {
+                "win": 17,
+                "draw": 968,
+                "loss": 15
+              }
+            },
+            "expectedScoreLoss": 0.036,
+            "centipawnLoss": 39,
+            "balancedCentipawnLoss": 39
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "d5c4",
+            "milliseconds": 179,
+            "reference": {
+              "cp": 30,
+              "mate": null,
+              "wdl": {
+                "win": 54,
+                "draw": 941,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.0125,
+            "centipawnLoss": 10,
+            "balancedCentipawnLoss": 10
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "c8g4",
+            "milliseconds": 310,
+            "reference": {
+              "cp": 40,
+              "mate": null,
+              "wdl": {
+                "win": 77,
+                "draw": 920,
+                "loss": 3
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "c8e6",
+            "milliseconds": 308,
+            "reference": {
+              "cp": 28,
+              "mate": null,
+              "wdl": {
+                "win": 50,
+                "draw": 945,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.0145,
+            "centipawnLoss": 12,
+            "balancedCentipawnLoss": 12
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "c8g4",
+            "milliseconds": 606,
+            "reference": {
+              "cp": 40,
+              "mate": null,
+              "wdl": {
+                "win": 77,
+                "draw": 920,
+                "loss": 3
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "c8g4",
+            "milliseconds": 515,
+            "reference": {
+              "cp": 40,
+              "mate": null,
+              "wdl": {
+                "win": 77,
+                "draw": 920,
+                "loss": 3
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "d5c4",
+            "milliseconds": 767,
+            "reference": {
+              "cp": 30,
+              "mate": null,
+              "wdl": {
+                "win": 54,
+                "draw": 941,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.0125,
+            "centipawnLoss": 10,
+            "balancedCentipawnLoss": 10
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "d5c4",
+            "milliseconds": 722,
+            "reference": {
+              "cp": 30,
+              "mate": null,
+              "wdl": {
+                "win": 54,
+                "draw": 941,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.0125,
+            "centipawnLoss": 10,
+            "balancedCentipawnLoss": 10
+          }
+        ],
+        "milliseconds": 7830
+      },
+      {
+        "id": "sicilian-piece-play",
+        "theme": "imbalanced middlegame",
+        "fen": "rn1qkb1r/1p3ppp/p2pbn2/4p3/4P3/1NN1B3/PPP2PPP/R2QKB1R w KQkq - 2 8",
+        "context": {
+          "playedMoves": [
+            "e2e4",
+            "c7c5",
+            "g1f3",
+            "d7d6",
+            "d2d4",
+            "c5d4",
+            "f3d4",
+            "g8f6",
+            "b1c3",
+            "a7a6",
+            "c1e3",
+            "e7e5",
+            "d4b3",
+            "c8e6"
+          ]
+        },
+        "side": "w",
+        "referenceDepth": 15,
+        "referenceNodes": 1260000,
+        "referenceBest": {
+          "move": "d1d2",
+          "cp": 40,
+          "mate": null,
+          "depth": 15,
+          "line": [
+            "d1d2",
+            "f8e7",
+            "f2f3",
+            "e8g8",
+            "e1c1",
+            "b7b5",
+            "c1b1",
+            "b8d7",
+            "g2g4",
+            "b5b4",
+            "c3d5",
+            "e6d5",
+            "e4d5",
+            "d7b6",
+            "f1g2"
+          ],
+          "wdl": {
+            "win": 79,
+            "draw": 918,
+            "loss": 3
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "f1c4",
+            "milliseconds": 229,
+            "reference": {
+              "cp": -563,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 0,
+                "loss": 1000
+              }
+            },
+            "expectedScoreLoss": 0.538,
+            "centipawnLoss": 603,
+            "balancedCentipawnLoss": 600
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "f2f4",
+            "milliseconds": 225,
+            "reference": {
+              "cp": 12,
+              "mate": null,
+              "wdl": {
+                "win": 26,
+                "draw": 964,
+                "loss": 10
+              }
+            },
+            "expectedScoreLoss": 0.03,
+            "centipawnLoss": 28,
+            "balancedCentipawnLoss": 28
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "b3d2",
+            "milliseconds": 223,
+            "reference": {
+              "cp": 2,
+              "mate": null,
+              "wdl": {
+                "win": 17,
+                "draw": 968,
+                "loss": 15
+              }
+            },
+            "expectedScoreLoss": 0.037,
+            "centipawnLoss": 38,
+            "balancedCentipawnLoss": 38
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "f2f4",
+            "milliseconds": 246,
+            "reference": {
+              "cp": 12,
+              "mate": null,
+              "wdl": {
+                "win": 26,
+                "draw": 964,
+                "loss": 10
+              }
+            },
+            "expectedScoreLoss": 0.03,
+            "centipawnLoss": 28,
+            "balancedCentipawnLoss": 28
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "c3d5",
+            "milliseconds": 220,
+            "reference": {
+              "cp": 34,
+              "mate": null,
+              "wdl": {
+                "win": 62,
+                "draw": 934,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0.009,
+            "centipawnLoss": 6,
+            "balancedCentipawnLoss": 6
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "f2f3",
+            "milliseconds": 231,
+            "reference": {
+              "cp": 29,
+              "mate": null,
+              "wdl": {
+                "win": 51,
+                "draw": 944,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.015,
+            "centipawnLoss": 11,
+            "balancedCentipawnLoss": 11
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "d1d2",
+            "milliseconds": 160,
+            "reference": {
+              "cp": 40,
+              "mate": null,
+              "wdl": {
+                "win": 79,
+                "draw": 918,
+                "loss": 3
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "d1d2",
+            "milliseconds": 170,
+            "reference": {
+              "cp": 40,
+              "mate": null,
+              "wdl": {
+                "win": 79,
+                "draw": 918,
+                "loss": 3
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "c3d5",
+            "milliseconds": 323,
+            "reference": {
+              "cp": 34,
+              "mate": null,
+              "wdl": {
+                "win": 62,
+                "draw": 934,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0.009,
+            "centipawnLoss": 6,
+            "balancedCentipawnLoss": 6
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "f2f3",
+            "milliseconds": 353,
+            "reference": {
+              "cp": 29,
+              "mate": null,
+              "wdl": {
+                "win": 51,
+                "draw": 944,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.015,
+            "centipawnLoss": 11,
+            "balancedCentipawnLoss": 11
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "f2f3",
+            "milliseconds": 461,
+            "reference": {
+              "cp": 29,
+              "mate": null,
+              "wdl": {
+                "win": 51,
+                "draw": 944,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.015,
+            "centipawnLoss": 11,
+            "balancedCentipawnLoss": 11
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "a2a4",
+            "milliseconds": 576,
+            "reference": {
+              "cp": 2,
+              "mate": null,
+              "wdl": {
+                "win": 17,
+                "draw": 968,
+                "loss": 15
+              }
+            },
+            "expectedScoreLoss": 0.037,
+            "centipawnLoss": 38,
+            "balancedCentipawnLoss": 38
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "a2a4",
+            "milliseconds": 701,
+            "reference": {
+              "cp": 2,
+              "mate": null,
+              "wdl": {
+                "win": 17,
+                "draw": 968,
+                "loss": 15
+              }
+            },
+            "expectedScoreLoss": 0.037,
+            "centipawnLoss": 38,
+            "balancedCentipawnLoss": 38
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "f2f3",
+            "milliseconds": 626,
+            "reference": {
+              "cp": 29,
+              "mate": null,
+              "wdl": {
+                "win": 51,
+                "draw": 944,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.015,
+            "centipawnLoss": 11,
+            "balancedCentipawnLoss": 11
+          }
+        ],
+        "milliseconds": 7708
+      },
+      {
+        "id": "sicilian-piece-play-black-mirror",
+        "theme": "imbalanced middlegame",
+        "fen": "r2qkb1r/ppp2ppp/1nn1b3/4p3/4P3/P2PBN2/1P3PPP/RN1QKB1R b KQkq - 2 8",
+        "context": {
+          "playedMoves": [
+            "e7e5",
+            "c2c4",
+            "g8f6",
+            "d2d3",
+            "d7d5",
+            "c4d5",
+            "f6d5",
+            "g1f3",
+            "b8c6",
+            "a2a3",
+            "c8e6",
+            "e2e4",
+            "d5b6",
+            "c1e3"
+          ],
+          "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+        },
+        "side": "b",
+        "referenceDepth": 16,
+        "referenceNodes": 1800000,
+        "referenceBest": {
+          "move": "f7f6",
+          "cp": 37,
+          "mate": null,
+          "depth": 16,
+          "line": [
+            "f7f6",
+            "f1e2",
+            "d8d7",
+            "h2h4",
+            "f8e7",
+            "b1d2",
+            "c6d4",
+            "e3d4",
+            "e5d4",
+            "d1c2",
+            "c7c5",
+            "h4h5",
+            "e8g8",
+            "e1g1",
+            "g8h8",
+            "a3a4",
+            "a7a5"
+          ],
+          "wdl": {
+            "win": 70,
+            "draw": 926,
+            "loss": 4
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "f8a3",
+            "milliseconds": 288,
+            "reference": {
+              "cp": -544,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 0,
+                "loss": 1000
+              }
+            },
+            "expectedScoreLoss": 0.533,
+            "centipawnLoss": 581,
+            "balancedCentipawnLoss": 581
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "c6d4",
+            "milliseconds": 298,
+            "reference": {
+              "cp": 18,
+              "mate": null,
+              "wdl": {
+                "win": 34,
+                "draw": 958,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0.02,
+            "centipawnLoss": 19,
+            "balancedCentipawnLoss": 19
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "f8d6",
+            "milliseconds": 290,
+            "reference": {
+              "cp": 13,
+              "mate": null,
+              "wdl": {
+                "win": 27,
+                "draw": 964,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0.024,
+            "centipawnLoss": 24,
+            "balancedCentipawnLoss": 24
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "c6d4",
+            "milliseconds": 270,
+            "reference": {
+              "cp": 18,
+              "mate": null,
+              "wdl": {
+                "win": 34,
+                "draw": 958,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0.02,
+            "centipawnLoss": 19,
+            "balancedCentipawnLoss": 19
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "f7f5",
+            "milliseconds": 347,
+            "reference": {
+              "cp": 23,
+              "mate": null,
+              "wdl": {
+                "win": 40,
+                "draw": 954,
+                "loss": 6
+              }
+            },
+            "expectedScoreLoss": 0.016,
+            "centipawnLoss": 14,
+            "balancedCentipawnLoss": 14
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "c6d4",
+            "milliseconds": 268,
+            "reference": {
+              "cp": 18,
+              "mate": null,
+              "wdl": {
+                "win": 34,
+                "draw": 958,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0.02,
+            "centipawnLoss": 19,
+            "balancedCentipawnLoss": 19
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "f7f6",
+            "milliseconds": 188,
+            "reference": {
+              "cp": 37,
+              "mate": null,
+              "wdl": {
+                "win": 70,
+                "draw": 926,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "f7f6",
+            "milliseconds": 177,
+            "reference": {
+              "cp": 37,
+              "mate": null,
+              "wdl": {
+                "win": 70,
+                "draw": 926,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "c6d4",
+            "milliseconds": 331,
+            "reference": {
+              "cp": 18,
+              "mate": null,
+              "wdl": {
+                "win": 34,
+                "draw": 958,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0.02,
+            "centipawnLoss": 19,
+            "balancedCentipawnLoss": 19
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "c6d4",
+            "milliseconds": 368,
+            "reference": {
+              "cp": 18,
+              "mate": null,
+              "wdl": {
+                "win": 34,
+                "draw": 958,
+                "loss": 8
+              }
+            },
+            "expectedScoreLoss": 0.02,
+            "centipawnLoss": 19,
+            "balancedCentipawnLoss": 19
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "f7f6",
+            "milliseconds": 534,
+            "reference": {
+              "cp": 37,
+              "mate": null,
+              "wdl": {
+                "win": 70,
+                "draw": 926,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": 0,
+            "balancedCentipawnLoss": 0
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "h7h6",
+            "milliseconds": 593,
+            "reference": {
+              "cp": 28,
+              "mate": null,
+              "wdl": {
+                "win": 49,
+                "draw": 946,
+                "loss": 5
+              }
+            },
+            "expectedScoreLoss": 0.011,
+            "centipawnLoss": 9,
+            "balancedCentipawnLoss": 9
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "g7g6",
+            "milliseconds": 732,
+            "reference": {
+              "cp": 9,
+              "mate": null,
+              "wdl": {
+                "win": 23,
+                "draw": 966,
+                "loss": 11
+              }
+            },
+            "expectedScoreLoss": 0.027,
+            "centipawnLoss": 28,
+            "balancedCentipawnLoss": 28
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "b6d7",
+            "milliseconds": 637,
+            "reference": {
+              "cp": 3,
+              "mate": null,
+              "wdl": {
+                "win": 18,
+                "draw": 968,
+                "loss": 14
+              }
+            },
+            "expectedScoreLoss": 0.031,
+            "centipawnLoss": 34,
+            "balancedCentipawnLoss": 34
+          }
+        ],
+        "milliseconds": 9153
+      },
+      {
+        "id": "promotion-choice",
+        "theme": "endgame technique",
+        "fen": "8/k1P5/2K5/8/8/8/8/8 w - - 0 1",
+        "context": null,
+        "side": "w",
+        "referenceDepth": 35,
+        "referenceNodes": 900000,
+        "referenceBest": {
+          "move": "c7c8r",
+          "cp": null,
+          "mate": 2,
+          "depth": 35,
+          "line": [
+            "c7c8r",
+            "a7a6",
+            "c8a8"
+          ],
+          "wdl": {
+            "win": 1000,
+            "draw": 0,
+            "loss": 0
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "c7c8q",
+            "milliseconds": 41,
+            "reference": {
+              "cp": 0,
+              "mate": null,
+              "wdl": {
+                "win": 4,
+                "draw": 992,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0.5,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "c7c8r",
+            "milliseconds": 41,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "c7c8r",
+            "milliseconds": 44,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "c7c8r",
+            "milliseconds": 49,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "c7c8r",
+            "milliseconds": 51,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "c7c8r",
+            "milliseconds": 53,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "c7c8q",
+            "milliseconds": 83,
+            "reference": {
+              "cp": 0,
+              "mate": null,
+              "wdl": {
+                "win": 4,
+                "draw": 992,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0.5,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "c6d6",
+            "milliseconds": 84,
+            "reference": {
+              "cp": null,
+              "mate": 10,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "c7c8r",
+            "milliseconds": 96,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "c7c8r",
+            "milliseconds": 92,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "c7c8r",
+            "milliseconds": 73,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "c7c8r",
+            "milliseconds": 78,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "c7c8r",
+            "milliseconds": 96,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "c7c8r",
+            "milliseconds": 73,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          }
+        ],
+        "milliseconds": 2095
+      },
+      {
+        "id": "promotion-choice-black-mirror",
+        "theme": "endgame technique",
+        "fen": "8/8/8/8/8/2k5/K1p5/8 b - - 0 1",
+        "context": null,
+        "side": "b",
+        "referenceDepth": 39,
+        "referenceNodes": 900000,
+        "referenceBest": {
+          "move": "c2c1r",
+          "cp": null,
+          "mate": 2,
+          "depth": 39,
+          "line": [
+            "c2c1r",
+            "a2a3",
+            "c1a1"
+          ],
+          "wdl": {
+            "win": 1000,
+            "draw": 0,
+            "loss": 0
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "c2c1q",
+            "milliseconds": 82,
+            "reference": {
+              "cp": 0,
+              "mate": null,
+              "wdl": {
+                "win": 4,
+                "draw": 992,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0.5,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "c2c1r",
+            "milliseconds": 85,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "c2c1r",
+            "milliseconds": 87,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "c2c1r",
+            "milliseconds": 94,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "c2c1r",
+            "milliseconds": 97,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "c2c1r",
+            "milliseconds": 101,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "c2c1q",
+            "milliseconds": 83,
+            "reference": {
+              "cp": 0,
+              "mate": null,
+              "wdl": {
+                "win": 4,
+                "draw": 992,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0.5,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "c3d2",
+            "milliseconds": 74,
+            "reference": {
+              "cp": null,
+              "mate": 7,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "c2c1r",
+            "milliseconds": 99,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "c2c1r",
+            "milliseconds": 83,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "c2c1r",
+            "milliseconds": 84,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "c2c1r",
+            "milliseconds": 75,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "c2c1r",
+            "milliseconds": 75,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "c2c1r",
+            "milliseconds": 78,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          }
+        ],
+        "milliseconds": 2403
+      },
+      {
+        "id": "sacrifice-choice",
+        "theme": "forcing combination",
+        "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+        "context": {
+          "playedMoves": [
+            "e2e4",
+            "e7e5",
+            "g1f3",
+            "d7d6",
+            "d2d4",
+            "c8g4",
+            "d4e5",
+            "g4f3",
+            "d1f3",
+            "d6e5",
+            "f1c4",
+            "g8f6",
+            "f3b3",
+            "d8e7",
+            "b1c3",
+            "c7c6",
+            "c1g5",
+            "b7b5",
+            "c3b5",
+            "c6b5",
+            "c4b5",
+            "b8d7",
+            "e1c1",
+            "a8d8",
+            "d1d7",
+            "d8d7",
+            "h1d1",
+            "e7e6",
+            "b5d7",
+            "f6d7"
+          ]
+        },
+        "side": "w",
+        "referenceDepth": 16,
+        "referenceNodes": 1260000,
+        "referenceBest": {
+          "move": "b3b8",
+          "cp": null,
+          "mate": 2,
+          "depth": 16,
+          "line": [
+            "b3b8",
+            "d7b8",
+            "d1d8"
+          ],
+          "wdl": {
+            "win": 1000,
+            "draw": 0,
+            "loss": 0
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "b3e6",
+            "milliseconds": 196,
+            "reference": {
+              "cp": -121,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 248,
+                "loss": 752
+              }
+            },
+            "expectedScoreLoss": 0.876,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "b3b8",
+            "milliseconds": 233,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "b3b8",
+            "milliseconds": 238,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "b3b8",
+            "milliseconds": 254,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "b3b8",
+            "milliseconds": 230,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "b3b8",
+            "milliseconds": 300,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "d1d5",
+            "milliseconds": 151,
+            "reference": {
+              "cp": 3,
+              "mate": null,
+              "wdl": {
+                "win": 6,
+                "draw": 990,
+                "loss": 4
+              }
+            },
+            "expectedScoreLoss": 0.499,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "b3a4",
+            "milliseconds": 123,
+            "reference": {
+              "cp": -10,
+              "mate": null,
+              "wdl": {
+                "win": 3,
+                "draw": 988,
+                "loss": 9
+              }
+            },
+            "expectedScoreLoss": 0.503,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "b3b8",
+            "milliseconds": 122,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "b3b8",
+            "milliseconds": 132,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "b3b8",
+            "milliseconds": 148,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "b3b8",
+            "milliseconds": 123,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "b3b8",
+            "milliseconds": 104,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "b3b8",
+            "milliseconds": 112,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          }
+        ],
+        "milliseconds": 5442
+      },
+      {
+        "id": "sacrifice-choice-black-mirror",
+        "theme": "forcing combination",
+        "fen": "2kr4/ppp2ppp/1q6/4p3/4P1b1/4Q3/P2N1PPP/4KB1R b K - 0 16",
+        "context": {
+          "playedMoves": [
+            "e7e5",
+            "e2e4",
+            "g8f6",
+            "d2d3",
+            "d7d5",
+            "c1g5",
+            "d5e4",
+            "g5f6",
+            "d8f6",
+            "d3e4",
+            "f8c5",
+            "g1f3",
+            "f6b6",
+            "d1e2",
+            "b8c6",
+            "c2c3",
+            "c8g4",
+            "b2b4",
+            "c6b4",
+            "c3b4",
+            "c5b4",
+            "b1d2",
+            "e8c8",
+            "a1d1",
+            "d8d2",
+            "d1d2",
+            "h8d8",
+            "e2e3",
+            "b4d2",
+            "f3d2"
+          ],
+          "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+        },
+        "side": "b",
+        "referenceDepth": 15,
+        "referenceNodes": 900000,
+        "referenceBest": {
+          "move": "b6b1",
+          "cp": null,
+          "mate": 2,
+          "depth": 15,
+          "line": [
+            "b6b1",
+            "d2b1",
+            "d8d1"
+          ],
+          "wdl": {
+            "win": 1000,
+            "draw": 0,
+            "loss": 0
+          }
+        },
+        "selections": [
+          {
+            "elo": 200,
+            "seed": 20261218,
+            "move": "b6e3",
+            "milliseconds": 246,
+            "reference": {
+              "cp": -122,
+              "mate": null,
+              "wdl": {
+                "win": 0,
+                "draw": 239,
+                "loss": 761
+              }
+            },
+            "expectedScoreLoss": 0.8805,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 200,
+            "seed": 20261219,
+            "move": "b6b1",
+            "milliseconds": 175,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 800,
+            "seed": 20261218,
+            "move": "b6b1",
+            "milliseconds": 182,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 800,
+            "seed": 20261219,
+            "move": "b6b1",
+            "milliseconds": 209,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1200,
+            "seed": 20261218,
+            "move": "b6b1",
+            "milliseconds": 177,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1200,
+            "seed": 20261219,
+            "move": "b6b1",
+            "milliseconds": 182,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1320,
+            "seed": 20261218,
+            "move": "b6b4",
+            "milliseconds": 112,
+            "reference": {
+              "cp": -6,
+              "mate": null,
+              "wdl": {
+                "win": 4,
+                "draw": 989,
+                "loss": 7
+              }
+            },
+            "expectedScoreLoss": 0.5015,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1320,
+            "seed": 20261219,
+            "move": "b6b2",
+            "milliseconds": 118,
+            "reference": {
+              "cp": 266,
+              "mate": null,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1600,
+            "seed": 20261218,
+            "move": "b6b1",
+            "milliseconds": 114,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 1600,
+            "seed": 20261219,
+            "move": "b6b1",
+            "milliseconds": 125,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2000,
+            "seed": 20261218,
+            "move": "b6b1",
+            "milliseconds": 103,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2000,
+            "seed": 20261219,
+            "move": "b6b1",
+            "milliseconds": 103,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2400,
+            "seed": 20261218,
+            "move": "b6b1",
+            "milliseconds": 124,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          },
+          {
+            "elo": 2400,
+            "seed": 20261219,
+            "move": "b6b1",
+            "milliseconds": 126,
+            "reference": {
+              "cp": null,
+              "mate": 2,
+              "wdl": {
+                "win": 1000,
+                "draw": 0,
+                "loss": 0
+              }
+            },
+            "expectedScoreLoss": 0,
+            "centipawnLoss": null,
+            "balancedCentipawnLoss": null
+          }
+        ],
+        "milliseconds": 4682
+      }
+    ],
+    "summary": [
+      {
+        "elo": 200,
+        "samples": 24,
+        "meanExpectedScoreLoss": 0.29158,
+        "meanCappedCplInBalancedPositions": 243.1875,
+        "balancedSamples": 16,
+        "outcomeErrorsAtLeast20Percent": 12,
+        "meanChoiceMilliseconds": 221
+      },
+      {
+        "elo": 800,
+        "samples": 24,
+        "meanExpectedScoreLoss": 0.00967,
+        "meanCappedCplInBalancedPositions": 15.375,
+        "balancedSamples": 16,
+        "outcomeErrorsAtLeast20Percent": 0,
+        "meanChoiceMilliseconds": 223
+      },
+      {
+        "elo": 1200,
+        "samples": 24,
+        "meanExpectedScoreLoss": 0.00785,
+        "meanCappedCplInBalancedPositions": 12.25,
+        "balancedSamples": 16,
+        "outcomeErrorsAtLeast20Percent": 0,
+        "meanChoiceMilliseconds": 235
+      },
+      {
+        "elo": 1320,
+        "samples": 24,
+        "meanExpectedScoreLoss": 0.11504,
+        "meanCappedCplInBalancedPositions": 19.4375,
+        "balancedSamples": 16,
+        "outcomeErrorsAtLeast20Percent": 5,
+        "meanChoiceMilliseconds": 167
+      },
+      {
+        "elo": 1600,
+        "samples": 24,
+        "meanExpectedScoreLoss": 0.00754,
+        "meanCappedCplInBalancedPositions": 12,
+        "balancedSamples": 16,
+        "outcomeErrorsAtLeast20Percent": 0,
+        "meanChoiceMilliseconds": 263
+      },
+      {
+        "elo": 2000,
+        "samples": 24,
+        "meanExpectedScoreLoss": 0.00592,
+        "meanCappedCplInBalancedPositions": 9.75,
+        "balancedSamples": 16,
+        "outcomeErrorsAtLeast20Percent": 0,
+        "meanChoiceMilliseconds": 399
+      },
+      {
+        "elo": 2400,
+        "samples": 24,
+        "meanExpectedScoreLoss": 0.00769,
+        "meanCappedCplInBalancedPositions": 11.875,
+        "balancedSamples": 16,
+        "outcomeErrorsAtLeast20Percent": 0,
+        "meanChoiceMilliseconds": 476
+      }
+    ],
+    "adjacentComparisons": [
+      {
+        "lower": 200,
+        "higher": 800,
+        "meanLossImprovement": 0.28192,
+        "descriptiveInterval": {
+          "low": 0.24958,
+          "high": 0.34494,
+          "clusters": 6,
+          "interpretation": "Descriptive bootstrap across the fixed base-position groups; not a confidence interval for human Elo."
+        },
+        "interpretation": "Positive means the higher setting lost less expected score in this sample. An interval crossing zero is inconclusive, not proof of equal strength."
+      },
+      {
+        "lower": 800,
+        "higher": 1200,
+        "meanLossImprovement": 0.00181,
+        "descriptiveInterval": {
+          "low": -0.00094,
+          "high": 0.00638,
+          "clusters": 6,
+          "interpretation": "Descriptive bootstrap across the fixed base-position groups; not a confidence interval for human Elo."
+        },
+        "interpretation": "Positive means the higher setting lost less expected score in this sample. An interval crossing zero is inconclusive, not proof of equal strength."
+      },
+      {
+        "lower": 1200,
+        "higher": 1320,
+        "meanLossImprovement": -0.10719,
+        "descriptiveInterval": {
+          "low": -0.23223,
+          "high": -0.0011,
+          "clusters": 6,
+          "interpretation": "Descriptive bootstrap across the fixed base-position groups; not a confidence interval for human Elo."
+        },
+        "interpretation": "Positive means the higher setting lost less expected score in this sample. An interval crossing zero is inconclusive, not proof of equal strength."
+      },
+      {
+        "lower": 1320,
+        "higher": 1600,
+        "meanLossImprovement": 0.1075,
+        "descriptiveInterval": {
+          "low": 0.00171,
+          "high": 0.23312,
+          "clusters": 6,
+          "interpretation": "Descriptive bootstrap across the fixed base-position groups; not a confidence interval for human Elo."
+        },
+        "interpretation": "Positive means the higher setting lost less expected score in this sample. An interval crossing zero is inconclusive, not proof of equal strength."
+      },
+      {
+        "lower": 1600,
+        "higher": 2000,
+        "meanLossImprovement": 0.00162,
+        "descriptiveInterval": {
+          "low": -0.00163,
+          "high": 0.00556,
+          "clusters": 6,
+          "interpretation": "Descriptive bootstrap across the fixed base-position groups; not a confidence interval for human Elo."
+        },
+        "interpretation": "Positive means the higher setting lost less expected score in this sample. An interval crossing zero is inconclusive, not proof of equal strength."
+      },
+      {
+        "lower": 2000,
+        "higher": 2400,
+        "meanLossImprovement": -0.00177,
+        "descriptiveInterval": {
+          "low": -0.00721,
+          "high": 0.00365,
+          "clusters": 6,
+          "interpretation": "Descriptive bootstrap across the fixed base-position groups; not a confidence interval for human Elo."
+        },
+        "interpretation": "Positive means the higher setting lost less expected score in this sample. An interval crossing zero is inconclusive, not proof of equal strength."
+      }
+    ]
+  },
+  "elapsedSeconds": 82.68641
+}

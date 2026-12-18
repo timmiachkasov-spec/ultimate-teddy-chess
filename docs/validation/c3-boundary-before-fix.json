@@ -1,0 +1,40 @@
+{
+  "measuredOn": "2026-12-18",
+  "timestampNote": "The exact run-start time was not recorded; this is the read-only reproduction before the v5 boundary fix.",
+  "gitRevision": "908410e3a67d6a3ec1bb7efdbd2e0d415862f02c",
+  "sourceSha256": {
+    "lib/chess-engine.ts": "46d986df18a35181f7fca4a94a1036708851b080df32e5fc1c456df77a925e74",
+    "lib/chess-rating.ts": "066f4d11e590af78df75378fbdb403635e95acc18a73c0cdbf0ffd2d7f33b033",
+    "public/engine/stockfish-19-lite-single.wasm": "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de"
+  },
+  "fen": "r1bqkbnr/pppppp1p/2n5/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+  "move": "c2c3",
+  "histories": [
+    ["e2e4", "b8c6", "d2d4", "g7g5"],
+    ["d2d4", "b8c6", "e2e4", "g7g5"]
+  ],
+  "historyComparison": "Both complete histories reproduced identical standard and deep results.",
+  "standard": {
+    "category": "semi-blunder", "confidence": "high", "depth": 18,
+    "bestMove": "d4d5", "bestCp": 273, "playedCp": 138, "lossCp": 135,
+    "outcomeLoss": 10.77, "exactImpact": 10.771396279726154,
+    "decisionImpactAfterDeadband": 10.271396279726154, "nodes": 850136,
+    "previousDepth": 17, "previousBestCp": 273, "previousPlayedCp": 138,
+    "bestLine": ["d5", "Ne5", "Bxg5", "Bg7", "Nc3", "d6"],
+    "playedLine": ["c3", "h6", "h4", "gxh4", "d5", "Ne5"]
+  },
+  "deep": {
+    "category": "mistake", "confidence": "medium", "depth": 20,
+    "bestMove": "d4d5", "bestCp": 255, "playedCp": 143, "lossCp": 112,
+    "outcomeLoss": 9.02, "nodes": 2500089,
+    "previousDepth": 19, "previousBestCp": 259, "previousPlayedCp": 118,
+    "bestLine": ["d5", "Ne5", "Bxg5", "Bg7", "Nc3", "c6"],
+    "playedLine": ["c3", "h6", "h4", "gxh4", "d5", "Ne5"]
+  },
+  "independentSameBinaryReference": [
+    { "search": "Unrestricted top-eight root moves", "nodes": 3000000, "depth": 18, "bestMove": "d4d5", "bestCp": 255, "playedCp": 142 },
+    { "search": "Common-root eight-move comparison", "nodes": 5000000, "depth": 21, "bestMove": "d4d5", "bestCp": 260, "playedCp": 135 },
+    { "search": "After c3, from Black's perspective", "nodes": 3000000, "depth": 20, "bestMove": "h7h6", "bestCp": -153 }
+  ],
+  "finding": "The orange label was only 0.2714 impact points beyond its threshold after the old deadband. Deeper and independent searches supported a favorable White position and a smaller grade. No history, perspective, mixed-depth, or restricted-root error was observed."
+}

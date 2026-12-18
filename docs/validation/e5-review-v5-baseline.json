@@ -1,0 +1,28 @@
+{
+  "measuredOn": "2026-12-18",
+  "phase": "Published v5 before bounded live review",
+  "history": ["e2e4", "b8a6", "d2d4", "g8h6", "b1c3", "d7d6"],
+  "move": "e4e5",
+  "beforeFen": "r1bqkb1r/ppp1pppp/n2p3n/8/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4",
+  "afterFen": "r1bqkb1r/ppp1pppp/n2p3n/4P3/3P4/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+  "sourceSha256": {
+    "lib/chess-engine.ts": "5029ea8c78625e9569a0945d0f9a5bb6a78352819138cc8212d30560729ca74f",
+    "lib/chess-rating.ts": "61d901e58891051a57d969a79f6db9877b006f22a859600a9331480c9735bc61"
+  },
+  "cpuNote": "No other engine benchmark was running. This machine measured 6.5 seconds, not the user's reported 20 seconds on their device.",
+  "initializationMilliseconds": 181,
+  "gradingMilliseconds": 6495,
+  "wholeElapsedMilliseconds": 6678,
+  "searches": [
+    { "nodesRequested": 650000, "nodesObserved": 650459, "depth": 16, "milliseconds": 1114, "role": "reference" },
+    { "nodesRequested": 850000, "nodesObserved": 850134, "depth": 17, "milliseconds": 1309, "role": "same-root comparison", "bestCp": 191, "playedCp": 7, "decisionImpact": 14.747070309589937 },
+    { "nodesRequested": 2500000, "nodesObserved": 2500009, "depth": 19, "milliseconds": 4048, "role": "automatic boundary escalation", "bestCp": 198, "playedCp": 0 }
+  ],
+  "rating": {
+    "category": "blunder", "confidence": "medium", "depth": 19,
+    "loss": 198, "outcomeLoss": 17.46, "decisionImpact": 15.741483325885739,
+    "boundaryReviewed": true, "bestMove": "c1f4", "bestSan": "Bf4", "playedSan": "e5",
+    "explanation": "e5 is much weaker than Bf4. A strong reply is dxe5."
+  },
+  "note": "The 1.5-million-node instability retry was not used. The UI held its move lock until all three searches finished."
+}

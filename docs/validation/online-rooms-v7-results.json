@@ -1,0 +1,112 @@
+{
+  "runAtUtc": "2026-12-18T17:33:29.060Z",
+  "method": "Production built Worker in local Miniflare with temporary persistent D1/SQLite and R2 bindings. Test-only Sites identity headers exist only in this isolated harness. One Worker restart reuses the same temporary storage.",
+  "scope": "No hosted Site, managed preview database, real sign-in session, production user, or production login bypass was used.",
+  "fixtures": "A historical pre-v7 game, temporary expiry edits, bounded-request-cache eviction, and a deliberately failing guest-save SQLite trigger are isolated storage fixtures.",
+  "counts": {
+    "passed": 17,
+    "failed": 0
+  },
+  "sourceHashes": {
+    "lib/online-service.ts": "a03fc0b20f69ab30b9ebfe69c682310377f41f5da3eca4c15a3659d7a84d29ad",
+    "lib/online-rules.ts": "26e4edb85fd27aa1ccdc7840c92be0d1c0696d49dead25ad2fa67ae09a11c3bb",
+    "lib/online-types.ts": "c0ef727e314c00f44ea6d753913fccc9a6538a57c7358087a832adba72b08838",
+    "db/schema.ts": "ad4f69428b3b92413dd5b6d21f0556e1d41324717e9d1f40ec1d65bd55a86e45",
+    "app/api/rooms/route.ts": "f636787002847e62feb3b7b2c74cbf6b34ee6f52f6cf5d043d08f15bba37f374",
+    "app/api/rooms/join/route.ts": "58fb95a507668f79ac67bddbdddfa181c55a9f38f4337e2dc88e88cf85d1ccba",
+    "app/api/rooms/[code]/route.ts": "40822c6c7a8fec1dd1c9747f476413bd3a99a17e3e91408ae53fa21161314810",
+    "app/api/me/route.ts": "6fe5f1396f72c84074bff27ddf06c38a8a2a0f135af9c11e3f0b2190c18b2714",
+    "app/api/games/route.ts": "0161b0e896c901fe6e91b6f1d0b4b15bbe9c7db7b2941c4359c419e3c28f02df",
+    "drizzle/0001_empty_trauma.sql": "e6220c58377794dd6afc19507db83b660acdfe483cf7e0538cb92669ddbd625b",
+    "scripts/verify-online-rooms.mjs": "4c8d4e8e8e3a45b631742dfbfe8d4c8c5d448e0b08ac9c34a4603edafa8f3bc4"
+  },
+  "builtWorkerSha256": "9772195e04e47ac52b778ab98e796b76710276a0af8c3ffbee1db262118f8e0c",
+  "sourceUnchangedDuringRun": true,
+  "checks": [
+    {
+      "name": "append-only migration preserves existing account and Teddy history",
+      "passed": true,
+      "elapsedMs": 145
+    },
+    {
+      "name": "Sites identity, unique profiles, same-origin writes, and bounded room inputs",
+      "passed": true,
+      "elapsedMs": 112
+    },
+    {
+      "name": "private waiting room, seven-day invitation, and lightweight member-only lobby",
+      "passed": true,
+      "elapsedMs": 61
+    },
+    {
+      "name": "concurrent join admits exactly one guest without leaking the room to the loser",
+      "passed": true,
+      "elapsedMs": 46
+    },
+    {
+      "name": "server rejects forged state, illegal moves, and the wrong turn",
+      "passed": true,
+      "elapsedMs": 37
+    },
+    {
+      "name": "concurrent legal moves use revision CAS and expose current state only to members",
+      "passed": true,
+      "elapsedMs": 25
+    },
+    {
+      "name": "accepted request retries are idempotent and changed payloads cannot reuse IDs",
+      "passed": true,
+      "elapsedMs": 35
+    },
+    {
+      "name": "room, accounts, both perspectives, and accepted-request ledger survive Worker restart",
+      "passed": true,
+      "elapsedMs": 450
+    },
+    {
+      "name": "draw offers follow moves and completed draw saves both accounts exactly once",
+      "passed": true,
+      "elapsedMs": 155
+    },
+    {
+      "name": "durable idempotency remains after the bounded in-state request cache is removed",
+      "passed": true,
+      "elapsedMs": 28
+    },
+    {
+      "name": "Black host starts correctly and server checkmate saves opposite win/loss results",
+      "passed": true,
+      "elapsedMs": 67
+    },
+    {
+      "name": "same-ID conflicting concurrent actions cannot insert a losing attempt’s terminal games",
+      "passed": true,
+      "elapsedMs": 45
+    },
+    {
+      "name": "terminal state, request ledger, and both saved games roll back together on storage failure",
+      "passed": true,
+      "elapsedMs": 116
+    },
+    {
+      "name": "concurrent creation enforces three open invitations and host cancellation is idempotent",
+      "passed": true,
+      "elapsedMs": 71
+    },
+    {
+      "name": "expiration blocks stale invitations without forfeits and leaves finished history available",
+      "passed": true,
+      "elapsedMs": 104
+    },
+    {
+      "name": "Teddy saves retain metadata and clients cannot forge online history",
+      "passed": true,
+      "elapsedMs": 38
+    },
+    {
+      "name": "backend source stayed unchanged throughout the integration run",
+      "passed": true,
+      "elapsedMs": 0
+    }
+  ]
+}

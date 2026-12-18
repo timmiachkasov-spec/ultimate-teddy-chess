@@ -1,0 +1,30 @@
+# Free hosting preview. Render's free Postgres expires after 30 days.
+# Choose a lasting database plan before expiry to keep accounts and matches.
+services:
+  - type: web
+    name: ultimate-teddy-chess
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: utc-database
+          property: connectionString
+
+databases:
+  - name: utc-database
+    region: frankfurt
+    plan: free
+    databaseName: utc
+    user: utc
+    ipAllowList: []

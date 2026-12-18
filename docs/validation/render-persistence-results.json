@@ -1,0 +1,123 @@
+{
+  "runAtUtc": "2026-12-18T19:26:43.934Z",
+  "postgresVersion": "PostgreSQL 18.7 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit",
+  "method": "Production Next.js/Node HTTP application using actual PostgreSQL, separate local test database, real registration and verified session cookies, and application restarts.",
+  "scope": "No hosted database or Sites users were accessed or automatically migrated. The temporary test database and application process are removed afterward.",
+  "fixtures": "Temporary migration files, intentional PostgreSQL failure triggers, expiry edits, and request-cache eviction are isolated test fixtures.",
+  "counts": {
+    "passed": 19,
+    "failed": 0
+  },
+  "sourceHashes": {
+    "db/index.ts": "4b34571deba3c3693ef01435945a23131e67b421538e3456cf9d3250f99c744e",
+    "db/schema.ts": "946f417758d2eff27664687f6d046f68a39436416655775fc4bd2bfa86930a95",
+    "lib/online-service.ts": "e667f9dba6cfac9d9cbd1d866b5b162dac5b4db86be9eff508b754c8e00a042f",
+    "lib/online-rules.ts": "26e4edb85fd27aa1ccdc7840c92be0d1c0696d49dead25ad2fa67ae09a11c3bb",
+    "lib/server-validation.ts": "07ccba842b771abdfd890b47a02054d5b4dc76f7a1268f03b4ca8f7c83bdee4d",
+    "app/api/me/route.ts": "acf665b9b8ea25943c30e569e10df257db6426a3ab91c824fe3db21566008815",
+    "app/api/profile/route.ts": "07ee1b6279df27cdaaf6529d0d701627c26bba5c54b1794e7e88c5ee2fca49ad",
+    "app/api/games/route.ts": "5111cc2e589c1f45aa038f66a24323df015258a5cbc25ea04df0294d74792e48",
+    "app/api/teddy/route.ts": "9500f12885790de1f017275551a63618bca68f8e9e0683f8f0e802e165534e4e",
+    "scripts/migrate-postgres.mjs": "ecc4a01e6f77a7c49c6c233e5b8de692d6f2667da38ee73c9694afd467f541ec",
+    "scripts/postgres-test-harness.mjs": "8b78e3d84f0eadf4b7a1471080a23bbc2c1f51c8dc00cb7109bc1334aca78f45",
+    "scripts/verify-render-persistence.mjs": "bfcf42281cfdd608b46d0e36018465763fc0d5dc44ba11e43dd73367585361e2"
+  },
+  "sourceUnchangedDuringRun": true,
+  "checks": [
+    {
+      "name": "advisory-locked migrations apply once, reject changed history, and roll back failed SQL",
+      "passed": true,
+      "elapsedMs": 175
+    },
+    {
+      "name": "real registered accounts authorize storage and Sites identity headers cannot impersonate them",
+      "passed": true,
+      "elapsedMs": 1262
+    },
+    {
+      "name": "private seven-day invitations and lightweight room lists preserve the API contract",
+      "passed": true,
+      "elapsedMs": 34
+    },
+    {
+      "name": "row-locked concurrent joins admit one guest and hide the full room from outsiders",
+      "passed": true,
+      "elapsedMs": 42
+    },
+    {
+      "name": "server legality and revision CAS accept one of two simultaneous legal moves",
+      "passed": true,
+      "elapsedMs": 30
+    },
+    {
+      "name": "durable request IDs deduplicate concurrent retries and reject changed action payloads",
+      "passed": true,
+      "elapsedMs": 25
+    },
+    {
+      "name": "an active match, account sessions, and accepted-request ledger survive production-app restart",
+      "passed": true,
+      "elapsedMs": 722
+    },
+    {
+      "name": "draw offers and completed results save once for both owners with opponent metadata",
+      "passed": true,
+      "elapsedMs": 83
+    },
+    {
+      "name": "accepted actions remain idempotent after the bounded in-state request cache is evicted",
+      "passed": true,
+      "elapsedMs": 10
+    },
+    {
+      "name": "Black-host games finish by authoritative checkmate with opposite win/loss histories",
+      "passed": true,
+      "elapsedMs": 76
+    },
+    {
+      "name": "same-ID conflicting concurrent actions cannot persist the losing action’s outcome",
+      "passed": true,
+      "elapsedMs": 21
+    },
+    {
+      "name": "a second-player history failure rolls back the room, request ledger, and first-player save",
+      "passed": true,
+      "elapsedMs": 51
+    },
+    {
+      "name": "concurrent room creation enforces its per-account cap and cancellation is idempotent",
+      "passed": true,
+      "elapsedMs": 105
+    },
+    {
+      "name": "expired rooms do not cause forfeits and finished history remains accessible",
+      "passed": true,
+      "elapsedMs": 47
+    },
+    {
+      "name": "Teddy history stays compatible and clients cannot fabricate online records",
+      "passed": true,
+      "elapsedMs": 35
+    },
+    {
+      "name": "bytea photo uploads are owned, bounded, signature-checked, and versioned",
+      "passed": true,
+      "elapsedMs": 227
+    },
+    {
+      "name": "photo bytes and profile version roll back together when metadata storage fails",
+      "passed": true,
+      "elapsedMs": 24
+    },
+    {
+      "name": "photos and completed account histories survive another production-app restart",
+      "passed": true,
+      "elapsedMs": 693
+    },
+    {
+      "name": "backend source stayed unchanged throughout verification",
+      "passed": true,
+      "elapsedMs": 0
+    }
+  ]
+}

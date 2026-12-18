@@ -1,0 +1,1035 @@
+{
+  "generatedAt": "2026-12-18T16:21:59.043Z",
+  "scope": "all",
+  "interpretation": "Wall-clock measurements of the shipped WASM on this machine, plus controlled delayed-worker tests. This is not a guarantee of CPU speed on every device or an Elo calibration.",
+  "budgets": {
+    "quickMilliseconds": 900,
+    "deepMilliseconds": 4000,
+    "shutdownGraceMilliseconds": 150,
+    "maximumSearchesPerReview": 2
+  },
+  "baseline": {
+    "measuredOn": "2026-12-18",
+    "phase": "Published v5 before bounded live review",
+    "history": [
+      "e2e4",
+      "b8a6",
+      "d2d4",
+      "g8h6",
+      "b1c3",
+      "d7d6"
+    ],
+    "move": "e4e5",
+    "beforeFen": "r1bqkb1r/ppp1pppp/n2p3n/8/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4",
+    "afterFen": "r1bqkb1r/ppp1pppp/n2p3n/4P3/3P4/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+    "sourceSha256": {
+      "lib/chess-engine.ts": "5029ea8c78625e9569a0945d0f9a5bb6a78352819138cc8212d30560729ca74f",
+      "lib/chess-rating.ts": "61d901e58891051a57d969a79f6db9877b006f22a859600a9331480c9735bc61"
+    },
+    "cpuNote": "No other engine benchmark was running. This machine measured 6.5 seconds, not the user's reported 20 seconds on their device.",
+    "initializationMilliseconds": 181,
+    "gradingMilliseconds": 6495,
+    "wholeElapsedMilliseconds": 6678,
+    "searches": [
+      {
+        "nodesRequested": 650000,
+        "nodesObserved": 650459,
+        "depth": 16,
+        "milliseconds": 1114,
+        "role": "reference"
+      },
+      {
+        "nodesRequested": 850000,
+        "nodesObserved": 850134,
+        "depth": 17,
+        "milliseconds": 1309,
+        "role": "same-root comparison",
+        "bestCp": 191,
+        "playedCp": 7,
+        "decisionImpact": 14.747070309589937
+      },
+      {
+        "nodesRequested": 2500000,
+        "nodesObserved": 2500009,
+        "depth": 19,
+        "milliseconds": 4048,
+        "role": "automatic boundary escalation",
+        "bestCp": 198,
+        "playedCp": 0
+      }
+    ],
+    "rating": {
+      "category": "blunder",
+      "confidence": "medium",
+      "depth": 19,
+      "loss": 198,
+      "outcomeLoss": 17.46,
+      "decisionImpact": 15.741483325885739,
+      "boundaryReviewed": true,
+      "bestMove": "c1f4",
+      "bestSan": "Bf4",
+      "playedSan": "e5",
+      "explanation": "e5 is much weaker than Bf4. A strong reply is dxe5."
+    },
+    "note": "The 1.5-million-node instability retry was not used. The UI held its move lock until all three searches finished."
+  },
+  "sourceSha256": {
+    "lib/chess-engine.ts": "5e4c1cb3fe4b8dd1567ff2ab015fccfb014ab9daabf1e950fcc7cc4640828517",
+    "lib/chess-rating.ts": "bc245ac25792c88cc0c40e8b50212a5dea416986ffd4caf8ff3050680a2cd39a",
+    "scripts/verify-review-performance.mjs": "e530e8230c4d2fedbba3b914e2a3f5c35f1eafe579e48ee636591629df2255f4",
+    "scripts/engine-test-harness.mjs": "db5a157882c594466361928f8ceacc51f350135e1b4fc889a2953c7e61676082",
+    "scripts/teddy-validation-fixtures.mjs": "81861d3150d1f4889d0e0e8d6a70d0bc121ef84a8dfd8fb22abf9233320710bd",
+    "public/engine/stockfish-19-lite-single.wasm": "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de"
+  },
+  "records": [
+    {
+      "id": "watchdog-stops-uncooperative-quick-search",
+      "pass": true,
+      "milliseconds": 939,
+      "elapsedMilliseconds": 938,
+      "category": "well-known",
+      "commands": [
+        "go depth 21 nodes 650000 movetime 300",
+        "stop",
+        "go depth 21 nodes 850000 movetime 565 searchmoves e2e4 d2d4 g1f3 c2c3",
+        "stop"
+      ]
+    },
+    {
+      "id": "watchdog-stops-uncooperative-deep-search",
+      "pass": true,
+      "milliseconds": 4041,
+      "elapsedMilliseconds": 4041,
+      "category": "well-known",
+      "commands": [
+        "go depth 25 nodes 2200000 movetime 1500",
+        "stop",
+        "go depth 25 nodes 2500000 movetime 2465 searchmoves e2e4 d2d4 g1f3 c2c3",
+        "stop"
+      ]
+    },
+    {
+      "id": "watchdog-kills-ignored-stop-and-rejects-stale-worker",
+      "pass": true,
+      "milliseconds": 489,
+      "elapsedMilliseconds": 481,
+      "recoveredCategory": "well-known",
+      "replacements": 1
+    },
+    {
+      "id": "deadline-includes-blocked-ready",
+      "pass": true,
+      "milliseconds": 901,
+      "elapsedMilliseconds": 901,
+      "terminated": true
+    },
+    {
+      "id": "deadline-includes-blocked-boot",
+      "pass": true,
+      "milliseconds": 1055,
+      "elapsedMilliseconds": 1055,
+      "terminated": true
+    },
+    {
+      "id": "queued-review-expires-without-interrupting-bot",
+      "pass": true,
+      "milliseconds": 1408,
+      "elapsedMilliseconds": 1052,
+      "botCompleted": true,
+      "go": "go depth 14 nodes 123704"
+    },
+    {
+      "id": "screenshot-e5-quick",
+      "pass": true,
+      "milliseconds": 927,
+      "fen": "r1bqkb1r/ppp1pppp/n2p3n/8/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4",
+      "context": {
+        "playedMoves": [
+          "e2e4",
+          "b8a6",
+          "d2d4",
+          "g8h6",
+          "b1c3",
+          "d7d6"
+        ]
+      },
+      "move": "e4e5",
+      "elapsedMilliseconds": 925,
+      "rating": {
+        "category": "semi-blunder",
+        "quality": "semi-blunder",
+        "version": 6,
+        "loss": 202,
+        "bestMove": "c1f4",
+        "explanation": "e5 lets Black reach a roughly level position. Bf4 keeps White's advantage. The analyzed exchange is even. Provisional quick review. A deeper review may change this rank.",
+        "confidence": "medium",
+        "depth": 15,
+        "outcomeLoss": 17.77,
+        "decisionImpact": 16.270496375848012,
+        "boundaryReviewed": false,
+        "quickReview": true,
+        "consequence": "equalized",
+        "material": {
+          "change": 0,
+          "bestChange": 0,
+          "plies": 13,
+          "settled": true
+        },
+        "bestSan": "Bf4",
+        "playedSan": "e5",
+        "alternatives": [
+          {
+            "uci": "c1f4",
+            "san": "Bf4",
+            "cp": 203,
+            "mate": null
+          },
+          {
+            "uci": "g1f3",
+            "san": "Nf3",
+            "cp": 201,
+            "mate": null
+          },
+          {
+            "uci": "c1g5",
+            "san": "Bg5",
+            "cp": 180,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "Bf4",
+          "Ng4",
+          "Nf3",
+          "e6",
+          "Qd2",
+          "Be7"
+        ],
+        "playedLine": [
+          "e5",
+          "dxe5",
+          "Bxa6",
+          "bxa6",
+          "dxe5",
+          "Bb7"
+        ]
+      },
+      "bestCp": 203,
+      "bestMate": null,
+      "playedCp": 1,
+      "playedMate": null,
+      "depth": 15,
+      "commands": [
+        "position startpos moves e2e4 b8a6 d2d4 g8h6 b1c3 d7d6",
+        "go depth 21 nodes 650000 movetime 300",
+        "position startpos moves e2e4 b8a6 d2d4 g8h6 b1c3 d7d6",
+        "go depth 21 nodes 850000 movetime 582 searchmoves c1f4 g1f3 c1g5 e4e5"
+      ]
+    },
+    {
+      "id": "screenshot-e5-deep",
+      "pass": true,
+      "milliseconds": 4031,
+      "fen": "r1bqkb1r/ppp1pppp/n2p3n/8/3PP3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4",
+      "context": {
+        "playedMoves": [
+          "e2e4",
+          "b8a6",
+          "d2d4",
+          "g8h6",
+          "b1c3",
+          "d7d6"
+        ]
+      },
+      "move": "e4e5",
+      "elapsedMilliseconds": 4030,
+      "rating": {
+        "category": "semi-blunder",
+        "quality": "semi-blunder",
+        "version": 6,
+        "loss": 174,
+        "bestMove": "c1f4",
+        "explanation": "e5 lets Black reach a roughly level position. Bf4 keeps White's advantage. The current line does not confirm a material loss.",
+        "confidence": "medium",
+        "depth": 18,
+        "outcomeLoss": 15.33,
+        "decisionImpact": 13.827025397399943,
+        "boundaryReviewed": true,
+        "quickReview": false,
+        "consequence": "equalized",
+        "material": {
+          "change": -1,
+          "bestChange": 0,
+          "plies": 22,
+          "settled": false
+        },
+        "bestSan": "Bf4",
+        "playedSan": "e5",
+        "alternatives": [
+          {
+            "uci": "c1f4",
+            "san": "Bf4",
+            "cp": 191,
+            "mate": null
+          },
+          {
+            "uci": "g1f3",
+            "san": "Nf3",
+            "cp": 190,
+            "mate": null
+          },
+          {
+            "uci": "c1g5",
+            "san": "Bg5",
+            "cp": 188,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "Bf4",
+          "e6",
+          "Nf3",
+          "Ng4",
+          "Bb5+",
+          "c6"
+        ],
+        "playedLine": [
+          "e5",
+          "dxe5",
+          "Bxa6",
+          "bxa6",
+          "Qf3",
+          "Rb8"
+        ]
+      },
+      "bestCp": 191,
+      "bestMate": null,
+      "playedCp": 17,
+      "playedMate": null,
+      "depth": 18,
+      "commands": [
+        "position startpos moves e2e4 b8a6 d2d4 g8h6 b1c3 d7d6",
+        "go depth 25 nodes 2200000 movetime 1500",
+        "position startpos moves e2e4 b8a6 d2d4 g8h6 b1c3 d7d6",
+        "go depth 25 nodes 2500000 movetime 2459 searchmoves c1f4 g1f3 c1g5 e4e5"
+      ]
+    },
+    {
+      "id": "screenshot-c3-e4-first-quick",
+      "pass": true,
+      "milliseconds": 923,
+      "fen": "r1bqkbnr/pppppp1p/2n5/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+      "context": {
+        "playedMoves": [
+          "e2e4",
+          "b8c6",
+          "d2d4",
+          "g7g5"
+        ]
+      },
+      "move": "c2c3",
+      "elapsedMilliseconds": 921,
+      "rating": {
+        "category": "mistake",
+        "quality": "mistake",
+        "version": 6,
+        "loss": 118,
+        "bestMove": "d4d5",
+        "explanation": "c3 is less precise than d5. A strong reply is d5. White still has an advantage; d5 offers more. Provisional quick review. A deeper review may change this rank.",
+        "confidence": "medium",
+        "depth": 14,
+        "outcomeLoss": 9.48,
+        "decisionImpact": 7.977387100004833,
+        "boundaryReviewed": false,
+        "quickReview": true,
+        "consequence": "reduced-advantage",
+        "material": {
+          "change": 0,
+          "bestChange": 1,
+          "plies": 11,
+          "settled": true
+        },
+        "bestSan": "d5",
+        "playedSan": "c3",
+        "alternatives": [
+          {
+            "uci": "d4d5",
+            "san": "d5",
+            "cp": 260,
+            "mate": null
+          },
+          {
+            "uci": "c1g5",
+            "san": "Bxg5",
+            "cp": 242,
+            "mate": null
+          },
+          {
+            "uci": "b1c3",
+            "san": "Nc3",
+            "cp": 214,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "d5",
+          "Ne5",
+          "Bxg5",
+          "Bg7",
+          "Nc3",
+          "c6"
+        ],
+        "playedLine": [
+          "c3",
+          "d5",
+          "Bxg5",
+          "dxe4",
+          "Nd2",
+          "Qd5"
+        ]
+      },
+      "bestCp": 260,
+      "bestMate": null,
+      "playedCp": 142,
+      "playedMate": null,
+      "depth": 14,
+      "facts": {
+        "queenAlreadyDefendsPawn": true,
+        "legalQueenRecapture": "Qxd4"
+      },
+      "commands": [
+        "position startpos moves e2e4 b8c6 d2d4 g7g5",
+        "go depth 21 nodes 650000 movetime 300",
+        "position startpos moves e2e4 b8c6 d2d4 g7g5",
+        "go depth 21 nodes 850000 movetime 584 searchmoves d4d5 c1g5 b1c3 c2c3"
+      ]
+    },
+    {
+      "id": "screenshot-c3-e4-first-deep",
+      "pass": true,
+      "milliseconds": 4028,
+      "fen": "r1bqkbnr/pppppp1p/2n5/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+      "context": {
+        "playedMoves": [
+          "e2e4",
+          "b8c6",
+          "d2d4",
+          "g7g5"
+        ]
+      },
+      "move": "c2c3",
+      "elapsedMilliseconds": 4027,
+      "rating": {
+        "category": "mistake",
+        "quality": "mistake",
+        "version": 6,
+        "loss": 109,
+        "bestMove": "d4d5",
+        "explanation": "c3 is less precise than d5. A strong reply is h6. White still has an advantage; d5 offers more.",
+        "confidence": "medium",
+        "depth": 18,
+        "outcomeLoss": 8.77,
+        "decisionImpact": 7.274620412315208,
+        "boundaryReviewed": false,
+        "quickReview": false,
+        "consequence": "reduced-advantage",
+        "material": {
+          "change": 0,
+          "bestChange": 1,
+          "plies": 18,
+          "settled": true
+        },
+        "bestSan": "d5",
+        "playedSan": "c3",
+        "alternatives": [
+          {
+            "uci": "d4d5",
+            "san": "d5",
+            "cp": 254,
+            "mate": null
+          },
+          {
+            "uci": "c1g5",
+            "san": "Bxg5",
+            "cp": 233,
+            "mate": null
+          },
+          {
+            "uci": "b1c3",
+            "san": "Nc3",
+            "cp": 215,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "d5",
+          "Ne5",
+          "Bxg5",
+          "Bg7",
+          "Nc3",
+          "d6"
+        ],
+        "playedLine": [
+          "c3",
+          "h6",
+          "h4",
+          "gxh4",
+          "d5",
+          "Ne5"
+        ]
+      },
+      "bestCp": 254,
+      "bestMate": null,
+      "playedCp": 145,
+      "playedMate": null,
+      "depth": 18,
+      "facts": {
+        "queenAlreadyDefendsPawn": true,
+        "legalQueenRecapture": "Qxd4"
+      },
+      "commands": [
+        "position startpos moves e2e4 b8c6 d2d4 g7g5",
+        "go depth 25 nodes 2200000 movetime 1500",
+        "position startpos moves e2e4 b8c6 d2d4 g7g5",
+        "go depth 25 nodes 2500000 movetime 2465 searchmoves d4d5 c1g5 b1c3 c2c3"
+      ]
+    },
+    {
+      "id": "screenshot-c3-e4-first-black-mirror-quick",
+      "pass": true,
+      "milliseconds": 923,
+      "fen": "rnbqkbnr/ppp2ppp/8/3pp3/6P1/2N5/PPPPPP1P/R1BQKBNR b KQkq - 0 3",
+      "context": {
+        "playedMoves": [
+          "e7e5",
+          "b1c3",
+          "d7d5",
+          "g2g4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+      },
+      "move": "c7c6",
+      "elapsedMilliseconds": 922,
+      "rating": {
+        "category": "mistake",
+        "quality": "mistake",
+        "version": 6,
+        "loss": 134,
+        "bestMove": "d5d4",
+        "explanation": "c6 is less precise than d4. A strong reply is h3. Black still has an advantage; d4 offers more. Provisional quick review. A deeper review may change this rank.",
+        "confidence": "medium",
+        "depth": 16,
+        "outcomeLoss": 10.73,
+        "decisionImpact": 8.27307798224495,
+        "boundaryReviewed": false,
+        "quickReview": true,
+        "consequence": "reduced-advantage",
+        "material": {
+          "change": 0,
+          "bestChange": 1,
+          "plies": 13,
+          "settled": true
+        },
+        "bestSan": "d4",
+        "playedSan": "c6",
+        "alternatives": [
+          {
+            "uci": "d5d4",
+            "san": "d4",
+            "cp": 270,
+            "mate": null
+          },
+          {
+            "uci": "c8g4",
+            "san": "Bxg4",
+            "cp": 247,
+            "mate": null
+          },
+          {
+            "uci": "b8c6",
+            "san": "Nc6",
+            "cp": 198,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "d4",
+          "Ne4",
+          "Bxg4",
+          "Bg2",
+          "Nc6",
+          "d3"
+        ],
+        "playedLine": [
+          "c6",
+          "h3",
+          "h5",
+          "gxh5",
+          "Be6",
+          "e4"
+        ]
+      },
+      "bestCp": 270,
+      "bestMate": null,
+      "playedCp": 136,
+      "playedMate": null,
+      "depth": 16,
+      "facts": {
+        "queenAlreadyDefendsPawn": true,
+        "legalQueenRecapture": "Qxd5"
+      },
+      "commands": [
+        "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1 moves e7e5 b1c3 d7d5 g2g4",
+        "go depth 21 nodes 650000 movetime 300",
+        "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1 moves e7e5 b1c3 d7d5 g2g4",
+        "go depth 21 nodes 850000 movetime 583 searchmoves d5d4 c8g4 b8c6 c7c6"
+      ]
+    },
+    {
+      "id": "screenshot-c3-e4-first-black-mirror-deep",
+      "pass": false,
+      "error": "AssertionError [ERR_ASSERTION]: c6 is weaker than d4. A strong reply is d4. Black still has an advantage; d4 offers more.",
+      "milliseconds": 4031
+    },
+    {
+      "id": "screenshot-c3-d4-first-quick",
+      "pass": true,
+      "milliseconds": 923,
+      "fen": "r1bqkbnr/pppppp1p/2n5/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+      "context": {
+        "playedMoves": [
+          "d2d4",
+          "b8c6",
+          "e2e4",
+          "g7g5"
+        ]
+      },
+      "move": "c2c3",
+      "elapsedMilliseconds": 922,
+      "rating": {
+        "category": "mistake",
+        "quality": "mistake",
+        "version": 6,
+        "loss": 118,
+        "bestMove": "d4d5",
+        "explanation": "c3 is less precise than d5. A strong reply is d5. White still has an advantage; d5 offers more. Provisional quick review. A deeper review may change this rank.",
+        "confidence": "medium",
+        "depth": 14,
+        "outcomeLoss": 9.48,
+        "decisionImpact": 7.977387100004833,
+        "boundaryReviewed": false,
+        "quickReview": true,
+        "consequence": "reduced-advantage",
+        "material": {
+          "change": 0,
+          "bestChange": 1,
+          "plies": 11,
+          "settled": true
+        },
+        "bestSan": "d5",
+        "playedSan": "c3",
+        "alternatives": [
+          {
+            "uci": "d4d5",
+            "san": "d5",
+            "cp": 260,
+            "mate": null
+          },
+          {
+            "uci": "c1g5",
+            "san": "Bxg5",
+            "cp": 242,
+            "mate": null
+          },
+          {
+            "uci": "b1c3",
+            "san": "Nc3",
+            "cp": 214,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "d5",
+          "Ne5",
+          "Bxg5",
+          "Bg7",
+          "Nc3",
+          "c6"
+        ],
+        "playedLine": [
+          "c3",
+          "d5",
+          "Bxg5",
+          "dxe4",
+          "Nd2",
+          "Qd5"
+        ]
+      },
+      "bestCp": 260,
+      "bestMate": null,
+      "playedCp": 142,
+      "playedMate": null,
+      "depth": 14,
+      "facts": {
+        "queenAlreadyDefendsPawn": true,
+        "legalQueenRecapture": "Qxd4"
+      },
+      "commands": [
+        "position startpos moves d2d4 b8c6 e2e4 g7g5",
+        "go depth 21 nodes 650000 movetime 300",
+        "position startpos moves d2d4 b8c6 e2e4 g7g5",
+        "go depth 21 nodes 850000 movetime 586 searchmoves d4d5 c1g5 b1c3 c2c3"
+      ]
+    },
+    {
+      "id": "screenshot-c3-d4-first-black-mirror-quick",
+      "pass": true,
+      "milliseconds": 923,
+      "fen": "rnbqkbnr/ppp2ppp/8/3pp3/6P1/2N5/PPPPPP1P/R1BQKBNR b KQkq - 0 3",
+      "context": {
+        "playedMoves": [
+          "d7d5",
+          "b1c3",
+          "e7e5",
+          "g2g4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+      },
+      "move": "c7c6",
+      "elapsedMilliseconds": 922,
+      "rating": {
+        "category": "mistake",
+        "quality": "mistake",
+        "version": 6,
+        "loss": 134,
+        "bestMove": "d5d4",
+        "explanation": "c6 is less precise than d4. A strong reply is h3. Black still has an advantage; d4 offers more. Provisional quick review. A deeper review may change this rank.",
+        "confidence": "medium",
+        "depth": 16,
+        "outcomeLoss": 10.73,
+        "decisionImpact": 8.27307798224495,
+        "boundaryReviewed": false,
+        "quickReview": true,
+        "consequence": "reduced-advantage",
+        "material": {
+          "change": 0,
+          "bestChange": 1,
+          "plies": 13,
+          "settled": true
+        },
+        "bestSan": "d4",
+        "playedSan": "c6",
+        "alternatives": [
+          {
+            "uci": "d5d4",
+            "san": "d4",
+            "cp": 270,
+            "mate": null
+          },
+          {
+            "uci": "c8g4",
+            "san": "Bxg4",
+            "cp": 247,
+            "mate": null
+          },
+          {
+            "uci": "b8c6",
+            "san": "Nc6",
+            "cp": 198,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "d4",
+          "Ne4",
+          "Bxg4",
+          "Bg2",
+          "Nc6",
+          "d3"
+        ],
+        "playedLine": [
+          "c6",
+          "h3",
+          "h5",
+          "gxh5",
+          "Be6",
+          "e4"
+        ]
+      },
+      "bestCp": 270,
+      "bestMate": null,
+      "playedCp": 136,
+      "playedMate": null,
+      "depth": 16,
+      "facts": {
+        "queenAlreadyDefendsPawn": true,
+        "legalQueenRecapture": "Qxd5"
+      },
+      "commands": [
+        "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1 moves d7d5 b1c3 e7e5 g2g4",
+        "go depth 21 nodes 650000 movetime 300",
+        "position fen rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1 moves d7d5 b1c3 e7e5 g2g4",
+        "go depth 21 nodes 850000 movetime 585 searchmoves d5d4 c8g4 b8c6 c7c6"
+      ]
+    },
+    {
+      "id": "queen-hang-quick",
+      "pass": true,
+      "milliseconds": 921,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 2 3",
+      "context": {
+        "playedMoves": [
+          "e2e4",
+          "e7e5",
+          "d1h5",
+          "b8c6"
+        ]
+      },
+      "move": "h5e5",
+      "elapsedMilliseconds": 920,
+      "rating": {
+        "category": "blunder",
+        "quality": "blunder",
+        "version": 6,
+        "loss": 769,
+        "bestMove": "f1c4",
+        "explanation": "Qxe5+ gives up material in the checked line. Bc4 avoids that loss. A strong reply is Nxe5. Provisional quick review. A deeper review may change this rank.",
+        "confidence": "medium",
+        "depth": 14,
+        "outcomeLoss": 42.38,
+        "decisionImpact": 40.49397407747601,
+        "boundaryReviewed": false,
+        "quickReview": true,
+        "consequence": "material-loss",
+        "material": {
+          "change": -8,
+          "bestChange": 0,
+          "plies": 11,
+          "settled": true
+        },
+        "bestSan": "Bc4",
+        "playedSan": "Qxe5+",
+        "alternatives": [
+          {
+            "uci": "f1c4",
+            "san": "Bc4",
+            "cp": -28,
+            "mate": null
+          },
+          {
+            "uci": "b1c3",
+            "san": "Nc3",
+            "cp": -82,
+            "mate": null
+          },
+          {
+            "uci": "h5d1",
+            "san": "Qd1",
+            "cp": -89,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "Bc4",
+          "g6",
+          "Qf3",
+          "Nf6",
+          "Ne2",
+          "d6"
+        ],
+        "playedLine": [
+          "Qxe5+",
+          "Nxe5",
+          "d4",
+          "Nc6",
+          "Nf3",
+          "Bb4+"
+        ]
+      },
+      "bestCp": -28,
+      "bestMate": null,
+      "playedCp": -797,
+      "playedMate": null,
+      "depth": 14,
+      "commands": [
+        "position startpos moves e2e4 e7e5 d1h5 b8c6",
+        "go depth 21 nodes 650000 movetime 300",
+        "position startpos moves e2e4 e7e5 d1h5 b8c6",
+        "go depth 21 nodes 850000 movetime 585 searchmoves f1c4 b1c3 h5d1 h5e5"
+      ]
+    },
+    {
+      "id": "allowing-mate-in-one-quick",
+      "pass": true,
+      "milliseconds": 910,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2",
+      "context": {
+        "playedMoves": [
+          "f2f3",
+          "e7e5"
+        ]
+      },
+      "move": "g2g4",
+      "elapsedMilliseconds": 909,
+      "rating": {
+        "category": "blunder",
+        "quality": "blunder",
+        "version": 6,
+        "loss": 0,
+        "bestMove": "e2e3",
+        "explanation": "g4 allows a forced mate beginning with Qh4#. e3 resists better. Provisional quick review. A deeper review may change this rank.",
+        "confidence": "medium",
+        "depth": 16,
+        "outcomeLoss": 43.86,
+        "decisionImpact": 42.36360651319824,
+        "boundaryReviewed": false,
+        "quickReview": true,
+        "consequence": "allows-mate",
+        "material": {
+          "change": 0,
+          "bestChange": 0,
+          "plies": 2,
+          "settled": true
+        },
+        "bestSan": "e3",
+        "playedSan": "g4",
+        "opening": "Barnes Opening",
+        "alternatives": [
+          {
+            "uci": "e2e3",
+            "san": "e3",
+            "cp": -67,
+            "mate": null
+          },
+          {
+            "uci": "e2e4",
+            "san": "e4",
+            "cp": -75,
+            "mate": null
+          },
+          {
+            "uci": "b1c3",
+            "san": "Nc3",
+            "cp": -75,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "e3",
+          "Nc6",
+          "Nc3",
+          "Nf6",
+          "Bb5",
+          "d5"
+        ],
+        "playedLine": [
+          "g4",
+          "Qh4#"
+        ]
+      },
+      "bestCp": -67,
+      "bestMate": null,
+      "playedCp": null,
+      "playedMate": -1,
+      "depth": 16,
+      "commands": [
+        "position startpos moves f2f3 e7e5",
+        "go depth 21 nodes 650000 movetime 300",
+        "position startpos moves f2f3 e7e5",
+        "go depth 21 nodes 850000 movetime 591 searchmoves e2e4 b1c3 e2e3 g2g4"
+      ]
+    },
+    {
+      "id": "delivered-mate-quick",
+      "pass": true,
+      "milliseconds": 311,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2",
+      "context": {
+        "playedMoves": [
+          "f2f3",
+          "e7e5",
+          "g2g4"
+        ]
+      },
+      "move": "d8h4",
+      "elapsedMilliseconds": 310,
+      "rating": {
+        "category": "brilliant",
+        "quality": "brilliant",
+        "version": 6,
+        "loss": 0,
+        "bestMove": "d8h4",
+        "explanation": "Qh4# is checkmate. This is an immediate winning move, confirmed by the board position.",
+        "confidence": "high",
+        "depth": 14,
+        "outcomeLoss": 0,
+        "decisionImpact": 0,
+        "boundaryReviewed": false,
+        "quickReview": true,
+        "bestSan": "Qh4#",
+        "playedSan": "Qh4#",
+        "opening": "Barnes Opening: Fool's Mate",
+        "alternatives": [
+          {
+            "uci": "h7h5",
+            "san": "h5",
+            "cp": 311,
+            "mate": null
+          },
+          {
+            "uci": "d7d5",
+            "san": "d5",
+            "cp": 282,
+            "mate": null
+          }
+        ],
+        "bestLine": [
+          "Qh4#"
+        ],
+        "playedLine": [
+          "Qh4#"
+        ]
+      },
+      "bestCp": null,
+      "bestMate": 1,
+      "playedCp": null,
+      "playedMate": 1,
+      "depth": 14,
+      "commands": [
+        "position startpos moves f2f3 e7e5 g2g4",
+        "go depth 21 nodes 650000 movetime 300"
+      ]
+    },
+    {
+      "id": "quick-and-deep-caches-stay-distinct",
+      "pass": true,
+      "milliseconds": 43,
+      "elapsedMilliseconds": 43,
+      "additionalSearches": 0
+    }
+  ],
+  "failures": [
+    {
+      "id": "screenshot-c3-e4-first-black-mirror-deep",
+      "pass": false,
+      "error": "AssertionError [ERR_ASSERTION]: c6 is weaker than d4. A strong reply is d4. Black still has an advantage; d4 offers more.",
+      "milliseconds": 4031
+    }
+  ],
+  "sourcesUnchangedDuringRun": true,
+  "passed": 17,
+  "elapsedSeconds": 28.112,
+  "failureDiagnostic": {
+    "case": "screenshot-c3-e4-first-black-mirror-deep",
+    "confirmedByFocusedReproduction": true,
+    "depth": 19,
+    "bestCp": 256,
+    "playedCp": 124,
+    "category": "semi-blunder",
+    "confidence": "high",
+    "decisionImpact": 10.242501366712041,
+    "boundaryReviewed": false,
+    "cause": "Only prior quick/discovery proximity was checked. The final explicit deep comparison newly landed 0.2425 above the 10-point boundary.",
+    "correction": "Apply boundary uncertainty metadata to the final completed explicit comparison too. No additional search or higher time budget."
+  }
+}

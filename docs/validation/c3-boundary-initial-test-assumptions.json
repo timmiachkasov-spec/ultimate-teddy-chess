@@ -1,0 +1,1068 @@
+{
+  "generatedAt": "2026-12-18T11:00:20.581Z",
+  "scope": "Exact screenshot position and legal move-order transposition, each mirrored for Black. No strength benchmark or human Elo inference.",
+  "baseline": {
+    "measuredOn": "2026-12-18",
+    "timestampNote": "The exact run-start time was not recorded; this is the read-only reproduction before the v5 boundary fix.",
+    "gitRevision": "908410e3a67d6a3ec1bb7efdbd2e0d415862f02c",
+    "sourceSha256": {
+      "lib/chess-engine.ts": "46d986df18a35181f7fca4a94a1036708851b080df32e5fc1c456df77a925e74",
+      "lib/chess-rating.ts": "066f4d11e590af78df75378fbdb403635e95acc18a73c0cdbf0ffd2d7f33b033",
+      "public/engine/stockfish-19-lite-single.wasm": "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de"
+    },
+    "fen": "r1bqkbnr/pppppp1p/2n5/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+    "move": "c2c3",
+    "histories": [
+      [
+        "e2e4",
+        "b8c6",
+        "d2d4",
+        "g7g5"
+      ],
+      [
+        "d2d4",
+        "b8c6",
+        "e2e4",
+        "g7g5"
+      ]
+    ],
+    "historyComparison": "Both complete histories reproduced identical standard and deep results.",
+    "standard": {
+      "category": "semi-blunder",
+      "confidence": "high",
+      "depth": 18,
+      "bestMove": "d4d5",
+      "bestCp": 273,
+      "playedCp": 138,
+      "lossCp": 135,
+      "outcomeLoss": 10.77,
+      "exactImpact": 10.771396279726154,
+      "decisionImpactAfterDeadband": 10.271396279726154,
+      "nodes": 850136,
+      "previousDepth": 17,
+      "previousBestCp": 273,
+      "previousPlayedCp": 138,
+      "bestLine": [
+        "d5",
+        "Ne5",
+        "Bxg5",
+        "Bg7",
+        "Nc3",
+        "d6"
+      ],
+      "playedLine": [
+        "c3",
+        "h6",
+        "h4",
+        "gxh4",
+        "d5",
+        "Ne5"
+      ]
+    },
+    "deep": {
+      "category": "mistake",
+      "confidence": "medium",
+      "depth": 20,
+      "bestMove": "d4d5",
+      "bestCp": 255,
+      "playedCp": 143,
+      "lossCp": 112,
+      "outcomeLoss": 9.02,
+      "nodes": 2500089,
+      "previousDepth": 19,
+      "previousBestCp": 259,
+      "previousPlayedCp": 118,
+      "bestLine": [
+        "d5",
+        "Ne5",
+        "Bxg5",
+        "Bg7",
+        "Nc3",
+        "c6"
+      ],
+      "playedLine": [
+        "c3",
+        "h6",
+        "h4",
+        "gxh4",
+        "d5",
+        "Ne5"
+      ]
+    },
+    "independentSameBinaryReference": [
+      {
+        "search": "Unrestricted top-eight root moves",
+        "nodes": 3000000,
+        "depth": 18,
+        "bestMove": "d4d5",
+        "bestCp": 255,
+        "playedCp": 142
+      },
+      {
+        "search": "Common-root eight-move comparison",
+        "nodes": 5000000,
+        "depth": 21,
+        "bestMove": "d4d5",
+        "bestCp": 260,
+        "playedCp": 135
+      },
+      {
+        "search": "After c3, from Black's perspective",
+        "nodes": 3000000,
+        "depth": 20,
+        "bestMove": "h7h6",
+        "bestCp": -153
+      }
+    ],
+    "finding": "The orange label was only 0.2714 impact points beyond its threshold after the old deadband. Deeper and independent searches supported a favorable White position and a smaller grade. No history, perspective, mixed-depth, or restricted-root error was observed."
+  },
+  "sourceSha256": {
+    "lib/chess-engine.ts": "d8873fe42609e1d2a3da9cdad99d1736c7027b436d92f4f929f483665b26f857",
+    "lib/chess-rating.ts": "61d901e58891051a57d969a79f6db9877b006f22a859600a9331480c9735bc61",
+    "scripts/verify-c3-boundary.mjs": "f3e71a581d0c196f54396b062d9456e21fa2be094cd10d9b7bd02ec9b5cc14f3",
+    "scripts/teddy-validation-fixtures.mjs": "6aee01e958925e55fc881deba24e31c6bbda955dc7357e3a6fc69253928ade2a",
+    "public/engine/stockfish-19-lite-single.wasm": "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de"
+  },
+  "records": [
+    {
+      "id": "screenshot-c3-e4-first",
+      "fen": "r1bqkbnr/pppppp1p/2n5/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+      "context": {
+        "playedMoves": [
+          "e2e4",
+          "b8c6",
+          "d2d4",
+          "g7g5"
+        ]
+      },
+      "move": "c2c3",
+      "facts": {
+        "side": "w",
+        "queen": "d1",
+        "pawn": "d4",
+        "hypotheticalLine": [
+          "c2c3",
+          "c6d4",
+          "d1d4"
+        ],
+        "recaptureSan": "Qxd4"
+      },
+      "standard": {
+        "rating": {
+          "category": "mistake",
+          "quality": "mistake",
+          "version": 5,
+          "loss": 112,
+          "bestMove": "d4d5",
+          "explanation": "c3 is less precise than d5. A strong reply is h6. White still has an advantage; d5 offers more.",
+          "confidence": "medium",
+          "depth": 20,
+          "outcomeLoss": 9.02,
+          "decisionImpact": 7.520838918815485,
+          "boundaryReviewed": true,
+          "bestSan": "d5",
+          "playedSan": "c3",
+          "alternatives": [
+            {
+              "uci": "d4d5",
+              "san": "d5",
+              "cp": 255,
+              "mate": null
+            },
+            {
+              "uci": "c1g5",
+              "san": "Bxg5",
+              "cp": 234,
+              "mate": null
+            },
+            {
+              "uci": "b1c3",
+              "san": "Nc3",
+              "cp": 218,
+              "mate": null
+            }
+          ],
+          "bestLine": [
+            "d5",
+            "Ne5",
+            "Bxg5",
+            "Bg7",
+            "Nc3",
+            "c6"
+          ],
+          "playedLine": [
+            "c3",
+            "h6",
+            "h4",
+            "gxh4",
+            "d5",
+            "Ne5"
+          ]
+        },
+        "analysis": {
+          "bestMove": "d4d5",
+          "score": 255,
+          "mate": null,
+          "depth": 20,
+          "variations": [
+            {
+              "move": "d4d5",
+              "score": 255,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "d4d5",
+                "c6e5",
+                "c1g5",
+                "f8g7",
+                "b1c3",
+                "c7c6",
+                "g1f3",
+                "d7d6",
+                "f1e2",
+                "e5f3",
+                "e2f3",
+                "g7e5",
+                "e1g1",
+                "g8f6",
+                "f1e1",
+                "c8d7",
+                "g5e3",
+                "d8a5",
+                "e3d4",
+                "h8g8",
+                "d4e5",
+                "d6e5",
+                "d1d2"
+              ]
+            },
+            {
+              "move": "c1g5",
+              "score": 234,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "c1g5",
+                "d7d5",
+                "b1c3",
+                "d5e4",
+                "d4d5",
+                "c6e5",
+                "d1d4",
+                "f8g7",
+                "d4e4",
+                "e5g6",
+                "e1c1",
+                "g8f6",
+                "e4e1",
+                "h7h6",
+                "g5e3"
+              ]
+            },
+            {
+              "move": "b1c3",
+              "score": 218,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "b1c3",
+                "h7h6",
+                "h2h4",
+                "g5g4",
+                "c1e3",
+                "d7d6",
+                "g1e2",
+                "e7e5",
+                "d1d2",
+                "f8g7",
+                "e1c1",
+                "e5d4",
+                "e2d4",
+                "c8d7",
+                "c1b1"
+              ]
+            },
+            {
+              "move": "c2c3",
+              "score": 143,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "c2c3",
+                "h7h6",
+                "h2h4",
+                "g5h4",
+                "d4d5",
+                "c6e5",
+                "f2f4",
+                "e5g6",
+                "f4f5",
+                "g6e5",
+                "g1f3",
+                "e5f3",
+                "d1f3",
+                "e7e5",
+                "c1e3"
+              ]
+            }
+          ],
+          "previousVariations": [
+            {
+              "move": "d4d5",
+              "score": 259,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "d4d5",
+                "c6e5",
+                "c1g5",
+                "f8g7",
+                "b1c3",
+                "c7c6",
+                "g1e2",
+                "h7h6",
+                "g5c1",
+                "g8f6",
+                "e2g3",
+                "d7d6",
+                "f1e2",
+                "h6h5",
+                "h2h3"
+              ]
+            },
+            {
+              "move": "c1g5",
+              "score": 245,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "c1g5",
+                "d7d5",
+                "b1c3",
+                "d5e4",
+                "d4d5",
+                "c6e5",
+                "d1d4",
+                "f8g7",
+                "d4e4",
+                "h7h6",
+                "g5e3",
+                "e5g4",
+                "e3d4",
+                "g8f6",
+                "e4d3",
+                "e7e5",
+                "d5e6",
+                "c8e6",
+                "h2h3",
+                "d8d4"
+              ]
+            },
+            {
+              "move": "b1c3",
+              "score": 205,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "b1c3",
+                "h7h6",
+                "h2h4",
+                "g5g4",
+                "c1e3",
+                "d7d6",
+                "g1e2",
+                "c8d7",
+                "d1d2",
+                "e7e6",
+                "e1c1",
+                "g8f6",
+                "c1b1",
+                "f8g7",
+                "f2f3",
+                "d8e7",
+                "e2f4",
+                "e8d8",
+                "f1e2"
+              ]
+            },
+            {
+              "move": "c2c3",
+              "score": 118,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "c2c3",
+                "d7d5",
+                "c1g5",
+                "d5e4",
+                "b1d2",
+                "d8d5",
+                "h2h4",
+                "c8f5",
+                "f1c4",
+                "d5d7",
+                "g1e2",
+                "h7h6",
+                "g5e3",
+                "g8f6",
+                "e2g3",
+                "f5g6",
+                "h4h5",
+                "g6h7",
+                "d1a4"
+              ]
+            }
+          ],
+          "nodes": 2500089,
+          "targetDepth": 25,
+          "limited": false,
+          "boundaryReviewed": true
+        },
+        "commands": [
+          "position startpos moves e2e4 b8c6 d2d4 g7g5",
+          "go depth 21 nodes 650000",
+          "position startpos moves e2e4 b8c6 d2d4 g7g5",
+          "go depth 21 nodes 850000 searchmoves d4d5 b1c3 c1g5 c2c3",
+          "position startpos moves e2e4 b8c6 d2d4 g7g5",
+          "go depth 25 nodes 2500000 searchmoves d4d5 c1g5 b1c3 c2c3"
+        ],
+        "confirmation": [
+          "go depth 25 nodes 2500000 searchmoves d4d5 c1g5 b1c3 c2c3"
+        ]
+      },
+      "deep": {
+        "rating": {
+          "category": "mistake",
+          "quality": "mistake",
+          "version": 5,
+          "loss": 112,
+          "bestMove": "d4d5",
+          "explanation": "c3 is less precise than d5. A strong reply is h6. White still has an advantage; d5 offers more.",
+          "confidence": "medium",
+          "depth": 20,
+          "outcomeLoss": 9.02,
+          "decisionImpact": 7.520838918815485,
+          "boundaryReviewed": false,
+          "bestSan": "d5",
+          "playedSan": "c3",
+          "alternatives": [
+            {
+              "uci": "d4d5",
+              "san": "d5",
+              "cp": 255,
+              "mate": null
+            },
+            {
+              "uci": "c1g5",
+              "san": "Bxg5",
+              "cp": 234,
+              "mate": null
+            },
+            {
+              "uci": "b1c3",
+              "san": "Nc3",
+              "cp": 218,
+              "mate": null
+            }
+          ],
+          "bestLine": [
+            "d5",
+            "Ne5",
+            "Bxg5",
+            "Bg7",
+            "Nc3",
+            "c6"
+          ],
+          "playedLine": [
+            "c3",
+            "h6",
+            "h4",
+            "gxh4",
+            "d5",
+            "Ne5"
+          ]
+        },
+        "analysis": {
+          "bestMove": "d4d5",
+          "score": 255,
+          "mate": null,
+          "depth": 20,
+          "variations": [
+            {
+              "move": "d4d5",
+              "score": 255,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "d4d5",
+                "c6e5",
+                "c1g5",
+                "f8g7",
+                "b1c3",
+                "c7c6",
+                "g1f3",
+                "d7d6",
+                "f1e2",
+                "e5f3",
+                "e2f3",
+                "g7e5",
+                "e1g1",
+                "g8f6",
+                "f1e1",
+                "c8d7",
+                "g5e3",
+                "d8a5",
+                "e3d4",
+                "h8g8",
+                "d4e5",
+                "d6e5",
+                "d1d2"
+              ]
+            },
+            {
+              "move": "c1g5",
+              "score": 234,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "c1g5",
+                "d7d5",
+                "b1c3",
+                "d5e4",
+                "d4d5",
+                "c6e5",
+                "d1d4",
+                "f8g7",
+                "d4e4",
+                "e5g6",
+                "e1c1",
+                "g8f6",
+                "e4e1",
+                "h7h6",
+                "g5e3"
+              ]
+            },
+            {
+              "move": "b1c3",
+              "score": 218,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "b1c3",
+                "h7h6",
+                "h2h4",
+                "g5g4",
+                "c1e3",
+                "d7d6",
+                "g1e2",
+                "e7e5",
+                "d1d2",
+                "f8g7",
+                "e1c1",
+                "e5d4",
+                "e2d4",
+                "c8d7",
+                "c1b1"
+              ]
+            },
+            {
+              "move": "c2c3",
+              "score": 143,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "c2c3",
+                "h7h6",
+                "h2h4",
+                "g5h4",
+                "d4d5",
+                "c6e5",
+                "f2f4",
+                "e5g6",
+                "f4f5",
+                "g6e5",
+                "g1f3",
+                "e5f3",
+                "d1f3",
+                "e7e5",
+                "c1e3"
+              ]
+            }
+          ],
+          "previousVariations": [
+            {
+              "move": "d4d5",
+              "score": 259,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "d4d5",
+                "c6e5",
+                "c1g5",
+                "f8g7",
+                "b1c3",
+                "c7c6",
+                "g1e2",
+                "h7h6",
+                "g5c1",
+                "g8f6",
+                "e2g3",
+                "d7d6",
+                "f1e2",
+                "h6h5",
+                "h2h3"
+              ]
+            },
+            {
+              "move": "c1g5",
+              "score": 245,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "c1g5",
+                "d7d5",
+                "b1c3",
+                "d5e4",
+                "d4d5",
+                "c6e5",
+                "d1d4",
+                "f8g7",
+                "d4e4",
+                "h7h6",
+                "g5e3",
+                "e5g4",
+                "e3d4",
+                "g8f6",
+                "e4d3",
+                "e7e5",
+                "d5e6",
+                "c8e6",
+                "h2h3",
+                "d8d4"
+              ]
+            },
+            {
+              "move": "b1c3",
+              "score": 205,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "b1c3",
+                "h7h6",
+                "h2h4",
+                "g5g4",
+                "c1e3",
+                "d7d6",
+                "g1e2",
+                "c8d7",
+                "d1d2",
+                "e7e6",
+                "e1c1",
+                "g8f6",
+                "c1b1",
+                "f8g7",
+                "f2f3",
+                "d8e7",
+                "e2f4",
+                "e8d8",
+                "f1e2"
+              ]
+            },
+            {
+              "move": "c2c3",
+              "score": 118,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "c2c3",
+                "d7d5",
+                "c1g5",
+                "d5e4",
+                "b1d2",
+                "d8d5",
+                "h2h4",
+                "c8f5",
+                "f1c4",
+                "d5d7",
+                "g1e2",
+                "h7h6",
+                "g5e3",
+                "g8f6",
+                "e2g3",
+                "f5g6",
+                "h4h5",
+                "g6h7",
+                "d1a4"
+              ]
+            }
+          ],
+          "nodes": 2500089,
+          "targetDepth": 25,
+          "limited": false
+        }
+      },
+      "pass": true,
+      "milliseconds": 20020
+    },
+    {
+      "id": "screenshot-c3-e4-first-black-mirror",
+      "fen": "rnbqkbnr/ppp2ppp/8/3pp3/6P1/2N5/PPPPPP1P/R1BQKBNR b KQkq - 0 3",
+      "context": {
+        "playedMoves": [
+          "e7e5",
+          "b1c3",
+          "d7d5",
+          "g2g4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+      },
+      "move": "c7c6",
+      "pass": false,
+      "error": "AssertionError [ERR_ASSERTION]: A standard review must automatically run the deeper candidate confirmation.",
+      "milliseconds": 3130
+    },
+    {
+      "id": "screenshot-c3-d4-first",
+      "fen": "r1bqkbnr/pppppp1p/2n5/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+      "context": {
+        "playedMoves": [
+          "d2d4",
+          "b8c6",
+          "e2e4",
+          "g7g5"
+        ]
+      },
+      "move": "c2c3",
+      "facts": {
+        "side": "w",
+        "queen": "d1",
+        "pawn": "d4",
+        "hypotheticalLine": [
+          "c2c3",
+          "c6d4",
+          "d1d4"
+        ],
+        "recaptureSan": "Qxd4"
+      },
+      "standard": {
+        "rating": {
+          "category": "mistake",
+          "quality": "mistake",
+          "version": 5,
+          "loss": 112,
+          "bestMove": "d4d5",
+          "explanation": "c3 is less precise than d5. A strong reply is h6. White still has an advantage; d5 offers more.",
+          "confidence": "medium",
+          "depth": 20,
+          "outcomeLoss": 9.02,
+          "decisionImpact": 7.520838918815485,
+          "boundaryReviewed": true,
+          "bestSan": "d5",
+          "playedSan": "c3",
+          "alternatives": [
+            {
+              "uci": "d4d5",
+              "san": "d5",
+              "cp": 255,
+              "mate": null
+            },
+            {
+              "uci": "c1g5",
+              "san": "Bxg5",
+              "cp": 234,
+              "mate": null
+            },
+            {
+              "uci": "b1c3",
+              "san": "Nc3",
+              "cp": 218,
+              "mate": null
+            }
+          ],
+          "bestLine": [
+            "d5",
+            "Ne5",
+            "Bxg5",
+            "Bg7",
+            "Nc3",
+            "c6"
+          ],
+          "playedLine": [
+            "c3",
+            "h6",
+            "h4",
+            "gxh4",
+            "d5",
+            "Ne5"
+          ]
+        },
+        "analysis": {
+          "bestMove": "d4d5",
+          "score": 255,
+          "mate": null,
+          "depth": 20,
+          "variations": [
+            {
+              "move": "d4d5",
+              "score": 255,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "d4d5",
+                "c6e5",
+                "c1g5",
+                "f8g7",
+                "b1c3",
+                "c7c6",
+                "g1f3",
+                "d7d6",
+                "f1e2",
+                "e5f3",
+                "e2f3",
+                "g7e5",
+                "e1g1",
+                "g8f6",
+                "f1e1",
+                "c8d7",
+                "g5e3",
+                "d8a5",
+                "e3d4",
+                "h8g8",
+                "d4e5",
+                "d6e5",
+                "d1d2"
+              ]
+            },
+            {
+              "move": "c1g5",
+              "score": 234,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "c1g5",
+                "d7d5",
+                "b1c3",
+                "d5e4",
+                "d4d5",
+                "c6e5",
+                "d1d4",
+                "f8g7",
+                "d4e4",
+                "e5g6",
+                "e1c1",
+                "g8f6",
+                "e4e1",
+                "h7h6",
+                "g5e3"
+              ]
+            },
+            {
+              "move": "b1c3",
+              "score": 218,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "b1c3",
+                "h7h6",
+                "h2h4",
+                "g5g4",
+                "c1e3",
+                "d7d6",
+                "g1e2",
+                "e7e5",
+                "d1d2",
+                "f8g7",
+                "e1c1",
+                "e5d4",
+                "e2d4",
+                "c8d7",
+                "c1b1"
+              ]
+            },
+            {
+              "move": "c2c3",
+              "score": 143,
+              "mate": null,
+              "depth": 20,
+              "line": [
+                "c2c3",
+                "h7h6",
+                "h2h4",
+                "g5h4",
+                "d4d5",
+                "c6e5",
+                "f2f4",
+                "e5g6",
+                "f4f5",
+                "g6e5",
+                "g1f3",
+                "e5f3",
+                "d1f3",
+                "e7e5",
+                "c1e3"
+              ]
+            }
+          ],
+          "previousVariations": [
+            {
+              "move": "d4d5",
+              "score": 259,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "d4d5",
+                "c6e5",
+                "c1g5",
+                "f8g7",
+                "b1c3",
+                "c7c6",
+                "g1e2",
+                "h7h6",
+                "g5c1",
+                "g8f6",
+                "e2g3",
+                "d7d6",
+                "f1e2",
+                "h6h5",
+                "h2h3"
+              ]
+            },
+            {
+              "move": "c1g5",
+              "score": 245,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "c1g5",
+                "d7d5",
+                "b1c3",
+                "d5e4",
+                "d4d5",
+                "c6e5",
+                "d1d4",
+                "f8g7",
+                "d4e4",
+                "h7h6",
+                "g5e3",
+                "e5g4",
+                "e3d4",
+                "g8f6",
+                "e4d3",
+                "e7e5",
+                "d5e6",
+                "c8e6",
+                "h2h3",
+                "d8d4"
+              ]
+            },
+            {
+              "move": "b1c3",
+              "score": 205,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "b1c3",
+                "h7h6",
+                "h2h4",
+                "g5g4",
+                "c1e3",
+                "d7d6",
+                "g1e2",
+                "c8d7",
+                "d1d2",
+                "e7e6",
+                "e1c1",
+                "g8f6",
+                "c1b1",
+                "f8g7",
+                "f2f3",
+                "d8e7",
+                "e2f4",
+                "e8d8",
+                "f1e2"
+              ]
+            },
+            {
+              "move": "c2c3",
+              "score": 118,
+              "mate": null,
+              "depth": 19,
+              "line": [
+                "c2c3",
+                "d7d5",
+                "c1g5",
+                "d5e4",
+                "b1d2",
+                "d8d5",
+                "h2h4",
+                "c8f5",
+                "f1c4",
+                "d5d7",
+                "g1e2",
+                "h7h6",
+                "g5e3",
+                "g8f6",
+                "e2g3",
+                "f5g6",
+                "h4h5",
+                "g6h7",
+                "d1a4"
+              ]
+            }
+          ],
+          "nodes": 2500089,
+          "targetDepth": 25,
+          "limited": false,
+          "boundaryReviewed": true
+        },
+        "commands": [
+          "position startpos moves d2d4 b8c6 e2e4 g7g5",
+          "go depth 21 nodes 650000",
+          "position startpos moves d2d4 b8c6 e2e4 g7g5",
+          "go depth 21 nodes 850000 searchmoves d4d5 b1c3 c1g5 c2c3",
+          "position startpos moves d2d4 b8c6 e2e4 g7g5",
+          "go depth 25 nodes 2500000 searchmoves d4d5 c1g5 b1c3 c2c3"
+        ],
+        "confirmation": [
+          "go depth 25 nodes 2500000 searchmoves d4d5 c1g5 b1c3 c2c3"
+        ]
+      },
+      "pass": true,
+      "milliseconds": 7682
+    },
+    {
+      "id": "screenshot-c3-d4-first-black-mirror",
+      "fen": "rnbqkbnr/ppp2ppp/8/3pp3/6P1/2N5/PPPPPP1P/R1BQKBNR b KQkq - 0 3",
+      "context": {
+        "playedMoves": [
+          "d7d5",
+          "b1c3",
+          "e7e5",
+          "g2g4"
+        ],
+        "startFen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"
+      },
+      "move": "c7c6",
+      "pass": false,
+      "error": "AssertionError [ERR_ASSERTION]: A standard review must automatically run the deeper candidate confirmation.",
+      "milliseconds": 3232
+    }
+  ],
+  "failures": [
+    {
+      "id": "screenshot-c3-e4-first-black-mirror",
+      "error": "AssertionError [ERR_ASSERTION]: A standard review must automatically run the deeper candidate confirmation."
+    },
+    {
+      "id": "screenshot-c3-d4-first-black-mirror",
+      "error": "AssertionError [ERR_ASSERTION]: A standard review must automatically run the deeper candidate confirmation."
+    },
+    {
+      "id": "same-position-move-order-b",
+      "error": "AssertionError [ERR_ASSERTION]: Both move orders must complete.\n\n0 !== 2\n"
+    }
+  ],
+  "sourcesUnchangedDuringRun": true,
+  "passed": 2,
+  "elapsedSeconds": 34.539
+}

@@ -1,4 +1,4 @@
-import {createVariant,readyVariant,playVariant,squareIndex,positionKey,type Board,type Kind,type Side,type VariantRecord,type VariantState} from './variant-rules.ts';
+import {applyChaosAction,type ChaosLog,createVariant,readyVariant,playVariant,squareIndex,positionKey,type Board,type Kind,type Side,type VariantRecord,type VariantState} from './variant-rules.ts';
 import {isGameMode,type VariantMode} from './game-modes.ts';
 import type {RatingCategory} from './chess-rating.ts';
 
@@ -6,9 +6,9 @@ const categories:RatingCategory[]=['blunder','semi-blunder','mistake','neutral',
 const kinds:Kind[]=['p','n','b','r','q','k','a','c'];
 const results=['1-0','0-1','1/2-1/2'];
 const isVariant=(m:unknown):m is VariantMode=>isGameMode(m)&&m!=='teddychess';
-type Archive={version:1;mode:VariantMode;initialBoard?:Board;board:Board;history:VariantRecord[];ring:number;result:string;reason:string|null};
+type Archive={version:1;mode:VariantMode;initialBoard?:Board;board:Board;history:VariantRecord[];ring:number;result:string;reason:string|null;chaosEvents?:ChaosLog[]};
 export function encodeVariantArchive(game:VariantState){
- return JSON.stringify({version:1,mode:game.mode,initialBoard:game.phase==='setup'?game.board:game.initialBoard,board:game.board,history:game.history,ring:game.ring,result:game.result,reason:game.reason});
+ return JSON.stringify({version:1,mode:game.mode,initialBoard:game.phase==='setup'?game.board:game.initialBoard,board:game.board,history:game.history,ring:game.ring,result:game.result,reason:game.reason,chaosEvents:game.chaos?.events});
 }
 function boardValid(board:unknown,mode:VariantMode):board is Board{
  return Array.isArray(board)&&board.length===(mode==='xiangqi'?90:64)&&board.every(p=>p===null||p&&typeof p==='object'&&['w','b'].includes(p.color)&&kinds.includes(p.kind));
@@ -45,7 +45,9 @@ function archiveFrom(text:string):Archive{
   return {from:r.from,to:r.to,color:r.color,san:r.from+'–'+r.to+(promotion?'='+promotion.toUpperCase():''),promotion,rating,explanation:typeof x.explanation==='string'?x.explanation.slice(0,400):undefined};
  });
  const ring=raw.mode==='trapdoor'?Math.min(4,Math.floor(history.length/12)):0;
- return {version:1,mode:raw.mode,initialBoard:boardValid(raw.initialBoard,raw.mode)?raw.initialBoard:undefined,board:raw.board,history,ring,result:raw.result,reason:typeof raw.reason==='string'?raw.reason.slice(0,150):null};
+ const chaosEvents:ChaosLog[]|undefined=raw.mode==='chaotic'?raw.chaosEvents:undefined;
+ if(raw.mode==='chaotic'&&(!Array.isArray(chaosEvents)||chaosEvents.length>240||chaosEvents.some((e,i)=>!e||!Number.isInteger(e.ply)||e.ply<7||e.ply>history.length||e.ply%7!==0||(i>0&&e.ply<chaosEvents[i-1].ply)||!e.choice||!['roll','gamble','skip','treaty-all','treaty-piece'].includes(e.choice.type)||!Array.isArray(e.random)||e.random.length>6||e.random.some(v=>!Number.isFinite(v)||v<0||v>=1))))throw Error('Invalid dice history.');
+ return {version:1,mode:raw.mode,chaosEvents,initialBoard:boardValid(raw.initialBoard,raw.mode)?raw.initialBoard:undefined,board:raw.board,history,ring,result:raw.result,reason:typeof raw.reason==='string'?raw.reason.slice(0,150):null};
 }
 export function replayVariantArchive(text:string,requireInitial=false){
  const archive=archiveFrom(text),positions:VariantState[]=[];
@@ -57,13 +59,24 @@ export function replayVariantArchive(text:string,requireInitial=false){
  // Replay legal moves without re-searching every historical position. Ratings
  // stored in this private record are preserved, while moves and results are validated.
  let s=initialState(archive.mode,archive.initialBoard);
+ let eventIndex=0;
+ function resolveEvents(){
+  while(archive.chaosEvents?.[eventIndex]?.ply===s.history.length){
+   const event=archive.chaosEvents[eventIndex++];let cursor=0;
+   if(!s.chaos?.pending)throw Error('Unexpected dice event.');
+   s=applyChaosAction(s,s.chaos.pending.owner,event.choice,()=>{if(cursor>=event.random.length)throw Error('Missing dice randomness.');return event.random[cursor++];});
+   if(cursor!==event.random.length)throw Error('Extra dice randomness.');
+  }
+ }
  for(const r of archive.history){
+  resolveEvents();
   if(s.turn!==r.color)throw Error('Move colors do not alternate.');
   positions.push(s);
   s=playVariant(s,{from:squareIndex(s.mode,r.from),to:squareIndex(s.mode,r.to),promotion:r.promotion},false);
   const last=s.history.at(-1)!;
   s={...s,history:[...s.history.slice(0,-1),{...last,rating:last.rating??r.rating,explanation:last.explanation??r.explanation}]};
  }
+ resolveEvents();
  if(key(s.board)!==key(archive.board)||s.ring!==archive.ring)throw Error('Final board does not match the moves.');
  if(s.result&&s.result!==archive.result)throw Error('The recorded result does not match the game.');
  return {archive,positions,final:{...s,result:archive.result,reason:s.reason??archive.reason},naturalResult:s.result};

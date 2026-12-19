@@ -1,5 +1,5 @@
 import type { Color } from 'chess.js';
-import type { VariantView } from './variant-rules';
+import type { VariantView,ChaosChoice } from './variant-rules';
 import type { GameMode } from './game-modes';
 
 export type OnlinePlayer = { username: string };
@@ -30,7 +30,7 @@ export type OnlineRoomSummary = Omit<OnlineRoom, 'fen' | 'pgn' | 'moves' | 'vari
 export type OnlineAction = {
   type: 'move'; from: string; to: string; promotion?: string;
   expectedRevision: number; requestId: string;
-} | { type: 'swap'; from: string; to: string; expectedRevision: number; requestId: string; } | {
+} | {type:'chaos';choice:ChaosChoice;expectedRevision:number;requestId:string} | { type: 'swap'; from: string; to: string; expectedRevision: number; requestId: string; } | {
   type: 'ready' | 'resign' | 'offer-draw' | 'accept-draw' | 'decline-draw' | 'cancel';
   expectedRevision: number; requestId: string;
 };

@@ -12,7 +12,7 @@ export type TeddyEvent = { mode?: GameMode } & (
   | { kind: 'start'; color?: 'w' | 'b'; elo?: number }
   | { kind: 'poke' }
   | { kind: 'setup'; stage: 'arrange' | 'swap' | 'ready' }
-  | { kind: 'move'; actor: Actor; rating?: TeddyRating; check?: boolean; capture?: boolean; san?: string; ply?: number; tactic?: Tactic; special?: 'castle'|'promotion'|'en-passant'; piece?: string; trapdoor?: 'warning'|'drop'; removed?: number }
+  | { kind: 'move'; actor: Actor; rating?: TeddyRating; check?: boolean; capture?: boolean; san?: string; ply?: number; tactic?: Tactic; special?: 'castle'|'promotion'|'en-passant'; piece?: string; trapdoor?: 'warning'|'drop'; removed?: number; capturedPiece?: string; remaining?: number; queensLeft?: number; username?: string }
   | { kind: 'result'; result: 'win' | 'loss' | 'draw'; resigned?: boolean; reason?: string }
 );
 export function commentTactic(explanation?:string):Tactic|undefined {
@@ -274,6 +274,19 @@ const MODES:Record<GameMode,ModeLines>={
   loss:['Teddy survived the trapdoor! Victory paw dance.','The shrinking kingdom is mine. Good game!','That was a very dramatic match. My paws made it through.'],
   draw:['Neither of us conquered the disappearing board. A draw!','Shared glory on whatever floor is left.'],
  },
+ chaotic:{
+  start:['Chaotic TeddyChess! The dice are ready. My sanity is not.','Welcome to chaos. Chess with unexpected paperwork.','Four sides on the dice, infinite possibilities for trouble.','May the dice be in my favor. I have snacks to bribe them.'],
+  poke:['A boop is not a fifth dice outcome.','Please do not roll me instead of the dice.'],
+  player:['Interesting move. The dice may have other plans.','The chaos continues!'],
+  teddy:['One strategic paw, one unpredictable board.','My plan is currently subject to dice approval.'],
+  good:['Nice! Even chaos cannot stop that move.','That is excellent chess in a deeply confusing situation.'],
+  bad:['The dice are unpredictable enough without that move.','This game has quite enough drama already.'],
+  check:['A royal emergency in the chaos department.'],
+  capture:['One less piece to confuse the dice.'],
+  win:['You survived the chaos! I demand a rematch.'],
+  loss:['The chaos belongs to Teddy!'],
+  draw:['Even the dice could not pick a winner.'],
+ },
  xiangqi:{
   start:['Ni hao! Welcome to Xiangqi. My dog diploma in Chinese chess is very real in my imagination.','Ni hao! The river is open, the palaces are ready, and Teddy has arrived.','Welcome to Chinese chess! A horse, a cannon, and a dog walk into a palace.','Xiangqi time! Mind the river, the palace, and the cannon screens.','Ni hao! I have changed boards, but my snack requirements remain unchanged.','Welcome to the nine by ten battlefield. The generals are not allowed out of their palaces.'],
   poke:['The palace guards have approved that boop.','I am not a cannon screen. Please stop testing that theory.','Boop accepted at the river crossing.','A polite greeting from General Teddy.'],
@@ -289,9 +302,9 @@ const MODES:Record<GameMode,ModeLines>={
  },
 };
 const TACTICS:Record<Tactic,Record<Actor,readonly string[]>>={
- fork:{player:['A fork! Two threats with one piece. That is efficient.','Oh no, two targets and only one answer.','You found the fork. I would prefer a spoon.','That double threat is very inconvenient for me.'],teddy:['A fork! One move, multiple problems.','I have two targets and one very happy tail.','That is a tactical fork. No cutlery involved.','Two threats, one paw. Your move.']},
+ fork:{player:['A fork! Two threats with one piece. That is efficient.','Oh no, two threats and only one answer.','You found the fork. I would prefer a spoon.','That double threat is very inconvenient for me.'],teddy:['A fork! One move, multiple problems.','I have two threats and one very happy tail.','That is a tactical fork. No cutlery involved.','Two threats, one paw. Your move.']},
  pin:{player:['A pin! That piece is having a very restricted day.','You have pinned a piece. Nicely spotted.','That piece is practically glued to the board.','Ah, a pin. Very uncomfortable for my army.'],teddy:['A pin! That piece has a serious commitment now.','I have restricted an enemy piece with a little geometry.','The pin is in place. Your move.','That was a useful little restriction.']},
- skewer:{player:['A skewer! That is an excellent tactical idea.','Oof. One target in front, another behind it.','You found the skewer. My pieces are not enjoying it.','Very nice line tactic.'],teddy:['A skewer! There is something valuable behind that target.','One piece in the way, another piece in trouble.','That is the skewer I was looking for.','A useful line tactic from these paws.']},
+ skewer:{player:['A skewer! That is an excellent tactical idea.','Oof. One target in front, another behind it.','You found the skewer. My pieces are not enjoying it.','Very nice line tactic.'],teddy:['A skewer! There is something valuable behind that target.','One piece in front, another piece behind it in trouble.','That is the skewer I was looking for.','A useful line tactic from these paws.']},
  discovered:{player:['A discovered attack! I did not enjoy that surprise.','You opened the line and revealed the threat. Nice!','Aha, the other piece was waiting all along.','That discovered attack is very clever.'],teddy:['Surprise! A discovered attack from the piece behind it.','I moved one piece and opened the other attack.','That is a little tactical reveal.','The hidden line is now open. Your move.']},
  sacrifice:{player:['A sound sacrifice! That is genuinely impressive.','You gave up material for a reason. Great idea.','A sacrifice that actually works? Okay, respect.','The piece was not lost for nothing. Very clever.'],teddy:['A calculated sacrifice. There is a reason for that offer.','I am offering material, not giving it away for nothing.','That sacrifice has a tactical purpose.','Sometimes a piece must go so the plan can work.']},
  defense:{player:['Nice defense! You spotted the danger.','That is a good way to keep your pieces safe.','I was hoping you would miss that defense.','Good protection. The position is safer.'],teddy:['A useful defense. I like keeping my pieces.','That should make my position a little safer.','The defensive department is doing its job.','Protect the team, then make the plan.']},
@@ -312,10 +325,23 @@ const TRAPDOOR={
  drop:['WHOOSH! There goes the outer ring.','The board just lost a whole layer. Incredible.','There goes the real estate. Welcome to the smaller board.','The floor has officially been remodeled.','That was a very dramatic bit of furniture removal.'],
 };
 const MORE_BOOPS=['I am a serious professional. That was a serious boop.','The nose is not a move-rating button.','Boop received. Biscuit still pending.','You found the secret dog button.','I am now approximately one percent happier.','My nose has excellent customer service.','No pawns were harmed in that boop.','That is a five-star nose interaction.','Did you just boop a chess grandmaster? Allegedly.','A tiny moment of peace in the middle of chess chaos.'];
+// These lines only trigger after an actual capture of Teddy's visible piece.
+function captureLament(event:Extract<TeddyEvent,{kind:'move'}>):readonly string[]|undefined{
+ if(event.actor!=='player'||event.mode==='secret'||!event.capturedPiece)return;
+ const name=event.username||'human',n=event.remaining??-1;
+ switch(event.capturedPiece){
+ case 'p':return n===0?['NOOO! My entire pawn department has been eliminated!','Not a single pawn left. My tiny employees deserved better!']:n===1?[`NOOO! Please, ${name}, have mercy on my last little pawn!`,`ONE PAWN?! Please, ${name}, spare the little guy! He has a family!`]:n===2?['Two pawns left?! I take back EVERYTHING I said about not needing them.','Wait. Only two?! I formally apologize to the pawn department.']:['Pfft. I never needed that pawn anyway. Definitely.','That pawn was on vacation anyway. A very permanent vacation.','I have plenty of pawns! Right? RIGHT?!','Fine. Take my pawn. I was not emotionally attached.'];
+ case 'r':return n===0?['BOTH TOWERS?! My real estate empire is in RUINS!','NOOO! My entire castle business has gone bankrupt!']:n===1?['Welp. There goes my walking tower.','MY TOWER! I just paid the mortgage on that thing!']:['That rook was conducting important tower business!','Oh no, a tower has fallen!'];
+ case 'n':return n===0?['MY HORSES! BOTH OF THEM! Who is going to do the backflips now?!','No knights left?! My entire horse department has resigned!']:n===1?['NOT MY HORSE! He was practicing his victory backflip!','One knight left. Someone get that horse a helmet!']:['Hey! That horse had places to jump!'];
+ case 'b':return n===0?['BOTH BISHOPS?! Diagonal travel has been CANCELLED!','My diagonal department is officially extinct!']:n===1?['NOOO! My diagonal wizard!','One bishop left. The other diagonal is now severely understaffed!']:['That bishop was very important to my diagonal business!'];
+ case 'q':return n===0&&event.queensLeft===0?['NOOO, MY QUEEN! Wait... at least you do not have a queen either. We are both suffering.','MY QUEEN! Oh, yours is gone too. Welcome to the royal disaster club!']:n===0?['NOOOOO! NOT MY MOST POWERFUL PIECE! MY QUEEN! MY BEAUTIFUL QUEEN!','MY QUEEN?! THIS IS A NATIONAL EMERGENCY!','WHAT?! I need a moment. Nobody touch anything. MY QUEEN IS GONE!']:['MY QUEEN! At least one of the royal ladies survived!'];
+ }
+}
 export function getTeddyMood(event: TeddyEvent): TeddyMood {
   if (event.kind === 'poke') return 'cheeky';
   if (event.kind === 'start' || event.kind === 'setup') return 'bright';
   if (event.kind === 'result') return event.result === 'win' ? 'bright' : event.resigned || event.result === 'draw' ? 'warm' : 'cheeky';
+  if (captureLament(event)) return event.capturedPiece==='q'||(event.remaining??2)<=1?'surprised':'cheeky';
   if (event.trapdoor==='drop') return 'surprised';
   if (event.trapdoor==='warning') return 'focused';
   if (event.rating === 'brilliant') return event.actor === 'player' ? 'surprised' : 'bright';
@@ -347,7 +373,9 @@ export function getTeddyComment(event: TeddyEvent, recent: readonly string[] = [
     const base=[...(actor==='player'?PLAYER:TEDDY)[category],...(actor==='player'?EXTRA_PLAYER:EXTRA_TEDDY)[category]];
     // Secret mode cannot expose hidden identities, checks, tactics or promotions.
     const hidden=mode==='secret';
-    if(mode==='trapdoor'&&event.trapdoor==='drop'){
+    const lament=captureLament(event);
+    if(lament)choices=lament;
+    else if(mode==='trapdoor'&&event.trapdoor==='drop'){
       choices=event.removed?TRAPDOOR.drop.map(line=>line+' '+event.removed+' piece'+(event.removed===1?'':'s')+' fell.'):TRAPDOOR.drop;
     }else if(mode==='trapdoor'&&event.trapdoor==='warning')choices=TRAPDOOR.warning;
     else if(!hidden&&good&&event.tactic)choices=TACTICS[event.tactic][actor];

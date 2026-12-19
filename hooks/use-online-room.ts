@@ -10,7 +10,7 @@ const CODE = /^[A-Z0-9]{8}$/;
 export const normalizeRoomCode = (value: string) => value.toUpperCase().replace(/[\s-]/g, '');
 export type OnlineConnection = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'offline' | 'account';
 export type OnlineIntent = { type: 'move'; from: string; to: string; promotion?: string }
-  | { type: 'swap'; from:string; to:string } | { type: 'ready' | 'resign' | 'offer-draw' | 'accept-draw' | 'decline-draw' | 'cancel' };
+  | {type:'chaos';choice:import('@/lib/variant-rules').ChaosChoice} | { type: 'swap'; from:string; to:string } | { type: 'ready' | 'resign' | 'offer-draw' | 'accept-draw' | 'decline-draw' | 'cancel' };
 type Snapshot = { code: string; revision: number; fen: string };
 type ClientError = { message: string; kind: 'connection' | 'action' | 'uncertain' };
 type Mutation = { id: number; epoch: number; view: number; identity: string; controller: AbortController };

@@ -6,7 +6,7 @@ import {GAME_MODES,modeName,type GameMode} from '@/lib/game-modes';
 type Stats={played:number;wins:number;losses:number;draws:number};
 type Game={id:string;result:'win'|'loss'|'draw';mode?:GameMode;opponentName?:string|null;opponentType?:'teddy'|'online';createdAt:string};
 type Reward={xp:number;streak:number;claimed:boolean;day:string;nextXp:number};
-const modeArt=[{icon:Grid2X2,label:'Classic',sub:'The original game',tone:'lavender'},{icon:Shuffle,label:'Chess 960',sub:'Random back ranks',tone:'mint'},{icon:LockKeyhole,label:'Secret Identity',sub:'Hidden opponents',tone:'pink'},{icon:Target,label:'Trapdoor',sub:'A shrinking board',tone:'amber'},{icon:BookOpen,label:'Xiang-Qi',sub:'Chinese chess',tone:'blue'}];
+const modeArt=[{icon:Grid2X2,label:'Classic',sub:'The original game',tone:'lavender'},{icon:Shuffle,label:'Chess 960',sub:'Random back ranks',tone:'mint'},{icon:LockKeyhole,label:'Secret Identity',sub:'Hidden opponents',tone:'pink'},{icon:Target,label:'Trapdoor',sub:'A shrinking board',tone:'amber'},{icon:BookOpen,label:'Chaotic',sub:'Dice-driven mayhem',tone:'blue'}];
 function DailyReward({username,onAccount}:{username?:string;onAccount:()=>void}){
  const [reward,setReward]=useState<Reward|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  async function load(signal?:AbortSignal){const r=await fetch('/api/rewards',{cache:'no-store',signal});if(!r.ok)throw Error('Could not load rewards.');setReward(await r.json());}

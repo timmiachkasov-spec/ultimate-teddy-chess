@@ -2,10 +2,11 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {PawPrint,Play,LoaderCircle,RefreshCw,RotateCcw,Volume2,VolumeX,Flag,Trophy,Info,Flame,Sparkles,Swords,BookOpen,ChevronsLeft,ChevronsRight,ChevronLeft,ChevronRight,ArrowLeft} from 'lucide-react';
 import {type VariantMode,type GameMode} from '@/lib/game-modes';
-import {createVariant,viewVariant,playVariant,setupSwap,readyVariant,teddyVariantMove,other,inCheck,squareIndex,type VariantMove,type VariantState,type Side} from '@/lib/variant-rules';
+import {applyChaosAction,chaosEligible,type ChaosChoice,createVariant,viewVariant,playVariant,setupSwap,readyVariant,teddyVariantMove,other,inCheck,squareIndex,type VariantMove,type VariantState,type Side} from '@/lib/variant-rules';
 import {encodeVariantArchive} from '@/lib/variant-archive';
 import {commentTactic,type TeddyEvent} from '@/lib/teddy-commentary';
 import VariantBoard from './VariantBoard';
+import ChaosPanel from './ChaosPanel';
 import MoveBadge,{RATINGS} from './MoveBadge';
 
 type CardProps={playing:boolean;result:unknown;gameElo:number;mood:string;dock:ReactNode;start:()=>void;experimental?:boolean};
@@ -22,7 +23,7 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  const shown=review===null?game:past[review]??game;
  const view=viewVariant(shown??preview.current,activeSide,!!game?.result);
  const history=game?viewVariant(game,activeSide).history:[];
- const playing=!!game&&!game.result,setup=game?.phase==='setup',botTurn=playing&&!setup&&game.turn!==player;
+ const playing=!!game&&!game.result,setup=game?.phase==='setup',botTurn=playing&&!setup&&(game.chaos?.pending?game.chaos.pending.owner!==player:game.turn!==player);
  const result=game?.result?game.result==='1/2-1/2'?'draw':game.result===(player==='w'?'1-0':'0-1')?'win':'loss':null;
  const ply=review??history.length,last=view.history.at(-1),pairs=Array.from({length:Math.ceil(history.length/2)},(_,i)=>[history[i*2],history[i*2+1]]);
  useEffect(()=>{if(movesRef.current)movesRef.current.scrollTop=movesRef.current.scrollHeight;},[history.length]);
@@ -47,18 +48,22 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
    const trapdoor=mode==='trapdoor'?next.ring>current.ring?'drop':next.history.length%12===11?'warning':undefined:undefined;
    const removed=trapdoor==='drop'?current.board.filter(Boolean).length-next.board.filter(Boolean).length-(capture?1:0):undefined;
    const special=record?.rookFrom?'castle':m.promotion?'promotion':enPassant?'en-passant':undefined;
-   sayTeddy({kind:'move',mode,actor,rating:record?.rating,check:mode!=='secret'&&inCheck(next,next.turn),capture,san:record?.san,ply:next.history.length,tactic:mode==='secret'?undefined:commentTactic(record?.explanation),special,piece:mode==='secret'?undefined:current.board[m.from]?.kind,trapdoor,removed});
+   sayTeddy({kind:'move',mode,actor,rating:record?.rating,check:mode!=='secret'&&inCheck(next,next.turn),capture,san:record?.san,ply:next.history.length,tactic:mode==='secret'?undefined:commentTactic(record?.explanation),special,capturedPiece:mode==='secret'?undefined:capture?(enPassant?'p':target?.kind):undefined,remaining:capture?next.board.filter(p=>p?.color!==current.turn&&p?.kind===(enPassant?'p':target?.kind)).length:undefined,queensLeft:next.board.filter(p=>p?.kind==='q').length,piece:mode==='secret'?undefined:current.board[m.from]?.kind,trapdoor,removed});
   }
  }
- function move(m:VariantMove){if(!game||game.turn!==player||locked.current||!playing||review!==null)return;try{activateVoice();applyMove(game,m,'player');}catch(e){setError((e as Error).message);}}
- function bot(){if(!game||!botTurn||locked.current||review!==null)return;locked.current=true;setBusy(true);activateVoice();timer.current=setTimeout(()=>{try{const choice=teddyVariantMove(game,gameElo);if(choice)applyMove(game,choice,'teddy');}catch(e){setError((e as Error).message);}finally{locked.current=false;setBusy(false);timer.current=null;}},1000);}
+ function chooseChaos(choice:ChaosChoice,actor:Side=player,current=game){
+  if(!current)return;
+  try{const next=applyChaosAction(current,actor,choice);setGame(next);setError('');if(next.result){saveCompleted(next);sayTeddy({kind:'result',mode,result:next.result==='1/2-1/2'?'draw':next.result===(player==='w'?'1-0':'0-1')?'win':'loss'});}return next;}catch(e){setError((e as Error).message);}
+ }
+ function move(m:VariantMove){if(!game||game.chaos?.pending||game.turn!==player||locked.current||!playing||review!==null)return;try{activateVoice();applyMove(game,m,'player');}catch(e){setError((e as Error).message);}}
+ function bot(){if(!game||!botTurn||locked.current||review!==null)return;locked.current=true;setBusy(true);activateVoice();timer.current=setTimeout(()=>{try{if(game.chaos?.pending){const actor=other(player),face=game.chaos.pending.face;let next=chooseChaos(face===0?{type:'roll'}:face===1?{type:'skip'}:{type:'treaty-all'},actor,game);if(next?.chaos?.pending?.face===1){const eligible=chaosEligible(next,actor,1).filter(i=>next!.board[i]?.kind==='p');chooseChaos(eligible.length?{type:'gamble',square:eligible[0]}:{type:'skip'},actor,next);}else if(next?.chaos?.pending?.face===3)chooseChaos({type:'treaty-all'},actor,next);}else{const choice=teddyVariantMove(game,gameElo);if(choice)applyMove(game,choice,'teddy');}}catch(e){setError((e as Error).message);}finally{locked.current=false;setBusy(false);timer.current=null;}},1000);}
  function swap(a:number,b:number){if(!game)return;try{setGame(setupSwap(game,player,a,b));setError('');sayTeddy({kind:'setup',mode,stage:'swap'});}catch(e){setError((e as Error).message);}}
  function ready(){if(!game)return;try{setGame(readyVariant(game,player));setError('');activateVoice();sayTeddy({kind:'setup',mode,stage:'ready'});}catch(e){setError((e as Error).message);}}
  function undo(){if(!game||busy||!playing||review!==null)return;let i=past.length-1;while(i>=0&&past[i].turn!==player)i--;if(i<0)return;setGame(past[i]);setPast(past.slice(0,i));setError('');}
  function resign(){if(!game||!playing||busy||!window.confirm('Resign this game? Teddy wins.'))return;const finished={...game,result:player==='w'?'0-1':'1-0',reason:'You resigned.'};setGame(finished);saveCompleted(finished,true);setReview(null);activateVoice();sayTeddy({kind:'result',mode,result:'loss',resigned:true});}
  const dock=(location:string)=>playing&&!setup?<div className={`turn-dock ${location} ${botTurn?'teddy-waiting':''}`}><div><span className="turn-dock-kicker">{botTurn?'YOU CONTROL THE PACE':'YOUR TURN'}</span><strong>{busy?'One paw on the chessboard…':botTurn?'Ready for his next move?':'Find a move Teddy won’t see coming.'}</strong></div><button className="teddy-turn-button" onClick={bot} disabled={!botTurn||busy||review!==null} aria-label="Your turn, Teddy!">{busy?<LoaderCircle className="spin" size={18}/>:<PawPrint size={19}/>}<span>{busy?'Teddy is thinking…':'Your turn, Teddy!'}</span><Play size={13} fill="currentColor"/></button></div>:null;
  const bottom=game?(flipped?'b':'w'):((flipped?other(activeSide):activeSide));
- const status=!game?'Ready to play':result?result==='win'?'You won!':result==='loss'?'Teddy wins!':'Draw':setup?'Arrange your secret pieces':busy?'Teddy is thinking…':review!==null?'Reviewing move '+review:botTurn?'Teddy’s turn':view.check?'Check! Protect your king.':'Your move.';
+ const status=!game?'Ready to play':result?result==='win'?'You won!':result==='loss'?'Teddy wins!':'Draw':setup?'Arrange your secret pieces':busy?'Teddy is thinking…':review!==null?'Reviewing move '+review:game.chaos?.pending?(botTurn?'Teddy’s dice event':'Your dice event'):botTurn?'Teddy’s turn':view.check?'Check! Protect your king.':'Your move.';
  const mood=busy?'Plotting something':result==='win'?'Demanding a rematch':result==='loss'?'Victory zoomies':botTurn?'Paws on standby':playing?'Game face: on':'Accepting challengers';
  const own=history.filter(m=>m.color===activeSide);
  const brilliant=own.filter(m=>m.rating==='brilliant').length;
@@ -66,11 +71,12 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  const captures=history.reduce((n,m,i)=>{if(m.color!==activeSide||!past[i])return n;const prior=past[i],to=squareIndex(mode,m.to),from=squareIndex(mode,m.from);return n+(prior.board[to]?.color===other(activeSide)||(prior.board[from]?.kind==='p'&&prior.ep===to)?1:0);},0);
  return <div className="play-layout variant-practice"><section className="board-column" aria-label="Chess game">
  {renderPlayer(other(bottom),activeSide,game?gameElo:elo,playing&&!setup?game.turn:null)}
- <div className="board-frame variant-board-frame"><VariantBoard key={mode+activeSide} view={view} color={activeSide} flipped={bottom==='b'} enabled={playing&&!busy&&review===null&&(setup||!botTurn)} onMove={move} onSwap={swap} onCheckSound={onCheckSound?key=>onCheckSound(gameId+':'+key):undefined}/></div>
+ <div className="board-frame variant-board-frame"><VariantBoard key={mode+activeSide} view={view} color={activeSide} flipped={bottom==='b'} enabled={playing&&!game?.chaos?.pending&&!busy&&review===null&&(setup||!botTurn)} onMove={move} onSwap={swap} onCheckSound={onCheckSound?key=>onCheckSound(gameId+':'+key):undefined}/></div>
  {renderPlayer(bottom,activeSide,game?gameElo:elo,playing&&!setup?game.turn:null)}
  {setup&&playing&&<div className="turn-dock secret-setup-dock"><div><span className="turn-dock-kicker">SECRET SETUP</span><strong>Drag one back-rank piece onto another to swap.</strong></div><button className="teddy-turn-button" disabled={game.ready.includes(player)} onClick={ready}><PawPrint size={18}/>Lock in my pieces</button></div>}
+ {view.chaos&&<ChaosPanel view={view} color={player} enabled={playing&&!busy&&review===null} onChoice={choice=>chooseChaos(choice)} opponent="Teddy"/>}
  {dock('board-turn-dock')}
- <div className="board-toolbar"><div className="turn-status" role="status">{busy?<LoaderCircle className="spin" size={15}/>:result?<Trophy size={15}/>:<span className={`turn-marker ${playing?'live':''}`}/>}<span>{status}</span></div><div className="board-actions"><button className="icon-button" title="Flip board" aria-label="Flip board" onClick={()=>setFlipped(f=>!f)}><RefreshCw size={17}/></button><button className="icon-button" title="Take back a turn" aria-label="Take back a turn" disabled={busy||!playing||review!==null||!past.some(p=>p.turn===player)} onClick={undo}><RotateCcw size={17}/></button><button className="icon-button" aria-label={sound?'Mute sounds':'Enable sounds'} onClick={toggleSound}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><span className="toolbar-divider"/><button className="icon-button" aria-label="Resign game" disabled={!playing||!history.length||busy} onClick={resign}><Flag size={16}/></button></div></div>
+ <div className="board-toolbar"><div className="turn-status" role="status">{busy?<LoaderCircle className="spin" size={15}/>:result?<Trophy size={15}/>:<span className={`turn-marker ${playing?'live':''}`}/>}<span>{status}</span></div><div className="board-actions"><button className="icon-button" title="Flip board" aria-label="Flip board" onClick={()=>setFlipped(f=>!f)}><RefreshCw size={17}/></button><button className="icon-button" title="Take back a turn" aria-label="Take back a turn" disabled={mode==='chaotic'||busy||!playing||review!==null||!past.some(p=>p.turn===player)} onClick={undo}><RotateCcw size={17}/></button><button className="icon-button" aria-label={sound?'Mute sounds':'Enable sounds'} onClick={toggleSound}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><span className="toolbar-divider"/><button className="icon-button" aria-label="Resign game" disabled={!playing||!history.length||busy} onClick={resign}><Flag size={16}/></button></div></div>
  {review!==null&&<button className="return-live" onClick={()=>setReview(null)}><ArrowLeft size={15}/>Return to current position</button>}
  <div className="board-footnote"><span>{mode==='trapdoor'&&playing?`Next trapdoor: ${12-history.length%12} moves remaining`:'Drag a piece to move'}</span><button onClick={openGuide}><Info size={13}/> Every move tells a story</button></div>
  {error&&<p role="alert" className="inline-error">{error}</p>}

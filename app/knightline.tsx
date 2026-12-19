@@ -146,7 +146,7 @@ export default function Knightline(){
  function sayTeddy(event:TeddyEvent){
   const now=Date.now();
   if(event.kind==='poke'&&now-lastCommentAt.current<900)return;
-  const contextual={...event,mode:event.mode??selectedModeRef.current};
+  const contextual={...event,mode:event.mode??selectedModeRef.current,...(event.kind==='move'?{username:accountRef.current.profile?.username}: {})};
   const text=getTeddyComment(contextual,recentComments.current);
   recentComments.current=[...recentComments.current.slice(-23),text];lastCommentAt.current=now;
   setTeddyComment(text);if(!document.hidden&&(event.kind==='start'||liveView.current))teddyVoiceRef.current.speak(text,{mood:getTeddyMood(contextual),interrupt:event.kind==='result'});
@@ -173,7 +173,7 @@ export default function Knightline(){
  function cancelReviews(){
   reviewQueue.current?.cancelAll();reviewedMoves.current.clear();reviewRequests.current.clear();setReviewErrors({});
  }
- function enqueueReview(index:number,deep=false,announce?:{capture:boolean;check:boolean;special?:'castle'|'promotion'|'en-passant'}){
+ function enqueueReview(index:number,deep=false,announce?:{capture:boolean;check:boolean;special?:'castle'|'promotion'|'en-passant';capturedPiece?:string;remaining?:number;queensLeft?:number}){
   const queue=reviewQueue.current,move=movesRef.current[index];if(!queue||!move)return;
   const sessionId=sessionRef.current.id,token=revision.current,key=moveReviewKey(sessionId,index,move);
   if(pendingReviewKeys.current.has(key))return;
@@ -190,7 +190,7 @@ export default function Knightline(){
     updateHistory(movesRef.current.map((item,i)=>i===index?{...item,rating}:item));
     if(!replayView.current)persist();
     if(announce&&index===movesRef.current.length-1&&liveView.current&&selectedModeRef.current==='teddychess'&&!sessionRef.current.result){
-     sayTeddy({kind:'move',actor:move.color===sessionRef.current.color?'player':'teddy',mode:'teddychess',rating:rating.category,check:announce.check,capture:announce.capture,san:move.san,ply:index+1,tactic:commentTactic(rating.explanation),piece:move.piece,special:announce.special});
+     sayTeddy({kind:'move',actor:move.color===sessionRef.current.color?'player':'teddy',mode:'teddychess',rating:rating.category,check:announce.check,capture:announce.capture,san:move.san,ply:index+1,tactic:commentTactic(rating.explanation),piece:move.piece,special:announce.special,capturedPiece:announce.capturedPiece,remaining:announce.remaining,queensLeft:announce.queensLeft,username:accountRef.current.profile?.username});
     }
    },
    onError:error=>{if(matches())setReviewErrors(errors=>({...errors,[key]:errorMessage(error)}));},
@@ -327,7 +327,9 @@ export default function Knightline(){
   if(!m)return false;
   const item={...toHistory(m),playedAt:Date.now()};const index=movesRef.current.length;
   updateHistory([...movesRef.current,item]);setFen(chess.current.fen());setView(null);playSound(Boolean(m.captured));persist();
-  enqueueReview(index,false,{capture:!!m.captured,check:chess.current.isCheck(),special:m.isKingsideCastle()||m.isQueensideCastle()?'castle':m.isPromotion()?'promotion':m.isEnPassant()?'en-passant':undefined});
+  const immediateCapture=!!m.captured&&m.color===sessionRef.current.color;
+  if(immediateCapture&&!chess.current.isGameOver())sayTeddy({kind:'move',actor:'player',mode:'teddychess',capture:true,check:chess.current.isCheck(),capturedPiece:m.captured,remaining:chess.current.board().flat().filter(p=>p?.color!==m.color&&p?.type===m.captured).length,queensLeft:chess.current.board().flat().filter(p=>p?.type==='q').length,ply:index+1,san:m.san});
+  enqueueReview(index,false,immediateCapture?undefined:{capture:!!m.captured,check:chess.current.isCheck(),capturedPiece:m.captured,remaining:m.captured?chess.current.board().flat().filter(p=>p?.color!==m.color&&p?.type===m.captured).length:undefined,queensLeft:chess.current.board().flat().filter(p=>p?.type==='q').length,special:m.isKingsideCastle()||m.isQueensideCastle()?'castle':m.isPromotion()?'promotion':m.isEnPassant()?'en-passant':undefined});
   finishIfNeeded();
   return true;
  }

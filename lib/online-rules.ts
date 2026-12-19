@@ -1,7 +1,7 @@
 import {encodeVariantArchive} from './variant-archive.ts';
 import { Chess, type Color, type Move, type Square } from 'chess.js';
 import type { GameMode } from './game-modes.ts';
-import { createVariant, playVariant, setupSwap, readyVariant, squareIndex, viewVariant, type VariantState } from './variant-rules.ts';
+import { createVariant, playVariant, setupSwap, readyVariant, squareIndex, viewVariant, applyChaosAction, type ChaosChoice, type VariantState } from './variant-rules.ts';
 import type { OnlineAction, OnlineMove } from './online-types.ts';
 
 export const MAX_ROOM_PLIES = 800;
@@ -53,7 +53,7 @@ export function parseOnlineAction(input: unknown, mode:GameMode='teddychess'): O
   const base = { requestId: value.requestId, expectedRevision: value.expectedRevision as number };
   const allowed = value.type === 'move' || value.type === 'swap'
     ? new Set(['type', 'from', 'to', 'promotion', 'expectedRevision', 'requestId'])
-    : new Set(['type', 'expectedRevision', 'requestId']);
+    : value.type==='chaos'?new Set(['type','choice','expectedRevision','requestId']):new Set(['type', 'expectedRevision', 'requestId']);
   if (Object.keys(value).some(key => !allowed.has(key))) return invalid('Unexpected game action fields.');
   if (value.type === 'move' || value.type === 'swap') {
     const square=mode==='xiangqi'?/^[a-i][0-9]$/:/^[a-h][1-8]$/;
@@ -62,6 +62,13 @@ export function parseOnlineAction(input: unknown, mode:GameMode='teddychess'): O
     if (value.promotion !== undefined && (typeof value.promotion !== 'string' || !/^[qrbn]$/.test(value.promotion))) return invalid('Choose a queen, rook, bishop, or knight for promotion.');
     if (value.type === 'swap') { if (value.promotion !== undefined) return invalid(); return { type: 'swap', from:value.from, to:value.to, ...base }; }
     return { type: 'move', from: value.from, to: value.to, ...(value.promotion === undefined ? {} : { promotion: value.promotion as string }), ...base };
+  }
+  if(value.type==='chaos'){
+    if(mode!=='chaotic'||!value.choice||typeof value.choice!=='object')return invalid();
+    const c=value.choice as Record<string,unknown>,type=c.type;
+    if(type==='roll'||type==='skip'||type==='treaty-all'){if(Object.keys(c).length!==1)return invalid();return {type:'chaos',choice:{type},...base};}
+    if((type==='gamble'||type==='treaty-piece')&&Object.keys(c).length===2&&Number.isInteger(c.square)&&Number(c.square)>=0&&Number(c.square)<64)return {type:'chaos',choice:{type,square:Number(c.square)},...base};
+    return invalid();
   }
   if (value.type === 'ready' || value.type === 'resign' || value.type === 'offer-draw' || value.type === 'accept-draw'
     || value.type === 'decline-draw' || value.type === 'cancel') return { type: value.type, ...base };
@@ -167,7 +174,7 @@ export function applyRoomAction(state: RoomGameState, actorColor: Color, input: 
   if (hasRoomRequest(state, actorColor, action.requestId)) return state;
   if (state.status === 'finished' || state.status === 'cancelled') throw new OnlineRulesError('GAME_FINISHED', 'This game has already ended.');
   if(state.variant)return applyVariantAction(state,actorColor,action,hostColor);
-  if(action.type==='ready'||action.type==='swap')throw new OnlineRulesError('INVALID_ACTION','This mode has no setup phase.',400);
+  if(action.type==='ready'||action.type==='swap'||action.type==='chaos')throw new OnlineRulesError('INVALID_ACTION','This mode has no setup phase.',400);
   const { game, history } = loadGame(state);
   let next: RoomGameState;
   if (action.type === 'cancel') {
@@ -218,6 +225,7 @@ function applyVariantAction(state:RoomGameState,actor:Color,action:OnlineAction,
   try{
    if(action.type==='swap')v=setupSwap(v,actor,squareIndex(v.mode,action.from),squareIndex(v.mode,action.to));
    else if(action.type==='ready')v=readyVariant(v,actor);
+   else if(action.type==='chaos')v=applyChaosAction(v,actor,action.choice);
    else if(action.type==='move'){if(v.turn!==actor)return fail('Wait for your opponent’s move.');v=playVariant(v,{from:squareIndex(v.mode,action.from),to:squareIndex(v.mode,action.to),promotion:action.promotion as import('./variant-rules.ts').Kind|undefined});next.drawOffer=next.drawOffer===actor?actor:null;}
    else if(action.type==='resign')v={...v,result:winnerResult(opposite(actor)),reason:colorName(actor)+' resigned'};
    else if(action.type==='offer-draw'){if(next.drawOffer!==null)return fail('A draw offer is already pending.');next.drawOffer=actor;}

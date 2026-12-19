@@ -56,7 +56,7 @@ export const teddyPhotos = pgTable("teddy_photos", {
 export const onlineRooms = pgTable("online_rooms", {
   id: text("id").primaryKey(),
   code: text("code").notNull(),
-  mode: text("mode", { enum: ["teddychess", "teddy960", "secret", "trapdoor", "xiangqi"] }).notNull().default("teddychess"),
+  mode: text("mode", { enum: ["teddychess", "teddy960", "secret", "trapdoor", "xiangqi", "chaotic"] }).notNull().default("teddychess"),
   hostUserId: text("host_user_id").notNull().references(() => profiles.userId, { onDelete: "cascade" }),
   guestUserId: text("guest_user_id").references(() => profiles.userId, { onDelete: "cascade" }),
   hostName: text("host_name").notNull(),
@@ -100,7 +100,7 @@ export const games = pgTable("games", {
   resignation: boolean("resignation").notNull().default(false),
   opponentType: text("opponent_type", { enum: ["teddy", "online"] }).notNull().default("teddy"),
   opponentName: text("opponent_name"),
-  mode: text("mode", { enum: ["teddychess", "teddy960", "secret", "trapdoor", "xiangqi"] }).notNull().default("teddychess"),
+  mode: text("mode", { enum: ["teddychess", "teddy960", "secret", "trapdoor", "xiangqi", "chaotic"] }).notNull().default("teddychess"),
   roomId: text("room_id").references(() => onlineRooms.id, { onDelete: "set null" }),
   createdAt: epochMillis("created_at").notNull(),
 }, (table) => [

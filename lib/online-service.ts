@@ -134,7 +134,7 @@ class OnlineService {
     if (Object.keys(body).some(key => key !== 'mode' && key !== 'color')) {
       throw new RoomApiError(400, 'INVALID_ROOM', 'Unexpected room fields.');
     }
-    if (!isGameMode(body.mode)) throw new RoomApiError(400, 'INVALID_MODE', 'Choose a supported game mode.');
+    if (!isGameMode(body.mode)||body.mode==='xiangqi') throw new RoomApiError(400, 'INVALID_MODE', 'Choose a supported game mode.');
     if (body.color !== 'w' && body.color !== 'b' && body.color !== 'random') {
       throw new RoomApiError(400, 'INVALID_COLOR', 'Choose White, Black, or a random color.');
     }
@@ -194,7 +194,7 @@ class OnlineService {
     // Revision is deliberately excluded: an accepted retry is still the same action.
     return action.type === 'move' || action.type === 'swap'
       ? JSON.stringify({ type: action.type, from: action.from, to: action.to, promotion: action.type==='move'?action.promotion??null:null })
-      : JSON.stringify({ type: action.type });
+      : JSON.stringify(action.type==='chaos'?{type:action.type,choice:action.choice}:{ type: action.type });
   }
 
   private async acceptedRequest(client: PoolClient, row: RoomRow, action: OnlineAction, payload: string): Promise<boolean> {

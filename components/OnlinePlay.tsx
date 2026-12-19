@@ -5,6 +5,7 @@ import { Chess, type Color } from 'chess.js';
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Copy, Flag, Globe2, Handshake, Link2, LoaderCircle, LogIn, PawPrint, Plus, RefreshCw, Shuffle, Swords, Trophy, Users, Wifi, WifiOff, X } from 'lucide-react';
 import Board from './Board';
 import VariantBoard from './VariantBoard';
+import ChaosPanel from './ChaosPanel';
 import { squareName } from '@/lib/variant-rules';
 import { KnightlineEngine, type MoveRating } from '@/lib/chess-engine';
 import MoveBadge from './MoveBadge';
@@ -172,7 +173,7 @@ export default function OnlinePlay({ authenticated, profile, accountLoading, onA
 
   const v=room.variant;
   const setup=v?.phase==='setup';
-  const variantActing=!!v&&room.status==='playing'&&canAct&&!v.result&&(setup?!v.ready.includes(room.yourColor):v.turn===room.yourColor);
+  const variantActing=!!v&&room.status==='playing'&&canAct&&!v.result&&!v.chaos?.pending&&(setup?!v.ready.includes(room.yourColor):v.turn===room.yourColor);
   const ply = viewPly === null ? room.moves.length : Math.min(viewPly, room.moves.length);
   const last = ply > 0 ? room.moves[ply - 1] : null;
   const displayFen = viewPly === null ? room.fen : ply === 0 ? room.moves[0]?.beforeFen ?? START_FEN : room.moves[ply - 1]?.fen ?? room.fen;
@@ -205,6 +206,7 @@ export default function OnlinePlay({ authenticated, profile, accountLoading, onA
         {room.status === 'waiting' && <div className="online-waiting-overlay"><span><Users size={24} /></span><strong>A friend-shaped space.</strong><p>Share your invitation to start.</p></div>}
       </div>
       {playerRow(bottomColor)}
+      {v?.chaos&&<ChaosPanel view={v} color={room.yourColor} enabled={room.status==='playing'&&canAct} onChoice={choice=>void online.send({type:'chaos',choice})}/>}
       {v&&room.status==='playing'&&setup&&<div className="turn-dock secret-setup-dock"><div><span className="turn-dock-kicker">SECRET SETUP</span><strong>{v.ready.includes(room.yourColor)?'Your pieces are locked. Waiting for your opponent.':'Drag one back-rank piece onto another to swap.'}</strong><p>{v.ready.includes(opponentColor(room.yourColor))?'Opponent locked in.':'Opponent is still arranging pieces.'}</p></div><button className="teddy-turn-button" disabled={!canAct||v.ready.includes(room.yourColor)} onClick={()=>void online.send({type:'ready'})}>Lock in my pieces</button></div>}
       {v?.mode==='trapdoor'&&room.status==='playing'&&<p className="online-board-note">Next trapdoor in <strong>{12-v.history.length%12} moves</strong>.</p>}
       <div className="online-board-toolbar"><div className="online-turn-status" role="status">{online.operation === 'move' ? <LoaderCircle className="spin" size={15} /> : room.status === 'finished' ? <Trophy size={15} /> : <span className={`online-turn-dot ${yourTurn && connected ? 'your-turn' : ''}`} />}<span>{viewPly === null ? liveStatus : `Reviewing move ${Math.ceil(ply / 2)}${last ? ` · ${last.san}` : ''}`}</span></div><div><button className="icon-button" onClick={() => setFlipped(value => !value)} aria-label="Flip board" title="Flip board"><RefreshCw size={17} /></button>{room.status === 'playing' && <button className="icon-button" onClick={() => setResignCode(room.code)} aria-label="Resign online game" title="Resign game" disabled={!canAct}><Flag size={17} /></button>}</div></div>

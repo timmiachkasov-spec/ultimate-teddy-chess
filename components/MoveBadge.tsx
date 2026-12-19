@@ -7,7 +7,7 @@ import {Check,ThumbsUp,LockKeyhole,TrendingUp,BookOpen} from 'lucide-react';
 export const RATINGS = {
  blunder:{name:'Blunder',symbol:'??',description:'A severe error with a concrete cost: losing material, allowing mate, throwing away a decisive win, or reaching a clearly losing position.'},
  'semi-blunder':{name:'Semi-blunder',symbol:'?',description:'A bad move with a clear cost, but less damaging than a blunder.'},
- mistake:{name:'Mistake',symbol:'…',description:'A smaller error. There was a better way to play.'},
+ mistake:{name:'Mistake',symbol:'•••',description:'A smaller error. There was a better way to play.'},
  neutral:{name:'Neutral',symbol:'',description:'A sound, natural move that keeps the position steady.'},
  good:{name:'Good',symbol:'',description:'A strong move that keeps the position close to the engine’s best choice.'},
  brilliant:{name:'Brilliant',symbol:'!',description:'The best move found consistently in the engine’s search, including a quiet move, or a move that gives checkmate.'},

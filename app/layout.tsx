@@ -3,6 +3,7 @@ import "./globals.css";
 import "./ultimate.css";
 import "./online.css";
 import "./account.css";
+import "./club.css";
 
 export const metadata: Metadata = {
   title: "Ultimate Teddy Chess!",

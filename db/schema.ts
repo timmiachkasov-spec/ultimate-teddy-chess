@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, check, customType, index, integer, jsonb, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, boolean, check, customType, date, index, integer, jsonb, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
 import type { RoomGameState } from "../lib/online-rules";
 
 const epochMillis = (name: string) => bigint(name, { mode: "number" });
@@ -108,3 +108,10 @@ export const games = pgTable("games", {
   index("games_user_created").on(table.userId, table.createdAt),
   uniqueIndex("games_user_room_unique").on(table.userId, table.roomId),
 ]);
+
+export const dailyRewards = pgTable("daily_rewards", {
+  userId: text("user_id").primaryKey().references(() => profiles.userId, { onDelete: "cascade" }),
+  xp: integer("xp").notNull(),
+  streak: integer("streak").notNull(),
+  lastDay: date("last_day").notNull(),
+});

@@ -11,7 +11,7 @@ import { c3BoundaryFixtures, e5Screenshot, hangingQueen, positionFromSan, uci } 
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const play = (game, move) => game.move({ from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] });
-const sourceFiles = ['lib/chess-engine.ts', 'lib/chess-rating.ts', 'scripts/verify-review-performance.mjs', 'scripts/engine-test-harness.mjs', 'scripts/teddy-validation-fixtures.mjs', 'public/engine/stockfish-19-lite-single.wasm'];
+const sourceFiles = ['lib/chess-engine.ts', 'lib/chess-rating.ts', 'lib/tactical-evidence.ts', 'scripts/verify-review-performance.mjs', 'scripts/engine-test-harness.mjs', 'scripts/teddy-validation-fixtures.mjs', 'public/engine/stockfish-19-lite-single.wasm'];
 const hashes = async () => Object.fromEntries(await Promise.all(sourceFiles.map(async file =>
   [file, createHash('sha256').update(await readFile(resolve(root, file))).digest('hex')])));
 
@@ -184,7 +184,8 @@ export async function verifyReviewPerformance({ scope = 'all', output = 'docs/va
           if (fixture.id.includes('screenshot-c3')) {
             assert(played.mate === null && played.score > 0, 'c3/c6 must retain a favorable outlook.');
             assert(!['blunder','semi-blunder'].includes(rating.category), rating.explanation);
-            if (deep) assert.equal(rating.category, 'mistake', rating.explanation);
+            assert.equal(rating.category, 'good', rating.explanation);
+            assert.match(rating.explanation, /Good defense/);
           }
           if (fixture.id === 'screenshot-e5') assert.notEqual(rating.category, 'blunder', 'An advantage-only drop must not be presented as a proven material/mate loss.');
           if (fixture.id === 'queen-hang' || fixture.id === 'allowing-mate-in-one') assert.equal(rating.category, 'blunder', rating.explanation);

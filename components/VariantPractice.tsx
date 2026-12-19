@@ -16,6 +16,7 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  const [game,setGame]=useState<VariantState|null>(null),[player,setPlayer]=useState<Side>('w'),[gameElo,setGameElo]=useState(elo),[error,setError]=useState(''),[busy,setBusy]=useState(false),[flipped,setFlipped]=useState(false);
  const [gameId,setGameId]=useState('');
  const [past,setPast]=useState<VariantState[]>([]),[review,setReview]=useState<number|null>(null);
+ const lastChaosInput=useRef<VariantState|null>(null);
  const locked=useRef(false),movesRef=useRef<HTMLDivElement>(null),generation=useRef(0);
  const cancelJob=useRef<(()=>void)|null>(null);
  useEffect(()=>()=>{generation.current++;cancelJob.current?.();},[]);
@@ -77,7 +78,9 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  }
  function chooseChaos(choice:ChaosChoice,actor:Side=player,current=game){
   if(!current)return;
-  try{const next=applyChaosAction(current,actor,choice);setGame(next);setError('');if(next.result){saveCompleted(next);sayTeddy({kind:'result',mode,result:next.result==='1/2-1/2'?'draw':next.result===(player==='w'?'1-0':'0-1')?'win':'loss'});}return next;}catch(e){setError((e as Error).message);}
+  // The desktop and mobile controls share the same pending event. Never roll twice.
+  if(actor===player){if(lastChaosInput.current===current)return;lastChaosInput.current=current;}
+  try{const next=applyChaosAction(current,actor,choice);setGame(next);setError('');if(next.result){saveCompleted(next);sayTeddy({kind:'result',mode,result:next.result==='1/2-1/2'?'draw':next.result===(player==='w'?'1-0':'0-1')?'win':'loss'});}return next;}catch(e){if(actor===player)lastChaosInput.current=null;setError((e as Error).message);}
  }
  async function move(m:VariantMove){
   if(!game||game.chaos?.pending||game.turn!==player||locked.current||!playing||review!==null)return;
@@ -99,7 +102,14 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  function ready(){if(!game)return;try{setGame(readyVariant(game,player));setError('');safeVoice();sayTeddy({kind:'setup',mode,stage:'ready'});}catch(e){setError((e as Error).message);}}
  function undo(){if(!game||busy||!playing||review!==null)return;let i=past.length-1;while(i>=0&&past[i].turn!==player)i--;if(i<0)return;setGame(past[i]);setPast(past.slice(0,i));setError('');}
  function resign(){if(!game||!playing||busy||!window.confirm('Resign this game? Teddy wins.'))return;const finished={...game,result:player==='w'?'0-1':'1-0',reason:'You resigned.'};setGame(finished);saveCompleted(finished,true);setReview(null);safeVoice();sayTeddy({kind:'result',mode,result:'loss',resigned:true});}
- const dock=(location:string)=>playing&&!setup?<div className={`turn-dock ${location} ${botTurn?'teddy-waiting':''}`}><div><span className="turn-dock-kicker">{botTurn?'YOU CONTROL THE PACE':'YOUR TURN'}</span><strong>{busy?'One paw on the chessboard…':botTurn?'Ready for his next move?':'Find a move Teddy won’t see coming.'}</strong></div><button className="teddy-turn-button" onClick={bot} disabled={(!botTurn&&review===null)||busy} aria-label="Your turn, Teddy!">{busy?<LoaderCircle className="spin" size={18}/>:<PawPrint size={19}/>}<span>{busy?'Calculating move…':review!==null?'Resume live game':'Your turn, Teddy!'}</span><Play size={13} fill="currentColor"/></button></div>:null;
+ const pendingDice=playing&&review===null?game?.chaos?.pending:null;
+ const ownDice=!!pendingDice&&pendingDice.owner===player;
+ const dock=(location:string)=>{
+  if(!playing||setup)return null;
+  if(ownDice)return <div className={location+' chaos-turn-control'}><ChaosPanel view={view} color={player} enabled={!busy} onChoice={choice=>chooseChaos(choice)} opponent="Teddy"/></div>;
+  const teddyDice=!!pendingDice&&botTurn;
+  return <div className={`turn-dock ${location} ${botTurn?'teddy-waiting':''}`}><div><span className="turn-dock-kicker">{teddyDice?'TEDDY’S DICE EVENT':botTurn?'YOU CONTROL THE PACE':'YOUR TURN'}</span><strong>{busy?'One paw on the chessboard…':teddyDice?'Teddy needs to roll the dice before play continues.':botTurn?'Ready for his next move?':'Find a move Teddy won’t see coming.'}</strong></div><button className="teddy-turn-button" onClick={bot} disabled={(!botTurn&&review===null)||busy} aria-label={teddyDice?'Roll Teddy’s dice':'Your turn, Teddy!'}>{busy?<LoaderCircle className="spin" size={18}/>:<PawPrint size={19}/>}<span>{busy?'Calculating move…':review!==null?'Resume live game':teddyDice?'Roll Teddy’s dice':'Your turn, Teddy!'}</span><Play size={13} fill="currentColor"/></button></div>;
+ };
  const bottom=game?(flipped?'b':'w'):((flipped?other(activeSide):activeSide));
  const status=!game?'Ready to play':result?result==='win'?'You won!':result==='loss'?'Teddy wins!':'Draw':setup?'Arrange your secret pieces':busy?'Teddy is thinking…':review!==null?'Reviewing move '+review:game.chaos?.pending?(botTurn?'Teddy’s dice event':'Your dice event'):botTurn?'Teddy’s turn':view.check?'Check! Protect your king.':'Your move.';
  const mood=busy?'Plotting something':result==='win'?'Demanding a rematch':result==='loss'?'Victory zoomies':botTurn?'Paws on standby':playing?'Game face: on':'Accepting challengers';
@@ -109,13 +119,14 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  const captures=history.reduce((n,m,i)=>{if(m.color!==activeSide||!past[i])return n;const prior=past[i],to=squareIndex(mode,m.to),from=squareIndex(mode,m.from);return n+(prior.board[to]?.color===other(activeSide)||(prior.board[from]?.kind==='p'&&prior.ep===to)?1:0);},0);
  return <div className="play-layout variant-practice"><section className="board-column" aria-label="Chess game">
  {review!==null&&playing&&<button className="return-live freeze-resume" onClick={()=>setReview(null)}><ArrowLeft size={15}/> Live game paused · Resume playing</button>}
- {renderPlayer(other(bottom),activeSide,game?gameElo:elo,playing&&!setup?game.turn:null)}
+ {pendingDice&&<div className="chaos-pause-note chaos-top-note" role="status"><strong>{ownDice?'🎲 Dice time — your action is required!':'🎲 Teddy’s dice event'}</strong><span>{ownDice?'Roll or choose your dice outcome before the next chess move.':'Use the Roll Teddy’s dice button to continue.'}</span></div>}
+ {ownDice&&dock('board-turn-dock')}
+ {renderPlayer(other(bottom),activeSide,game?gameElo:elo,playing&&!setup?(pendingDice?.owner??game.turn):null)}
  <div className="board-frame variant-board-frame"><VariantBoard key={mode+activeSide} view={view} color={activeSide} flipped={bottom==='b'} enabled={playing&&!game?.chaos?.pending&&!busy&&review===null&&(setup||!botTurn)} onMove={move} onSwap={swap} onCheckSound={onCheckSound?key=>onCheckSound(gameId+':'+key):undefined}/></div>
- {renderPlayer(bottom,activeSide,game?gameElo:elo,playing&&!setup?game.turn:null)}
+ {renderPlayer(bottom,activeSide,game?gameElo:elo,playing&&!setup?(pendingDice?.owner??game.turn):null)}
  {setup&&playing&&<div className="turn-dock secret-setup-dock"><div><span className="turn-dock-kicker">SECRET SETUP</span><strong>Drag one back-rank piece onto another to swap.</strong></div><button className="teddy-turn-button" disabled={game.ready.includes(player)||busy} onClick={ready}><PawPrint size={18}/>Lock in my pieces</button></div>}
- {game?.chaos?.pending&&playing&&review===null&&<div className="chaos-pause-note">{botTurn?'Teddy must resolve the dice event — press his turn button.':'Your dice event is waiting — choose an action below to continue.'}</div>}
- {view.chaos&&<ChaosPanel view={view} color={player} enabled={playing&&!busy&&review===null} onChoice={choice=>chooseChaos(choice)} opponent="Teddy"/>}
- {dock('board-turn-dock')}
+ {view.chaos&&!ownDice&&<ChaosPanel view={view} color={player} enabled={playing&&!busy&&review===null} onChoice={choice=>chooseChaos(choice)} opponent="Teddy"/>}
+ {!ownDice&&dock('board-turn-dock')}
  <div className="board-toolbar"><div className="turn-status" role="status">{busy?<LoaderCircle className="spin" size={15}/>:result?<Trophy size={15}/>:<span className={`turn-marker ${playing?'live':''}`}/>}<span>{status}</span></div><div className="board-actions"><button className="icon-button" title="Flip board" aria-label="Flip board" onClick={()=>setFlipped(f=>!f)}><RefreshCw size={17}/></button><button className="icon-button" title="Take back a turn" aria-label="Take back a turn" disabled={mode==='chaotic'||busy||!playing||review!==null||!past.some(p=>p.turn===player)} onClick={undo}><RotateCcw size={17}/></button><button className="icon-button" aria-label={sound?'Mute sounds':'Enable sounds'} onClick={toggleSound}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>}</button><span className="toolbar-divider"/><button className="icon-button" aria-label="Resign game" disabled={!playing||!history.length||busy} onClick={resign}><Flag size={16}/></button></div></div>
  {review!==null&&<button className="return-live" onClick={()=>setReview(null)}><ArrowLeft size={15}/>Return to current position</button>}
  <div className="board-footnote"><span>{mode==='trapdoor'&&playing?`Next trapdoor: ${12-history.length%12} moves remaining`:'Drag a piece to move'}</span><button onClick={openGuide}><Info size={13}/> Every move tells a story</button></div>

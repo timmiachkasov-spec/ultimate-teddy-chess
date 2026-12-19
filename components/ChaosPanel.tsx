@@ -7,10 +7,10 @@ export default function ChaosPanel({view,color,enabled,onChoice,opponent='Oppone
  const c=view.chaos;if(!c)return null;
  const own=c.pending?.owner===color,can=enabled&&own&&!view.result;
  const face=c.pending?.face,active=c.wheel[color];
- return <section className="chaos-panel" aria-label="Chaos events">
- <div className="chaos-heading"><Dices size={22}/><div><h3>Chaos chamber</h3><span>{c.pending?(own?'Your dice event':opponent+'’s dice event'):view.result?'Game complete':(7-view.history.length%7)+' moves until the next roll'}</span></div><div className="chaos-die" key={c.events.length}>{c.face??'?'}</div></div>
+ return <section className={`chaos-panel ${c.pending?'chaos-panel-pending':''}`} aria-label="Chaos events">
+ <div className="chaos-heading"><Dices size={22}/><div><h3>Chaos chamber</h3><span>{c.pending?(own?'Your dice event · board paused':opponent+'’s dice event · board paused'):view.result?'Game complete':(7-view.history.length%7)+' moves until the next roll'}</span></div><div className="chaos-die" key={c.events.length}>{c.face??'?'}</div></div>
  <div className="chaos-outcomes"><span><Crown size={13}/>1 Gamble</span><span>◉ 2 Wheel</span><span><ShieldCheck size={13}/>3 Treaty</span><span><Box size={13}/>4 Blocks · {c.blockRolls}/4</span></div>
- <p role="status">{c.message}</p>
+ <p role="status">{c.message}</p>{c.pending&&<p className="chaos-required">{own?'Resolve this event to continue the match.':'Waiting for the other player to resolve this event.'}</p>}
  {c.face===2&&!!c.wheelOptions?.length&&<div className="chaos-wheel-wrap"><div className="chaos-wheel" key={c.events.length} style={{background:'conic-gradient('+c.wheelOptions.map((_,i)=>['#8069b9','#d7b669','#5eab94','#b86e86','#668ab9','#9471c4'][i%6]+' '+i*100/c.wheelOptions!.length+'% '+(i+1)*100/c.wheelOptions!.length+'%').join(',')+')'}}>{c.wheelOptions.map((k,i)=><span key={k} style={{transform:'rotate('+((i+.5)*360/c.wheelOptions!.length)+'deg) translateY(-39px) rotate('+(-(i+.5)*360/c.wheelOptions!.length)+'deg)'}}>{symbols[k]}</span>)}<strong>{symbols[c.wheelResult??'']}</strong></div><b>Wheel selected: {names[c.wheelResult??'']}</b></div>}
  {active&&<p className="chaos-rule">Your next move: move or capture a {names[active].toLowerCase()}. If none is legal, any legal move is allowed.</p>}
  {c.treaties.filter(t=>t.owner===color).map((t,i)=><p key={i} className="chaos-rule"><ShieldCheck size={14}/> {t.square===undefined?'All pieces':squareName(view.mode,t.square)+' '+names[view.board[t.square]?.kind??'']} protected · {t.until-c.clock} moves left</p>)}

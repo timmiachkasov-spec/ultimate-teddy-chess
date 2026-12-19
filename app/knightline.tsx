@@ -96,7 +96,8 @@ export default function Knightline(){
  const [voiceSettings,setVoiceSettings]=useState(false);
  const [boopCount,setBoopCount]=useState(0);
  const liveView=useRef(true);
- liveView.current=view===null&&!reviewing&&tab==='play';
+ const selectedModeRef=useRef(mode);selectedModeRef.current=mode;
+ liveView.current=(mode!=='teddychess'||view===null)&&!reviewing&&tab==='play';
 
  function currentInvite(){
   return new URLSearchParams(window.location.search).get('room')?.trim().toUpperCase().replace(/[\s-]/g,'').slice(0,32)||undefined;
@@ -149,7 +150,7 @@ export default function Knightline(){
     if(!matches())return;
     updateHistory(movesRef.current.map((item,i)=>i===index?{...item,rating}:item));
     if(!replayView.current)persist();
-    if(announce&&index===movesRef.current.length-1&&liveView.current&&!sessionRef.current.result){
+    if(announce&&index===movesRef.current.length-1&&liveView.current&&selectedModeRef.current==='teddychess'&&!sessionRef.current.result){
      sayTeddy({kind:'move',actor:move.color===sessionRef.current.color?'player':'teddy',rating:rating.category,check:announce.check,capture:announce.capture,san:move.san,ply:index+1});
     }
    },
@@ -381,9 +382,38 @@ export default function Knightline(){
   <button className="teddy-turn-button" onClick={()=>void runBot(revision.current)} disabled={!canCallTeddy} aria-label="Your turn, Teddy!">{busy?<LoaderCircle className="spin" size={18}/>:<PawPrint size={19}/>}<span>{busy==='thinking'?'Teddy is thinking…':'Your turn, Teddy!'}</span><Play size={13} fill="currentColor"/></button>
  </div>;
  const TeddyAvatar=({large=false}:{large?:boolean})=><span className={`teddy-avatar ${large?'large':''}`}>{photo?<img src={photo} alt="Teddy, your dog"/>:<PawPrint size={large?36:20} strokeWidth={1.6}/>}</span>;
- const playerRow=(color:Color)=><div className={`player-row ${session.playing&&chess.current.turn()===color?'active-player':''}`}>
-  <div className="player-identity">{color!==session.color&&!isOnlineReplay?<TeddyAvatar/>:<span className="person-avatar">{color!==session.color?opponentName.slice(0,1).toUpperCase():account.profile?playerName.slice(0,1).toUpperCase():<UserRound size={20}/>}</span>}<div><div className="player-name">{color!==session.color?opponentName:playerName}{color!==session.color&&!isOnlineReplay&&<span className="bot-tag">BOT</span>}{color===session.color&&!account.profile&&<span className="guest-tag">Guest</span>}</div><div className="player-caption">{color!==session.color?(isOnlineReplay?'Online · TeddyChess':`${activeElo} · ${levelLabel(activeElo)}`):color==='w'?'Playing white':'Playing black'}</div></div></div><span className={`color-token ${color==='w'?'white-token':'black-token'}`} title={color==='w'?'White':'Black'}/>
+ const playerRow=(color:Color,playerColor=session.color,strength=activeElo,activeTurn:Color|null=session.playing?chess.current.turn():null,onlineReplay=isOnlineReplay,otherName=opponentName)=><div className={`player-row ${activeTurn===color?'active-player':''}`}>
+  <div className="player-identity">{color!==playerColor&&!onlineReplay?<TeddyAvatar/>:<span className="person-avatar">{color!==playerColor?otherName.slice(0,1).toUpperCase():account.profile?playerName.slice(0,1).toUpperCase():<UserRound size={20}/>}</span>}<div><div className="player-name">{color!==playerColor?otherName:playerName}{color!==playerColor&&!onlineReplay&&<span className="bot-tag">BOT</span>}{color===playerColor&&!account.profile&&<span className="guest-tag">Guest</span>}</div><div className="player-caption">{color!==playerColor?(onlineReplay?'Online · TeddyChess':`${strength} · ${levelLabel(strength)}`):color==='w'?'Playing white':'Playing black'}</div></div></div><span className={`color-token ${color==='w'?'white-token':'black-token'}`} title={color==='w'?'White':'Black'}/>
  </div>;
+
+ const renderTeddyCard=({playing,result,gameElo,mood,dock,start,available=true,failure='',reconnect,experimental=false}:{playing:boolean;result:unknown;gameElo:number;mood:string;dock:React.ReactNode;start:()=>void;available?:boolean;failure?:string;reconnect?:()=>void;experimental?:boolean})=><section className="opponent-card">
+      <div className="card-kicker"><span>THE DOG. THE LEGEND.</span><PawPrint size={16}/></div>
+      <div className={`teddy-intro ${teddyVoice.status==='speaking'?'teddy-speaking':''}`}><button className="photo-button" onClick={photoClick} aria-label={photo?'Change Teddy’s photo':'Add Teddy’s real photo'}><span key={boopCount} className={boopCount?'boop-bounce':''}><TeddyAvatar large/></span><span className="camera-badge">{photoBusy?<LoaderCircle size={12} className="spin"/>:<Camera size={12}/>}</span></button><div><h2>Teddy<span className="teddy-dot">.</span></h2><p className="teddy-mood"><span/>{mood}</p><button className="photo-link" onClick={photoClick}>{photo?'Change photo':'Add Teddy’s real photo'}</button></div></div>
+      <div className="teddy-commentary">
+       <div className="teddy-commentary-heading"><span><PawPrint size={13}/> TEDDY SAYS</span><button className={`voice-toggle ${teddyVoice.enabled?'voice-enabled':''}`} onClick={()=>{teddyVoice.toggle();}} aria-label={teddyVoice.enabled?'Mute Teddy’s voice':'Enable Teddy’s voice'} aria-pressed={teddyVoice.enabled} title={teddyVoice.statusText} disabled={teddyVoice.supported===false}>{teddyVoice.enabled?<Volume2 size={14}/>:<VolumeX size={14}/>}<span>{teddyVoice.enabled?'Voice on':'Voice off'}</span></button></div>
+       <p key={teddyComment} className="teddy-comment" aria-live="polite">“{teddyComment}”</p>
+       <span className="voice-status" role="status">{teddyVoice.statusText}</span>
+       <div className="teddy-interactions"><button className="boop-button" onClick={()=>{setBoopCount(n=>n+1);teddyVoice.activate();sayTeddy({kind:'poke'});}}><PawPrint size={14}/>Boop Teddy</button><button className="voice-settings-button" onClick={()=>setVoiceSettings(v=>!v)} aria-expanded={voiceSettings} aria-controls="teddy-voice-settings"><SlidersHorizontal size={14}/>Voice studio<ChevronDown size={12}/></button></div>
+       {voiceSettings&&<div id="teddy-voice-settings" className="voice-settings">
+        <label htmlFor="teddy-voice-choice">Teddy’s voice</label><select id="teddy-voice-choice" value={teddyVoice.selectedVoiceId} onChange={e=>teddyVoice.selectVoice(e.target.value)}><option value="">Automatic · best available</option>{teddyVoice.voices.map(voice=><option key={voice.id} value={voice.id}>{voice.name}{voice.natural?' · Natural':''}</option>)}</select>
+        <span className="voice-setting-label">His energy</span><div className="delivery-options">{(['playful','dramatic','calm'] as const).map(mode=><button key={mode} className={teddyVoice.delivery===mode?'selected':''} aria-pressed={teddyVoice.delivery===mode} onClick={()=>teddyVoice.setDelivery(mode)}>{mode==='playful'?'Playful':mode==='dramatic'?'Drama king':'Chill'}</button>)}</div>
+        <button className="preview-voice" onClick={()=>teddyVoice.preview()} disabled={teddyVoice.supported===false}><Volume2 size={14}/>Hear Teddy</button><p>Voices come from your browser. Natural voices sound best when available.</p>
+       </div>}
+      </div>
+      {playing&&dock}
+      <div className="opponent-divider"/>
+      <div className="utc-mode-picker"><label htmlFor="teddy-mode">Game mode</label><div><select id="teddy-mode" value={mode} onChange={event=>{if(isGameMode(event.target.value))setMode(event.target.value);}}>{GAME_MODES.map(choice=><option key={choice.id} value={choice.id}>{choice.name}</option>)}</select><ChevronDown size={16}/></div><p>{GAME_MODES.find(choice=>choice.id===mode)?.description}</p></div>
+      <div className="difficulty-label"><label htmlFor="elo-range">{playing?'Next game strength':'Choose his strength'}</label><span className="elo-number">{elo}<small>ELO TARGET</small></span></div>
+      <input id="elo-range" className="elo-slider" type="range" min="200" max="2400" step="100" value={elo} style={{'--range-progress':`${(elo-200)/2200*100}%`} as React.CSSProperties} onChange={e=>setElo(Number(e.target.value))}/>
+      <div className="range-labels"><span>200 · Sleepy pup</span><span>2400 · Final boss</span></div>
+      <div className="level-choice"><PawPrint size={14}/><span>{levelLabel(elo)}</span><span className="approx-label">Practice estimate</span></div>
+      <p className="strength-description">{experimental?'Variant strength is experimental, not calibrated Elo.':strengthProfile.description}</p>
+      {playing&&<p className="current-strength">This game: <strong>{gameElo} Elo target</strong>{elo!==gameElo&&<span>Your new selection starts with a new game.</span>}</p>}
+      <div className="choose-side"><span>Play as</span><div className="side-picker"><button className={side==='w'?'chosen':''} aria-label="Play as white" aria-pressed={side==='w'} onClick={()=>setSide('w')}><span className="mini-piece white-piece"/>White</button><button className={side==='random'?'chosen':''} aria-label="Random color" aria-pressed={side==='random'} onClick={()=>setSide('random')}><span className="mini-piece random-piece"/>Random</button><button className={side==='b'?'chosen':''} aria-label="Play as black" aria-pressed={side==='b'} onClick={()=>setSide('b')}><span className="mini-piece black-piece"/>Black</button></div></div>
+      <button className="primary-button start-button" onClick={start} disabled={!available||!!failure}>{!available&&!failure?<LoaderCircle size={18} className="spin"/>:<ChessPiece type="n" color="b"/>}{!available?'Getting Teddy ready…':playing?'Start a new game':result?'Play again with Teddy':'Play with Teddy'}</button>
+      <p className="opponent-note">{playing?'New strength and color apply to your next game.':'You control when Teddy makes his move.'}</p>
+      {failure&&<div className="inline-error">{failure}<button onClick={reconnect}>Reconnect Teddy</button></div>}
+     </section>;
 
  return <div className="app-shell">
   <header className="site-header"><div className="header-inner">
@@ -394,7 +424,7 @@ export default function Knightline(){
   <main className="main-content">
    <nav className="utc-mobile-nav" aria-label="Mobile navigation"><button className={tab==='play'?'selected':''} onClick={()=>setTab('play')}>Teddy</button><button className={tab==='online'?'selected':''} onClick={openOnline}>Online</button><button className={tab==='games'?'selected':''} onClick={()=>setTab('games')}>My games</button><button onClick={()=>setModal('guide')}>Move guide</button></nav>
    <div className="page-heading"><div><div className="eyebrow"><span className="tiny-line"/>{tab==='online'?'UTC · PLAY TOGETHER':tab==='play'?'THE TEDDY CHESS CLUB':'YOUR CHESS JOURNEY'}</div><h1>{tab==='online'?'Your next rivalry':tab==='play'?(isOnlineReplay?'Game replay':'Time to beat Teddy'):'My games'}<span className="heading-period">.</span></h1><p>{tab==='online'?'Create a room. Share the code. Meet on the board.':tab==='play'?'Make your move. Read your rating. Unleash Teddy.':'Your online matches and Teddy games, saved to your account.'}</p></div><div className="heading-aside"><PawPrint size={17}/><span>{tab==='online'?'Two players. One good rivalry.':'Good dog. Big chess energy.'}</span></div></div>
-   {tab==='play'&&mode!=='teddychess'&&!reviewing?<VariantPractice key={mode} mode={mode} onMode={setMode} elo={elo} onElo={setElo}/>:tab==='play'?<div className="play-layout">
+   {tab==='play'&&mode!=='teddychess'&&!reviewing?<VariantPractice key={mode} mode={mode} elo={elo} side={side} renderTeddyCard={renderTeddyCard} renderPlayer={(color,playerColor,strength,turn)=>playerRow(color,playerColor,strength,turn,false,'Teddy')} sayTeddy={sayTeddy} activateVoice={()=>teddyVoice.activate()} playSound={playSound} sound={sound} toggleSound={()=>{setSound(!sound);soundRef.current=!sound;localStorage.setItem('knightline.preferences',JSON.stringify({sound:!sound}));}} openGuide={()=>setModal('guide')}/>:tab==='play'?<div className="play-layout">
     <section className="board-column" aria-label="Chess game">
      {playerRow(visibleSide==='w'?'b':'w')}
      <div className={`board-frame ${celebrate?'celebrating':''}`}><Board key={session.id+String(flipped)} fen={displayFen} flipped={flipped} enabled={session.playing&&!teddyTurn&&!busy&&ready&&!engineError&&view===null&&!reviewing} playerColor={session.color} lastMove={last?{from:last.from,to:last.to,category:last.rating?.category,explanation:ratingTooltip(last.rating)}:null} onMove={makeMove}/>{celebrate&&<div className="board-sparkles" key={`${history.length}-${session.result}`} aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--spark':i} as React.CSSProperties}/>)}</div>}</div>
@@ -410,34 +440,7 @@ export default function Knightline(){
      </div>
     </section>
     <aside className="side-column">
-     {isOnlineReplay?<section className="utc-replay-summary"><span className="card-kicker">ONLINE GAME · TEDDYCHESS</span><h2>{playerName} vs. {opponentName}</h2><p>Review the finished game and check the moves. Analysis is available after an online match ends.</p><button className="primary-button" onClick={openOnline}>Play online</button></section>:<section className="opponent-card">
-      <div className="card-kicker"><span>THE DOG. THE LEGEND.</span><PawPrint size={16}/></div>
-      <div className={`teddy-intro ${teddyVoice.status==='speaking'?'teddy-speaking':''}`}><button className="photo-button" onClick={photoClick} aria-label={photo?'Change Teddy’s photo':'Add Teddy’s real photo'}><span key={boopCount} className={boopCount?'boop-bounce':''}><TeddyAvatar large/></span><span className="camera-badge">{photoBusy?<LoaderCircle size={12} className="spin"/>:<Camera size={12}/>}</span></button><div><h2>Teddy<span className="teddy-dot">.</span></h2><p className="teddy-mood"><span/>{teddyMood}</p><button className="photo-link" onClick={photoClick}>{photo?'Change photo':'Add Teddy’s real photo'}</button></div></div>
-      <div className="teddy-commentary">
-       <div className="teddy-commentary-heading"><span><PawPrint size={13}/> TEDDY SAYS</span><button className={`voice-toggle ${teddyVoice.enabled?'voice-enabled':''}`} onClick={()=>{teddyVoice.toggle();}} aria-label={teddyVoice.enabled?'Mute Teddy’s voice':'Enable Teddy’s voice'} aria-pressed={teddyVoice.enabled} title={teddyVoice.statusText} disabled={teddyVoice.supported===false}>{teddyVoice.enabled?<Volume2 size={14}/>:<VolumeX size={14}/>}<span>{teddyVoice.enabled?'Voice on':'Voice off'}</span></button></div>
-       <p key={teddyComment} className="teddy-comment" aria-live="polite">“{teddyComment}”</p>
-       <span className="voice-status" role="status">{teddyVoice.statusText}</span>
-       <div className="teddy-interactions"><button className="boop-button" onClick={()=>{setBoopCount(n=>n+1);teddyVoice.activate();sayTeddy({kind:'poke'});}}><PawPrint size={14}/>Boop Teddy</button><button className="voice-settings-button" onClick={()=>setVoiceSettings(v=>!v)} aria-expanded={voiceSettings} aria-controls="teddy-voice-settings"><SlidersHorizontal size={14}/>Voice studio<ChevronDown size={12}/></button></div>
-       {voiceSettings&&<div id="teddy-voice-settings" className="voice-settings">
-        <label htmlFor="teddy-voice-choice">Teddy’s voice</label><select id="teddy-voice-choice" value={teddyVoice.selectedVoiceId} onChange={e=>teddyVoice.selectVoice(e.target.value)}><option value="">Automatic · best available</option>{teddyVoice.voices.map(voice=><option key={voice.id} value={voice.id}>{voice.name}{voice.natural?' · Natural':''}</option>)}</select>
-        <span className="voice-setting-label">His energy</span><div className="delivery-options">{(['playful','dramatic','calm'] as const).map(mode=><button key={mode} className={teddyVoice.delivery===mode?'selected':''} aria-pressed={teddyVoice.delivery===mode} onClick={()=>teddyVoice.setDelivery(mode)}>{mode==='playful'?'Playful':mode==='dramatic'?'Drama king':'Chill'}</button>)}</div>
-        <button className="preview-voice" onClick={()=>teddyVoice.preview()} disabled={teddyVoice.supported===false}><Volume2 size={14}/>Hear Teddy</button><p>Voices come from your browser. Natural voices sound best when available.</p>
-       </div>}
-      </div>
-      {session.playing&&!reviewing&&turnControl('side-turn-dock')}
-      <div className="opponent-divider"/>
-      <div className="utc-mode-picker"><label htmlFor="teddy-mode">Game mode</label><div><select id="teddy-mode" value={mode} onChange={event=>{if(isGameMode(event.target.value))setMode(event.target.value);}}>{GAME_MODES.map(choice=><option key={choice.id} value={choice.id}>{choice.name}</option>)}</select><ChevronDown size={16}/></div><p>{GAME_MODES.find(choice=>choice.id===mode)?.description}</p></div>
-      <div className="difficulty-label"><label htmlFor="elo-range">{session.playing?'Next game strength':'Choose his strength'}</label><span className="elo-number">{elo}<small>ELO TARGET</small></span></div>
-      <input id="elo-range" className="elo-slider" type="range" min="200" max="2400" step="100" value={elo} style={{'--range-progress':`${(elo-200)/2200*100}%`} as React.CSSProperties} onChange={e=>setElo(Number(e.target.value))}/>
-      <div className="range-labels"><span>200 · Sleepy pup</span><span>2400 · Final boss</span></div>
-      <div className="level-choice"><PawPrint size={14}/><span>{levelLabel(elo)}</span><span className="approx-label">Practice estimate</span></div>
-      <p className="strength-description">{strengthProfile.description}</p>
-      {session.playing&&<p className="current-strength">This game: <strong>{session.elo} Elo target</strong>{elo!==session.elo&&<span>Your new selection starts with a new game.</span>}</p>}
-      <div className="choose-side"><span>Play as</span><div className="side-picker"><button className={side==='w'?'chosen':''} aria-label="Play as white" aria-pressed={side==='w'} onClick={()=>setSide('w')}><span className="mini-piece white-piece"/>White</button><button className={side==='random'?'chosen':''} aria-label="Random color" aria-pressed={side==='random'} onClick={()=>setSide('random')}><span className="mini-piece random-piece"/>Random</button><button className={side==='b'?'chosen':''} aria-label="Play as black" aria-pressed={side==='b'} onClick={()=>setSide('b')}><span className="mini-piece black-piece"/>Black</button></div></div>
-      <button className="primary-button start-button" onClick={newGame} disabled={!ready||!!engineError}>{!ready&&!engineError?<LoaderCircle size={18} className="spin"/>:<ChessPiece type="n" color="b"/>}{!ready?'Getting Teddy ready…':session.playing?'Start a new game':session.result?'Play again with Teddy':'Play with Teddy'}</button>
-      <p className="opponent-note">{session.playing?'New strength and color apply to your next game.':'You control when Teddy makes his move.'}</p>
-      {engineError&&<div className="inline-error">{engineError}<button onClick={()=>void initialize()}>Reconnect Teddy</button></div>}
-     </section>}
+     {isOnlineReplay?<section className="utc-replay-summary"><span className="card-kicker">ONLINE GAME · TEDDYCHESS</span><h2>{playerName} vs. {opponentName}</h2><p>Review the finished game and check the moves. Analysis is available after an online match ends.</p><button className="primary-button" onClick={openOnline}>Play online</button></section>:renderTeddyCard({playing:session.playing,result:session.result,gameElo:session.elo,mood:teddyMood,dock:!reviewing&&turnControl('side-turn-dock'),start:newGame,available:ready,failure:engineError,reconnect:()=>void initialize()})}
      <section className="moves-card"><div className="section-title"><h3>Moves</h3><span>{history.length?`${Math.ceil(history.length/2)} ${Math.ceil(history.length/2)===1?'turn':'turns'}`:'A fresh board'}</span></div>
       <div className="move-table-head"><span>#</span><span>White</span><span>Black</span></div>
       <div className={`moves-scroll ${!history.length?'empty':''}`} ref={moveListRef}>

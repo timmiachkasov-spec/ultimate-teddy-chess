@@ -7,7 +7,7 @@ import Board from './Board';
 import VariantBoard from './VariantBoard';
 import { squareName } from '@/lib/variant-rules';
 import { KnightlineEngine, type MoveRating } from '@/lib/chess-engine';
-import { RATINGS } from './MoveBadge';
+import MoveBadge, { RATINGS } from './MoveBadge';
 import ChessPiece from './ChessPiece';
 import { GAME_MODES, modeName, isGameMode, type GameMode } from '@/lib/game-modes';
 import type { OnlineRoom, OnlineRoomSummary } from '@/lib/online-types';
@@ -85,7 +85,7 @@ export default function OnlinePlay({ authenticated, profile, accountLoading, onA
   useEffect(() => {
     if (room && viewPly !== null && viewPly > room.moves.length) setViewPly(null);
     if (viewPly === null && moveList.current) moveList.current.scrollTop = moveList.current.scrollHeight;
-  }, [room?.moves.length, viewPly]);
+  }, [room?.moves.length, room?.variant?.history.length, viewPly]);
   useEffect(() => {
     if (room?.status === 'finished' && !notifiedGames.current.has(room.code)) {
       notifiedGames.current.add(room.code); finishedCallback.current?.();
@@ -169,27 +169,14 @@ export default function OnlinePlay({ authenticated, profile, accountLoading, onA
     </section><p className="online-rules-line">Untimed · Standard chess · 400-move limit</p>
   </section>;
 
-  if(room.variant){
-    const v=room.variant,color=room.yourColor,setup=v.phase==='setup',opponent=playerAt(room,opponentColor(color)),mine=playerAt(room,color),acting=room.status==='playing'&&canAct&&!v.result&&(setup?!v.ready.includes(color):v.turn===color);
-    return <section className={'online-game '+room.status}><div className="online-room-topline"><button className="online-back" onClick={online.leaveRoom}><ArrowLeft size={16}/>Your rooms</button><span className="online-mode-badge">{modeName(room.mode)}</span>{connectionBadge}</div>{errorPanel}<div className="online-game-grid"><div className="online-board-column">
-      <div className="variant-player"><strong>{opponent?.username??'Waiting for friend'}</strong><span>{opponentColor(color)==='w'?'White / Red':'Black'}</span></div>
-      <VariantBoard view={v} color={color} flipped={flipped} enabled={acting} onMove={m=>{void online.send({type:'move',from:squareName(v.mode,m.from),to:squareName(v.mode,m.to),promotion:m.promotion},{code:room.code,revision:room.revision,fen:room.fen});}} onSwap={(a,b)=>{void online.send({type:'swap',from:squareName(v.mode,a),to:squareName(v.mode,b)},{code:room.code,revision:room.revision,fen:room.fen});}}/>
-      <div className="variant-player"><strong>{mine?.username} · You</strong><span>{color==='w'?'White / Red':'Black'}</span></div>
-      {room.status==='playing'&&setup&&<div><p>{v.ready.includes(color)?'Your pieces are locked. Waiting for your opponent.':'Swap two back-rank pieces on your side. Both players must lock in.'}</p><p>{v.ready.includes(opponentColor(color))?'Opponent locked in.':'Opponent is still arranging pieces.'}</p><button className="primary-button" disabled={!canAct||v.ready.includes(color)} onClick={()=>void online.send({type:'ready'})}>Lock in my pieces</button></div>}
-      <div className="online-board-toolbar"><div role="status">{room.status==='waiting'?'Waiting for your friend':room.status==='finished'?resultTitle(room):setup?'Secret setup':v.turn===color?'Your move':'Opponent’s turn'}{v.check?' · Check!':''}</div><button className="icon-button" aria-label="Flip board" onClick={()=>setFlipped(f=>!f)}><RefreshCw size={17}/></button></div>
-      {v.mode==='trapdoor'&&room.status==='playing'&&<p>Next trapdoor in <strong>{12-v.history.length%12} moves</strong>.</p>}
-    </div><aside className="online-game-sidebar"><section className="online-invite-card online-card"><h2>{modeName(room.mode)}</h2><p>{GAME_MODES.find(m=>m.id===room.mode)?.description}</p><output className="online-room-code" aria-label={'Room code '+room.code}>{room.code}</output><div className="online-share-buttons"><button className="secondary-button" onClick={()=>void copyRoom('code')}>{copied?.kind==='code'?'Copied!':'Copy code'}</button><button className="secondary-button" onClick={()=>void copyRoom('link')}>{copied?.kind==='link'?'Copied!':'Copy link'}</button></div>{copyFallback&&<input ref={copyInput} readOnly value={copyFallback}/>}</section>
-     {room.status==='waiting'&&<button className="secondary-button" disabled={!canAct} onClick={()=>void online.send({type:'cancel'})}>Cancel invitation</button>}
-     {room.status==='playing'&&<section className="online-card"><button className="secondary-button" disabled={!canAct} onClick={()=>setResignCode(room.code)}>Resign game</button>{room.drawOffer===null?<button className="secondary-button" disabled={!canAct} onClick={()=>void online.send({type:'offer-draw'})}>Offer draw</button>:room.drawOffer!==color?<><button className="secondary-button" disabled={!canAct} onClick={()=>void online.send({type:'accept-draw'})}>Accept draw</button><button className="text-button" disabled={!canAct} onClick={()=>void online.send({type:'decline-draw'})}>Decline draw</button></>:<p>Draw offer sent.</p>}</section>}
-     {room.status==='finished'&&<section className="online-result-card online-card"><h3>{resultTitle(room)}</h3><p>{room.reason}</p><span>Saved to both players’ game histories</span><button className="primary-button" onClick={online.leaveRoom}>Create another room</button></section>}
-     <section className="online-card"><h3>Moves</h3><div className="variant-moves">{v.history.map((m,i)=><span key={i}>{i+1}. {m.san}</span>)}</div></section>
-     </aside></div><dialog ref={resignDialog} className="online-confirm-dialog" onCancel={()=>setResignCode(null)} aria-label="Resign this game"><h2>Resign this game?</h2><button className="primary-button" onClick={()=>{setResignCode(null);void online.send({type:'resign'});}}>Resign game</button><button className="text-button" onClick={()=>setResignCode(null)}>Keep playing</button></dialog></section>;
-  }
+  const v=room.variant;
+  const setup=v?.phase==='setup';
+  const variantActing=!!v&&room.status==='playing'&&canAct&&!v.result&&(setup?!v.ready.includes(room.yourColor):v.turn===room.yourColor);
   const ply = viewPly === null ? room.moves.length : Math.min(viewPly, room.moves.length);
   const last = ply > 0 ? room.moves[ply - 1] : null;
   const displayFen = viewPly === null ? room.fen : ply === 0 ? room.moves[0]?.beforeFen ?? START_FEN : room.moves[ply - 1]?.fen ?? room.fen;
   const other = playerAt(room, opponentColor(room.yourColor));
-  const yourTurn = room.status === 'playing' && position?.turn() === room.yourColor;
+  const yourTurn = room.status === 'playing' && (v ? !setup&&v.turn === room.yourColor : position?.turn() === room.yourColor);
   const bottomColor: Color = flipped ? 'b' : 'w';
   const movePairs = Array.from({ length: Math.ceil(room.moves.length / 2) }, (_, index) => [room.moves[index * 2], room.moves[index * 2 + 1]]);
   const liveStatus = room.status === 'waiting' ? 'Waiting for your friend to join.'
@@ -197,26 +184,28 @@ export default function OnlinePlay({ authenticated, profile, accountLoading, onA
       : room.status === 'finished' ? resultTitle(room)
         : online.operation === 'move' ? 'Sending your move…'
           : !connected ? 'Reconnecting to your game…'
-            : yourTurn ? position?.isCheck() ? 'Check! Protect your king.' : 'Your move.'
+            : setup ? 'Arrange your secret pieces.' : yourTurn ? (v?.check??position?.isCheck()) ? 'Check! Protect your king.' : 'Your move.'
               : `${other?.username ?? 'Your opponent'}’s turn${position?.isCheck() ? ' — check!' : '.'}`;
   function playerRow(color: Color) {
     const player = playerAt(room!, color), you = color === room!.yourColor;
-    return <div className={`online-player ${viewPly === null && room!.status === 'playing' && position?.turn() === color ? 'active' : ''}`}>
+    return <div className={`online-player ${viewPly === null && room!.status === 'playing' && (v ? !setup&&v.turn===color : position?.turn() === color) ? 'active' : ''}`}>
       <span className={`online-player-avatar ${you ? 'you' : ''}`}>{player ? player.username.slice(0, 1).toUpperCase() : <Users size={19} />}</span>
       <div><strong>{player?.username ?? 'Your friend'}{you && <span>You</span>}</strong><small>{player ? `Playing ${colorName(color).toLowerCase()}` : 'Waiting for an opponent'}</small></div><span className={`online-color-token ${color}`} aria-label={colorName(color)} />
     </div>;
   }
 
   return <section className={`online-game ${room.status}`}>
-    <div className="online-room-topline"><button className="online-back" onClick={online.leaveRoom}><ArrowLeft size={16} />Your rooms</button><span className="online-mode-badge"><PawPrint size={13} />TeddyChess</span>{connectionBadge}</div>
+    <div className="online-room-topline"><button className="online-back" onClick={online.leaveRoom}><ArrowLeft size={16} />Your rooms</button><span className="online-mode-badge"><PawPrint size={13} />{modeName(room.mode)}</span>{connectionBadge}</div>
     {errorPanel}
     <div className="online-game-grid"><div className="online-board-column">
       {playerRow(opponentColor(bottomColor))}
-      <div className={`board-frame online-board-frame ${room.status === 'waiting' ? 'waiting' : ''}`}>
-        {position ? <Board key={`${room.code}:${room.yourColor}:${flipped}:${room.status}:${viewPly === null ? 'live' : 'replay'}`} fen={displayFen} flipped={flipped} enabled={room.status === 'playing' && yourTurn && viewPly === null && canAct} playerColor={room.yourColor} lastMove={last ? { from: last.from, to: last.to, category:viewPly===null&&rating?.key===ratingKey?rating.value.category:undefined, explanation:viewPly===null&&rating?.key===ratingKey?RATINGS[rating.value.category].description:undefined } : null} onMove={makeMove} /> : <div className="online-board-unavailable"><p>The board needs to be synced.</p><button className="secondary-button" onClick={online.retry}><RefreshCw size={16} />Sync board</button></div>}
+      <div className={`board-frame online-board-frame ${v?'variant-board-frame':''} ${room.status === 'waiting' ? 'waiting' : ''}`}>
+        {v?<VariantBoard view={v} color={room.yourColor} flipped={flipped} enabled={variantActing} onMove={m=>{void online.send({type:'move',from:squareName(v.mode,m.from),to:squareName(v.mode,m.to),promotion:m.promotion},{code:room.code,revision:room.revision,fen:room.fen});}} onSwap={(a,b)=>{void online.send({type:'swap',from:squareName(v.mode,a),to:squareName(v.mode,b)},{code:room.code,revision:room.revision,fen:room.fen});}}/>:position ? <Board key={`${room.code}:${room.yourColor}:${flipped}:${room.status}:${viewPly === null ? 'live' : 'replay'}`} fen={displayFen} flipped={flipped} enabled={room.status === 'playing' && yourTurn && viewPly === null && canAct} playerColor={room.yourColor} lastMove={last ? { from: last.from, to: last.to, category:viewPly===null&&rating?.key===ratingKey?rating.value.category:undefined, explanation:viewPly===null&&rating?.key===ratingKey?RATINGS[rating.value.category].description:undefined } : null} onMove={makeMove} /> : <div className="online-board-unavailable"><p>The board needs to be synced.</p><button className="secondary-button" onClick={online.retry}><RefreshCw size={16} />Sync board</button></div>}
         {room.status === 'waiting' && <div className="online-waiting-overlay"><span><Users size={24} /></span><strong>A friend-shaped space.</strong><p>Share your invitation to start.</p></div>}
       </div>
       {playerRow(bottomColor)}
+      {v&&room.status==='playing'&&setup&&<div className="turn-dock secret-setup-dock"><div><span className="turn-dock-kicker">SECRET SETUP</span><strong>{v.ready.includes(room.yourColor)?'Your pieces are locked. Waiting for your opponent.':'Swap two back-rank pieces on your side.'}</strong><p>{v.ready.includes(opponentColor(room.yourColor))?'Opponent locked in.':'Opponent is still arranging pieces.'}</p></div><button className="teddy-turn-button" disabled={!canAct||v.ready.includes(room.yourColor)} onClick={()=>void online.send({type:'ready'})}>Lock in my pieces</button></div>}
+      {v?.mode==='trapdoor'&&room.status==='playing'&&<p className="online-board-note">Next trapdoor in <strong>{12-v.history.length%12} moves</strong>.</p>}
       <div className="online-board-toolbar"><div className="online-turn-status" role="status">{online.operation === 'move' ? <LoaderCircle className="spin" size={15} /> : room.status === 'finished' ? <Trophy size={15} /> : <span className={`online-turn-dot ${yourTurn && connected ? 'your-turn' : ''}`} />}<span>{viewPly === null ? liveStatus : `Reviewing move ${Math.ceil(ply / 2)}${last ? ` · ${last.san}` : ''}`}</span></div><div><button className="icon-button" onClick={() => setFlipped(value => !value)} aria-label="Flip board" title="Flip board"><RefreshCw size={17} /></button>{room.status === 'playing' && <button className="icon-button" onClick={() => setResignCode(room.code)} aria-label="Resign online game" title="Resign game" disabled={!canAct}><Flag size={17} /></button>}</div></div>
       {viewPly !== null && <button className="online-return-live" onClick={() => setViewPly(null)}><ArrowRight size={15} />{room.status === 'finished' ? 'Show final position' : 'Return to live game'}{room.status === 'playing' && yourTurn && <span>Your move</span>}</button>}
       <p className="online-board-note">{room.status === 'waiting' ? 'You’re all set. The game starts when your friend joins.' : 'Moves are shared automatically. You can leave this view and resume from Your rooms.'}</p>
@@ -230,10 +219,10 @@ export default function OnlinePlay({ authenticated, profile, accountLoading, onA
       </section>
       {room.status === 'playing' && <section className="online-draw-card online-card"><Handshake size={22} /><div><h3>{room.drawOffer && room.drawOffer !== room.yourColor ? 'A draw offer' : room.drawOffer ? 'Draw offered' : 'Call it a draw?'}</h3><p>{room.drawOffer && room.drawOffer !== room.yourColor ? `${other?.username ?? 'Your opponent'} offered to share the point.` : room.drawOffer ? 'Your opponent can accept, decline, or keep playing.' : 'You can offer your opponent a draw.'}</p></div>{room.drawOffer && room.drawOffer !== room.yourColor ? <div className="online-draw-actions"><button className="secondary-button" onClick={() => void online.send({ type: 'accept-draw' })} disabled={!canAct}><Check size={14} />Accept draw</button><button className="text-button" onClick={() => void online.send({ type: 'decline-draw' })} disabled={!canAct}>Keep playing</button></div> : !room.drawOffer && <button className="online-small-button" onClick={() => void online.send({ type: 'offer-draw' })} disabled={!canAct}>{online.operation === 'offer-draw' ? <LoaderCircle size={14} className="spin" /> : <Handshake size={14} />}Offer draw</button>}</section>}
       {(room.status === 'finished' || room.status === 'cancelled') && <section className={`online-result-card online-card ${room.result === '1/2-1/2' ? 'draw' : ''}`}><span className="online-result-icon">{room.status === 'cancelled' ? <X size={25} /> : <Trophy size={28} />}</span><h3>{resultTitle(room)}</h3><p>{room.reason ?? 'This game has ended.'}{room.status === 'finished' ? '.' : ''}</p>{room.status === 'finished' && <span className="online-saved-note"><Check size={13} />Saved to both players’ game histories</span>}<button className="primary-button" onClick={online.leaveRoom}><Plus size={16} />Create another room</button></section>}
-      <section className="online-moves-card online-card"><div className="online-moves-heading"><h3>The game so far</h3><span>{room.moves.length ? `${Math.ceil(room.moves.length / 2)} turns` : 'A fresh board'}</span></div><div className="online-move-head"><span>#</span><span>White</span><span>Black</span></div>
+      {v?<section className="online-moves-card online-card"><div className="online-moves-heading"><h3>The game so far</h3><span>{v.history.length?`${Math.ceil(v.history.length/2)} turns`:'A fresh board'}</span></div><div className="online-move-head"><span>#</span><span>White</span><span>Black</span></div><div className={`online-moves-scroll ${v.history.length?'':'empty'}`} ref={moveList}>{v.history.length?Array.from({length:Math.ceil(v.history.length/2)},(_,i)=><div className="online-move-row" key={i}><span>{i+1}.</span>{[v.history[i*2],v.history[i*2+1]].map((m,j)=>m?<span key={j} className="variant-online-move">{m.san}{m.rating&&<MoveBadge category={m.rating} small/>}</span>:<span key={j}/>)}</div>):<div className="online-no-moves"><PawPrint size={23}/><p>Your moves will appear here.</p></div>}</div></section>:<section className="online-moves-card online-card"><div className="online-moves-heading"><h3>The game so far</h3><span>{room.moves.length ? `${Math.ceil(room.moves.length / 2)} turns` : 'A fresh board'}</span></div><div className="online-move-head"><span>#</span><span>White</span><span>Black</span></div>
         <div className={`online-moves-scroll ${room.moves.length ? '' : 'empty'}`} ref={moveList}>{room.moves.length ? movePairs.map((pair, index) => <div className="online-move-row" key={index}><span>{index + 1}.</span>{pair.map((move, offset) => move ? <button key={offset} className={ply === index * 2 + offset + 1 ? 'selected' : ''} onClick={() => setViewPly(index * 2 + offset + 1 === room.moves.length ? null : index * 2 + offset + 1)} aria-label={`View ${colorName(move.color)} move ${index + 1}: ${move.san}`}>{move.san}</button> : <span key={offset} />)}</div>) : <div className="online-no-moves"><PawPrint size={23} /><p>Your moves will appear here.</p></div>}</div>
         <div className="online-move-navigation"><button className="icon-button" aria-label="First position" onClick={() => setViewPly(0)} disabled={ply === 0}><ChevronsLeft size={17} /></button><button className="icon-button" aria-label="Previous move" onClick={() => setViewPly(Math.max(0, ply - 1))} disabled={ply === 0}><ChevronLeft size={17} /></button><span>{ply} / {room.moves.length}</span><button className="icon-button" aria-label="Next move" onClick={() => setViewPly(ply + 1 >= room.moves.length ? null : ply + 1)} disabled={ply >= room.moves.length}><ChevronRight size={17} /></button><button className="icon-button" aria-label="Latest position" onClick={() => setViewPly(null)} disabled={viewPly === null}><ChevronsRight size={17} /></button></div>
-      </section><p className="online-rules-line">Untimed · Standard chess · 400-move limit</p>
+      </section>}<p className="online-rules-line">Untimed · {modeName(room.mode)} · 400-move limit</p>
     </aside></div>
     <dialog ref={resignDialog} className="online-confirm-dialog" onCancel={() => setResignCode(null)} onClick={event => { if (event.target === event.currentTarget) setResignCode(null); }} aria-labelledby="online-resign-title"><span className="online-card-icon"><Flag size={23} /></span><h2 id="online-resign-title">Resign this game?</h2><p>Your opponent wins this game. You can always start a new one together.</p><button className="primary-button" onClick={() => { const code = resignCode; setResignCode(null); if (code === activeCode.current) void online.send({ type: 'resign' }); }} disabled={!canAct}>Resign game</button><button className="text-button" onClick={() => setResignCode(null)} autoFocus>Keep playing</button></dialog>
   </section>;

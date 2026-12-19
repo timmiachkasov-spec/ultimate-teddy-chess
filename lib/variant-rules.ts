@@ -1,4 +1,4 @@
-import { tacticalEvidence } from './tactical-evidence.ts';
+import { tacticalEvidence, provenSacrifice, type TacticalRules } from './tactical-evidence.ts';
 import type { VariantMode } from './game-modes.ts';
 import type { RatingCategory } from './chess-rating.ts';
 export type Side='w'|'b';
@@ -146,15 +146,21 @@ function variantTactics(s:VariantState,m:VariantMove){
  // same border removal as an actual Trapdoor game.
  type Node={state:VariantState;ply:number};
  const moves=(n:Node)=>legalMoves(n.state);
- return tacticalEvidence({state:s,ply:s.history.length},m,{
+ const rules:TacticalRules<Node,VariantMove>={
   moves,captures:n=>moves(n).filter(a=>n.state.board[a.to]?.color===other(n.state.turn)||a.promotion||n.state.ep===a.to&&n.state.board[a.from]?.kind==='p'),
   play:(n,a)=>({state:transition(n.state,a,n.ply+1),ply:n.ply+1}),
   balance:n=>balance(n.state,color),
-  targets:(n,a)=>{const p=n.state.board[a.to];if(p?.color!==color)return [];return [...new Set(pseudo(n.state,a.to,true).map(x=>x.to))].flatMap(i=>{const target=n.state.board[i];return target?.color===other(color)?[{square:i,value:pieceValue(n.state,target.kind),king:target.kind==='k'}]:[];});},
+  targets:(n,square)=>{const i=Number(square),p=n.state.board[i];if(p?.color!==color)return [];return [...new Set(pseudo(n.state,i,true).map(x=>x.to))].flatMap(i=>{const target=n.state.board[i];return target?.color===other(color)?[{square:i,value:pieceValue(n.state,target.kind),king:target.kind==='k'}]:[];});},
+  pieces:n=>n.state.board.flatMap((p,i)=>{if(!p)return [];const [x,y]=coord(i,size(n.state.mode).w);return [{square:i,value:pieceValue(n.state,p.kind),king:p.kind==='k',kind:n.state.mode==='xiangqi'&&p.kind==='b'?'elephant':p.kind,own:p.color===color,x,y}];}),
+  wins:(n,legal)=>n.state.result===winner(color)||!n.state.result&&!legal.length&&n.state.turn!==color&&(inCheck(n.state,n.state.turn)||n.state.mode==='xiangqi'),
   pawn:(n,a)=>n.state.board[a.from]?.kind==='p',
   opponentTurn:n=>inCheck(n.state,color)?null:{...n,state:{...n.state,turn:other(color),ep:null}},
+  ownTurn:n=>inCheck(n.state,n.state.turn)?null:{...n,state:{...n.state,turn:color,ep:null}},
   terminal:n=>!!n.state.result,
- });
+ };
+ const before={state:s,ply:s.history.length};
+ if(provenSacrifice(before,m,rules))return {kind:'sacrifice' as const,explanation:'A sound sacrifice! The legal tactical search verifies a forced win or profitable material recovery.'};
+ return tacticalEvidence(before,m,rules);
 }
 
 // A separate material check keeps ordinary development, defense and equal
@@ -184,8 +190,8 @@ function rankVariant(s:VariantState,m:VariantMove,legal:VariantMove[]):{rating:R
  const losingMate=played.score<-MATE/2&&best.score>-MATE/2;
  const line=squareName(s.mode,best.move.from)+'–'+squareName(s.mode,best.move.to),diff=(loss/100).toFixed(1);
  const hint=' A stronger option in the short search was '+line+'.';
- const tactic=!losingMate&&materialLoss<280?variantTactics(s,m):null;
- if(tactic?.kind==='fork'&&!(best.score>MATE/2&&played.score<MATE/2)){
+ const tactic=!losingMate?variantTactics(s,m):null;
+ if(tactic&&['fork','pin','skewer','discovered','sacrifice'].includes(tactic.kind)&&!(best.score>MATE/2&&played.score<MATE/2)&& (materialLoss<280||tactic.kind==='sacrifice')){
   return {rating:loss<=8&&choices.length>1&&best.score-choices[1].score>=125?'brilliant':'good',explanation:tactic.explanation};
  }
  // Bad grades need a meaningful, concrete cost, not just a small positional preference.

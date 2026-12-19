@@ -51,7 +51,7 @@ function mirror(fen) {
 const flipMove = move => move[0] + (9 - Number(move[1])) + move[2] + (9 - Number(move[3])) + (move[4] || '');
 
 check('published comparative curve, typed mate signs and finite legacy loss', () => {
-  assert.equal(RATING_VERSION, 8);
+  assert.equal(RATING_VERSION, 9);
   assert.equal(scoreWinningChance(0, null), 50);
   assert(Math.abs(scoreWinningChance(100, null) + scoreWinningChance(-100, null) - 100) < 1e-10);
   assert(scoreWinningChance(99999, null) < 100); // A large cp is not a mate.

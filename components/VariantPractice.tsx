@@ -61,7 +61,7 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  const captures=history.reduce((n,m,i)=>{if(m.color!==activeSide||!past[i])return n;const prior=past[i],to=squareIndex(mode,m.to),from=squareIndex(mode,m.from);return n+(prior.board[to]?.color===other(activeSide)||(prior.board[from]?.kind==='p'&&prior.ep===to)?1:0);},0);
  return <div className="play-layout variant-practice"><section className="board-column" aria-label="Chess game">
  {renderPlayer(other(bottom),activeSide,game?gameElo:elo,playing&&!setup?game.turn:null)}
- <div className="board-frame variant-board-frame"><VariantBoard key={mode+activeSide} view={view} color={activeSide} flipped={bottom==='b'} enabled={playing&&!busy&&review===null&&(setup||!botTurn)} onMove={move} onSwap={swap}/></div>
+ <div className="board-frame variant-board-frame"><VariantBoard key={mode+activeSide} view={view} color={activeSide} flipped={bottom==='b'} enabled={playing&&!busy&&review===null&&(setup||!botTurn)} onMove={move} onSwap={swap} onCheckSound={onCheckSound?key=>onCheckSound(gameId+':'+key):undefined}/></div>
  {renderPlayer(bottom,activeSide,game?gameElo:elo,playing&&!setup?game.turn:null)}
  {setup&&playing&&<div className="turn-dock secret-setup-dock"><div><span className="turn-dock-kicker">SECRET SETUP</span><strong>Drag one back-rank piece onto another to swap.</strong></div><button className="teddy-turn-button" disabled={game.ready.includes(player)} onClick={ready}><PawPrint size={18}/>Lock in my pieces</button></div>}
  {dock('board-turn-dock')}

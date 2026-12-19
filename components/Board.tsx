@@ -6,11 +6,13 @@ import KingArt from './KingArt';
 import MoveBadge, {type RatingCategory} from './MoveBadge';
 
 type LastMove={from:string;to:string;category?:RatingCategory|null;explanation?:string};
-type Props={fen:string;flipped:boolean;enabled:boolean;playerColor:Color;lastMove:LastMove|null;onCheckSound?:(position:string)=>void;onMove:(from:string,to:string,promotion?:string)=>void};
+type Props={winner?:Color|null;fen:string;flipped:boolean;enabled:boolean;playerColor:Color;lastMove:LastMove|null;onCheckSound?:(position:string)=>void;onMove:(from:string,to:string,promotion?:string)=>void};
 const names:Record<PieceSymbol,string>={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
 
-export default function Board({fen,flipped,enabled,playerColor,lastMove,onMove,onCheckSound}:Props){
+export default function Board({winner,fen,flipped,enabled,playerColor,lastMove,onMove,onCheckSound}:Props){
  const chess=useMemo(()=>new Chess(fen),[fen]);
+ const mate=chess.isCheckmate();
+ const winning=winner===undefined?(mate?(chess.turn()==='w'?'b':'w'):null):winner;
  const checkedKey=onCheckSound&&lastMove&&chess.turn()===playerColor&&chess.isCheck()?fen:null;
  const checkSoundRef=useRef(onCheckSound);checkSoundRef.current=onCheckSound;
  useEffect(()=>{if(checkedKey)checkSoundRef.current?.(checkedKey);},[checkedKey]);
@@ -78,7 +80,7 @@ export default function Board({fen,flipped,enabled,playerColor,lastMove,onMove,o
     onClick={e=>{if(e.detail===0)select(square);}}>
     {col===0&&<span className="rank-label">{rank}</span>}
     {row===7&&<span className="file-label">{file}</span>}
-    {piece&&<span key={`${square}-${piece.color}-${piece.type}-${source?fen:''}`} className={`piece ${source?'just-moved':''} ${drag?.from===square||pending?.from===square?'drag-hidden':''}`} style={style}><KingArt checked={check}><ChessPiece type={piece.type} color={piece.color}/></KingArt></span>}
+    {piece&&<span key={`${square}-${piece.color}-${piece.type}-${source?fen:''}`} className={`piece ${source?'just-moved':''} ${drag?.from===square||pending?.from===square?'drag-hidden':''}`} style={style}><KingArt checked={check} mated={check&&mate} celebrate={piece.color===winning} knight={piece.type==='n'}><ChessPiece type={piece.type} color={piece.color}/></KingArt></span>}
     {canMove&&<span className={piece?'capture-ring':'legal-dot'}/>}
    </button>;
   }))}

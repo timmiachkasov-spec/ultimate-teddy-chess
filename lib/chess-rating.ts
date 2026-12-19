@@ -1,8 +1,8 @@
 import { Chess, type Move } from 'chess.js';
-import { tacticalEvidence } from './tactical-evidence.ts';
+import { tacticalEvidence, sacrificeOffer, type TacticalRules } from './tactical-evidence.ts';
 import { OPENING_BOOK } from './opening-book-data.ts';
 
-export const RATING_VERSION = 8;
+export const RATING_VERSION = 9;
 export type RatingCategory = 'blunder' | 'semi-blunder' | 'mistake' | 'neutral' | 'good' | 'brilliant' | 'forced' | 'developing' | 'well-known';
 export type MoveQuality = Exclude<RatingCategory, 'forced' | 'developing' | 'well-known'>;
 export type RatingConfidence = 'high' | 'medium' | 'low';
@@ -185,18 +185,26 @@ function materialBalance(game: Chess, color: 'w' | 'b'): number {
 }
 
 // Use the same evidence checker as the variants, with chess.js legal moves.
-function standardTactics(game:Chess,move:Move){
+function standardTactics(game:Chess,move:Move,soundSacrifice:boolean){
  const color=game.turn();
+ const cache=new Map<string,Chess>();
+ const board=(fen:string)=>{let copy=cache.get(fen);if(!copy){copy=new Chess(fen);cache.set(fen,copy);}return copy;};
  const play=(fen:string,m:Move)=>{const copy=new Chess(fen);copy.move(m);return copy.fen();};
- const moves=(fen:string)=>new Chess(fen).moves({verbose:true});
- return tacticalEvidence(game.fen(),move,{
+ const moves=(fen:string)=>board(fen).moves({verbose:true});
+ const rules:TacticalRules<string,Move>={
   moves,captures:fen=>moves(fen).filter(m=>m.captured||m.promotion),
-  play,balance:fen=>materialBalance(new Chess(fen),color)*100,
-  targets:(fen,m)=>{const copy=new Chess(fen);return copy.board().flat().filter(p=>p&&p.color!==color&&copy.attackers(p.square,color).includes(m.to)).map(p=>({square:p!.square,value:PIECE_MATERIAL[p!.type]*100,king:p!.type==='k'}));},
+  play,balance:fen=>materialBalance(board(fen),color)*100,
+  targets:(fen,square)=>{const copy=board(fen);return copy.board().flat().filter(p=>p&&p.color!==color&&copy.attackers(p.square,color).includes(square as import('chess.js').Square)).map(p=>({square:p!.square,value:PIECE_MATERIAL[p!.type]*100,king:p!.type==='k'}));},
+  pieces:fen=>board(fen).board().flat().flatMap(p=>p?[{square:p.square,value:PIECE_MATERIAL[p.type]*100,king:p.type==='k',own:p.color===color,kind:p.type,x:p.square.charCodeAt(0)-97,y:Number(p.square[1])}]:[]),
   pawn:(_,m)=>m.piece==='p',
-  opponentTurn:fen=>{if(new Chess(fen).isCheck())return null;const fields=fen.split(' ');fields[1]=color==='w'?'b':'w';fields[3]='-';return fields.join(' ');},
-  terminal:fen=>new Chess(fen).isGameOver(),
- });
+  opponentTurn:fen=>{if(board(fen).isCheck())return null;const fields=fen.split(' ');fields[1]=color==='w'?'b':'w';fields[3]='-';return fields.join(' ');},
+  ownTurn:fen=>{if(board(fen).isCheck())return null;const fields=fen.split(' ');fields[1]=color;fields[3]='-';return fields.join(' ');},
+  terminal:fen=>board(fen).isGameOver(),
+  wins:fen=>board(fen).isCheckmate()&&board(fen).turn()!==color,
+ };
+ const fen=game.fen();
+ if(soundSacrifice&&sacrificeOffer(fen,move,rules))return {kind:'sacrifice' as const,explanation:'A sound sacrifice! The move offers material, but the engine finds sufficient compensation or a forced win.'};
+ return tacticalEvidence(fen,move,rules);
 }
 
 /**
@@ -403,7 +411,7 @@ export function classifyMove(beforeFen: string, playedMove: string, before: Anal
   const confirmedLoss=!!directDrop||consequence==='allows-mate'||consequence==='material-loss'||
     (confidence==='high'&&played.mate===null&&played.score<=-200&&decisionImpact>=15);
   const tactic=legalMoves.length>1&&!onlyCheckEscape&&!playedTerminal.checkmate&&!playedTerminal.draw&&!confirmedLoss
-    &&(played.mate===null||played.mate>0)?standardTactics(game,playedMoveObject):null;
+    &&(played.mate===null||played.mate>0)?standardTactics(game,playedMoveObject,played.mate!==null&&played.mate>0||played.mate===null&&played.score>=120&&loss<=65&&confidence!=='low'):null;
   let quality: MoveQuality;
   let category: RatingCategory;
   let explanation: string;
@@ -485,10 +493,10 @@ export function classifyMove(beforeFen: string, playedMove: string, before: Anal
 
     category = quality;
     const showContext = !NEGATIVE.has(quality) && !playedTerminal.draw && (confidence !== 'low' || outcomeLoss < 3);
-    if (showContext && opening && tactic?.kind !== 'fork') {
+    if (showContext && opening && (!tactic||tactic.kind==='defense'||tactic.kind==='tempo')) {
       category = 'well-known';
       explanation = `${playedSan} is a named book move in ${opening}. ${explanation}`;
-    } else if (showContext && development && tactic?.kind !== 'fork') {
+    } else if (showContext && development && (!tactic||tactic.kind==='defense'||tactic.kind==='tempo')) {
       category = 'developing';
       explanation = `The ${development.piece} develops from ${development.from} to ${development.to} for the first time. ${explanation}`;
     }

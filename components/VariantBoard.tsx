@@ -18,7 +18,7 @@ export default function VariantBoard({view,color,enabled,flipped=color==='b',onM
  const checkSoundRef=useRef(onCheckSound);checkSoundRef.current=onCheckSound;
  useEffect(()=>{if(checkedKey)checkSoundRef.current?.(checkedKey);},[checkedKey]);
  useEffect(()=>{setSelected(null);setPromotion(null);setDrag(null);setPending(null);gesture.current=null;},[signature,flipped]);
- useEffect(()=>{if(!enabled){setSelected(null);setDrag(null);gesture.current=null;}},[enabled]);
+ useEffect(()=>{if(!enabled){setSelected(null);setDrag(null);setPending(null);setPromotion(null);gesture.current=null;}},[enabled]);
  useEffect(()=>{if(!pending)return;const t=setTimeout(()=>{setPending(null);drop.current=null;},2200);return()=>clearTimeout(t);},[pending]);
  const choices=selected===null?[]:view.legal.filter(m=>m.from===selected);
  function canSwap(from:number,to:number){return setup&&view.board[from]?.color===color&&Math.floor(from/w)===(color==='w'?h-1:0)&&view.board[to]?.color===color&&Math.floor(to/w)===(color==='w'?h-1:0)&&from!==to;}
@@ -38,7 +38,7 @@ export default function VariantBoard({view,color,enabled,flipped=color==='b',onM
  return <><div className={'variant-board '+(view.mode==='xiangqi'?'xiangqi-board':'western-variant-board')+(enabled?' interactive':'')} style={{gridTemplateColumns:'repeat('+cols.length+',minmax(0,1fr))',aspectRatio:cols.length+'/'+rows.length,width:view.mode==='trapdoor'?(cols.length/8*100)+'%':'100%',marginInline:'auto'}} ref={boardRef} role="group" aria-label="Variant chessboard"
  onPointerMove={e=>{const g=gesture.current;if(!g||!enabled)return;if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>5)g.dragging=true;const p=view.board[g.from];if(g.dragging&&p){setDrag({from:g.from,piece:p,x:e.clientX,y:e.clientY,size:boardRef.current!.getBoundingClientRect().width/cols.length});}}}
  onPointerUp={e=>{const g=gesture.current;gesture.current=null;setDrag(null);setSelected(null);if(!g||!enabled||!g.dragging)return;const r=boardRef.current!.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*cols.length),y=Math.floor((e.clientY-r.top)/r.height*rows.length);if(x<0||x>=cols.length||y<0||y>=rows.length)return;const to=rows[y]*w+cols[x],p=view.board[g.from],options=view.legal.filter(m=>m.from===g.from&&m.to===to);if(p&&((canSwap(g.from,to)&&p.kind!==view.board[to]?.kind)||options.length===1)){drop.current={from:g.from,to,x:e.clientX,y:e.clientY};setPending({from:g.from,piece:p,x:e.clientX,y:e.clientY,size:r.width/cols.length});}attempt(g.from,to);}}
- onPointerCancel={()=>{gesture.current=null;setDrag(null);setSelected(null);}}>
+ onLostPointerCapture={()=>{gesture.current=null;setDrag(null);setSelected(null);}} onPointerCancel={()=>{gesture.current=null;setDrag(null);setSelected(null);}}>
  {rows.flatMap((y,row)=>cols.map((x,col)=>{const i=y*w+x,p=view.board[i],block=view.chaos?.blocks.includes(i),shield=!!p&&view.chaos?.treaties.some(t=>t.owner===p.color&&(t.square===undefined||t.square===i)),legal=choices.some(m=>m.to===i)||selected!==null&&canSwap(selected,i),marked=i===lastTo,previous=i===lastFrom;const mated=mate&&p?.kind==='k'&&p.color!==winning;const checked=mated||view.mode!=='secret'&&p?.kind==='k'&&p.color===view.checkedColor;
  let source=marked?lastFrom:-1;
  if(last?.rookTo&&i===squareIndex(view.mode,last.rookTo)&&last.rookFrom)source=squareIndex(view.mode,last.rookFrom);

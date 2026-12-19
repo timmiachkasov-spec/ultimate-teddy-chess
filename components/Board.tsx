@@ -22,9 +22,10 @@ export default function Board({winner,fen,flipped,enabled,playerColor,lastMove,o
  const [pending,setPending]=useState<typeof drag>(null);
  const [promotion,setPromotion]=useState<{from:string;to:string}|null>(null);
  const boardRef=useRef<HTMLDivElement>(null);
- useEffect(()=>{setPending(null);setDrag(null);gesture.current=null;setSelected(null);},[fen,flipped]);
+ useEffect(()=>{setPending(null);setDrag(null);setPromotion(null);gesture.current=null;setSelected(null);},[fen,flipped]);
  useEffect(()=>{if(!pending)return;const timeout=setTimeout(()=>{setPending(null);drop.current=null;},2200);return()=>clearTimeout(timeout);},[pending]);
  const gesture=useRef<{from:string;x:number;y:number;dragging:boolean}|null>(null);
+ useEffect(()=>{if(!enabled){setSelected(null);setDrag(null);setPending(null);setPromotion(null);gesture.current=null;}},[enabled]);
  const currentSelection=selected&&chess.get(selected as Square)?.color===playerColor&&enabled?selected:null;
  const legal=currentSelection?chess.moves({square:currentSelection as Square,verbose:true}):[];
  const files=flipped?'hgfedcba':'abcdefgh';
@@ -58,7 +59,7 @@ export default function Board({winner,fen,flipped,enabled,playerColor,lastMove,o
       attempt(g.from,to);
     }}
   }}
-  onPointerCancel={()=>{gesture.current=null;setDrag(null);setSelected(null);}}>
+  onLostPointerCapture={()=>{gesture.current=null;setDrag(null);setSelected(null);}} onPointerCancel={()=>{gesture.current=null;setDrag(null);setSelected(null);}}>
   {[...ranks].flatMap((rank,row)=>[...files].map((file,col)=>{
    const square=file+rank,piece=chess.get(square as Square);
    const isLast=lastMove?.to===square,isFrom=lastMove?.from===square;

@@ -16,6 +16,7 @@ import MoveBadge,{RATINGS,type RatingCategory} from '@/components/MoveBadge';
 import {KnightlineEngine,type MoveRating} from '@/lib/chess-engine';
 import {MoveReviewQueue} from '@/lib/move-review-queue';
 import {RATING_VERSION} from '@/lib/chess-rating';
+import {fallbackTeddyMove,boundedTurn} from '@/lib/turn-recovery';
 import {getStrengthProfile} from '@/lib/teddy-strength';
 import {getTeddyComment,getTeddyMood,commentTactic,type TeddyEvent} from '@/lib/teddy-commentary';
 import {useTeddyVoice} from '@/hooks/use-teddy-voice';
@@ -149,7 +150,7 @@ export default function Knightline(){
   const contextual={...event,mode:event.mode??selectedModeRef.current,...(event.kind==='move'?{username:accountRef.current.profile?.username}: {})};
   const text=getTeddyComment(contextual,recentComments.current);
   recentComments.current=[...recentComments.current.slice(-23),text];lastCommentAt.current=now;
-  setTeddyComment(text);if(!document.hidden&&(event.kind==='start'||liveView.current))teddyVoiceRef.current.speak(text,{mood:getTeddyMood(contextual),interrupt:event.kind==='result'});
+  setTeddyComment(text);try{if(!document.hidden&&(event.kind==='start'||liveView.current))teddyVoiceRef.current.speak(text,{mood:getTeddyMood(contextual),interrupt:event.kind==='result'});}catch{}
  }
  function updateSession(value:Session){sessionRef.current=value;setSession(value);}
  function updateHistory(value:HistoryMove[]){movesRef.current=value;setHistory(value);}
@@ -262,14 +263,14 @@ export default function Knightline(){
   const opponent=new KnightlineEngine();reviewQueue.current=queue;opponentEngine.current=opponent;
   void queue.initialize().catch(()=>undefined);
   try{
-   await opponent.initialize();if(opponentEngine.current!==opponent||token!==revision.current)return;
+   await boundedTurn(opponent.initialize(),8000);if(opponentEngine.current!==opponent||token!==revision.current)return;
    const index=movesRef.current.length-1,last=movesRef.current[index];
    setReady(true);setBusy(null);
    if(last&&!last.rating)enqueueReview(index);
    if(sessionRef.current.result&&accountRef.current.profile)void saveFinishedGame();
    if(sessionRef.current.playing&&!sessionRef.current.result)finishIfNeeded(false);
   }
-  catch(err){if(opponentEngine.current===opponent)setEngineError(errorMessage(err));}
+  catch(err){if(opponentEngine.current===opponent&&token===revision.current){opponent.destroy();opponentEngine.current=new KnightlineEngine();setReady(true);setEngineError('');setNotice('Teddy is using backup moves while his engine reconnects.');if(sessionRef.current.playing)finishIfNeeded(false);}}
   finally{if(token===revision.current){actionLock.current=false;setBusy(null);}}
  }
  useEffect(()=>{
@@ -329,30 +330,33 @@ export default function Knightline(){
   updateHistory([...movesRef.current,item]);setFen(chess.current.fen());setView(null);playSound(Boolean(m.captured));persist();
   const immediateCapture=!!m.captured&&m.color===sessionRef.current.color;
   if(immediateCapture&&!chess.current.isGameOver())sayTeddy({kind:'move',actor:'player',mode:'teddychess',capture:true,check:chess.current.isCheck(),capturedPiece:m.captured,remaining:chess.current.board().flat().filter(p=>p?.color!==m.color&&p?.type===m.captured).length,queensLeft:chess.current.board().flat().filter(p=>p?.type==='q').length,ply:index+1,san:m.san});
-  enqueueReview(index,false,immediateCapture?undefined:{capture:!!m.captured,check:chess.current.isCheck(),capturedPiece:m.captured,remaining:m.captured?chess.current.board().flat().filter(p=>p?.color!==m.color&&p?.type===m.captured).length:undefined,queensLeft:chess.current.board().flat().filter(p=>p?.type==='q').length,special:m.isKingsideCastle()||m.isQueensideCastle()?'castle':m.isPromotion()?'promotion':m.isEnPassant()?'en-passant':undefined});
+  try{enqueueReview(index,false,immediateCapture?undefined:{capture:!!m.captured,check:chess.current.isCheck(),capturedPiece:m.captured,remaining:m.captured?chess.current.board().flat().filter(p=>p?.color!==m.color&&p?.type===m.captured).length:undefined,queensLeft:chess.current.board().flat().filter(p=>p?.type==='q').length,special:m.isKingsideCastle()||m.isQueensideCastle()?'castle':m.isPromotion()?'promotion':m.isEnPassant()?'en-passant':undefined});}catch{}
   finishIfNeeded();
   return true;
  }
  async function runBot(token:number){
   if(actionLock.current||token!==revision.current||!opponentEngine.current||!ready||engineError||!sessionRef.current.playing||sessionRef.current.result||chess.current.turn()===sessionRef.current.color||!liveView.current)return;
   actionLock.current=true;
-  teddyVoiceRef.current.activate();
   setBusy('thinking');
   const sessionId=sessionRef.current.id,beforeFen=chess.current.fen(),beforePly=movesRef.current.length;
   try{
-   const [uci]=await Promise.all([opponentEngine.current.chooseMove(beforeFen,sessionRef.current.elo,positionHistory()),new Promise(resolve=>setTimeout(resolve,TEDDY_REPLY_PAUSE_MS))]);
+   try{teddyVoiceRef.current.activate();}catch{}
+   let uci:string;
+   try{[uci]=await Promise.all([boundedTurn(opponentEngine.current.chooseMove(beforeFen,sessionRef.current.elo,positionHistory()),6000),new Promise(resolve=>setTimeout(resolve,TEDDY_REPLY_PAUSE_MS))]);}
+   catch{if(token!==revision.current)return;opponentEngine.current?.destroy();opponentEngine.current=new KnightlineEngine();uci=fallbackTeddyMove(beforeFen,sessionRef.current.elo);setNotice('Teddy recovered from a slow engine.');}
+   const legal=chess.current.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion??'')===uci);
+   if(!legal)uci=fallbackTeddyMove(beforeFen,sessionRef.current.elo);
    if(token!==revision.current||sessionRef.current.id!==sessionId||chess.current.fen()!==beforeFen||movesRef.current.length!==beforePly||chess.current.turn()===sessionRef.current.color)return;
    if(!uci){finishIfNeeded();setBusy(null);return;}
    commitMove(uci.slice(0,2),uci.slice(2,4),uci[4],token);
-  }catch(e){if(token===revision.current){setBusy(null);setEngineError(`Teddy paused: ${errorMessage(e)}`);}}
+  }catch(e){if(token===revision.current){setBusy(null);setEngineError('');setNotice('Teddy could not finish that move. Click his turn button to retry.');}}
   finally{if(token===revision.current){actionLock.current=false;setBusy(null);}}
  }
  function makeMove(from:string,to:string,promotion?:string){
   if(actionLock.current||busy||!ready||!sessionRef.current.playing||sessionRef.current.result||chess.current.turn()!==sessionRef.current.color||view!==null||reviewing)return;
   actionLock.current=true;
-  teddyVoiceRef.current.activate();
   const token=revision.current;
-  try{commitMove(from,to,promotion,token);}
+  try{try{teddyVoiceRef.current.activate();}catch{}commitMove(from,to,promotion,token);}
   catch(e){if(token===revision.current){setBusy(null);setNotice('That move is not legal. Try another square.');}}
   finally{if(token===revision.current){actionLock.current=false;setBusy(null);}}
  }
@@ -426,7 +430,7 @@ export default function Knightline(){
  const isOnlineReplay=reviewing&&session.opponentType==='online';
  const opponentName=isOnlineReplay?session.opponentName:'Teddy';
  const teddyTurn=session.playing&&!session.result&&chess.current.turn()!==session.color;
- const canCallTeddy=teddyTurn&&ready&&!engineError&&!busy&&view===null&&!reviewing;
+ const canCallTeddy=teddyTurn&&ready&&!busy&&!reviewing;
  const status=reviewing?'Game replay':session.result?(session.result==='win'?'You beat Teddy!':session.result==='loss'?'Teddy takes the crown.':'An even match!'):view!==null?'Reviewing the board':busy==='thinking'?'Teddy is plotting…':teddyTurn?'Teddy is waiting for your button.':session.playing?(chess.current.isCheck()?'Check! Protect your king.':'Your move. Make it count.'):'Ready for a showdown?';
  const playerMoves=history.slice(0,ply).filter(m=>m.color===session.color);
  let cleanStreak=0;
@@ -441,7 +445,7 @@ export default function Knightline(){
  const movePairs=Array.from({length:Math.ceil(history.length/2)},(_,i)=>[history[i*2],history[i*2+1]]);
  const turnControl=(location:string)=><div className={`turn-dock ${location} ${teddyTurn?'teddy-waiting':''}`}>
   <div><span className="turn-dock-kicker">{teddyTurn?'YOU CONTROL THE PACE':'YOUR TURN'}</span><strong>{busy==='thinking'?'One paw on the chessboard…':teddyTurn?'Ready for his next move?':'Find a move Teddy won’t see coming.'}</strong></div>
-  <button className="teddy-turn-button" onClick={()=>void runBot(revision.current)} disabled={!canCallTeddy} aria-label="Your turn, Teddy!">{busy?<LoaderCircle className="spin" size={18}/>:<PawPrint size={19}/>}<span>{busy==='thinking'?'Teddy is thinking…':'Your turn, Teddy!'}</span><Play size={13} fill="currentColor"/></button>
+  <button className="teddy-turn-button" onClick={()=>{if(view!==null){setView(null);return;}void runBot(revision.current);}} disabled={!canCallTeddy&&!(view!==null&&!reviewing&&!busy)} aria-label="Your turn, Teddy!">{busy?<LoaderCircle className="spin" size={18}/>:<PawPrint size={19}/>}<span>{busy==='thinking'?'Teddy is thinking…':view!==null?'Resume live game':'Your turn, Teddy!'}</span><Play size={13} fill="currentColor"/></button>
  </div>;
  const TeddyAvatar=({large=false}:{large?:boolean})=><span className={`teddy-avatar ${large?'large':''}`}>{photo?<img src={photo} alt="Teddy, your dog"/>:<PawPrint size={large?36:20} strokeWidth={1.6}/>}</span>;
  const playerRow=(color:Color,playerColor=session.color,strength=activeElo,activeTurn:Color|null=session.playing?chess.current.turn():null,onlineReplay=isOnlineReplay,otherName=opponentName)=><div className={`player-row ${activeTurn===color?'active-player':''}`}>
@@ -490,6 +494,7 @@ export default function Knightline(){
    {tab==='home'?<HomeDashboard username={account.profile?.username} photo={photo} stats={account.stats} games={account.games} onPlay={openPractice} onOnline={openOnline} onGames={openGames} onPuzzle={()=>setTab('puzzles')} onAccount={openAccount} onReplay={id=>{const game=account.games.find(g=>g.id===id);if(game)reviewGame(game);}} hasPractice={session.playing||practiceVisited&&mode!=='teddychess'}/>:tab==='puzzles'?<PuzzleClub/>:tab==='settings'?<div className="settings-grid"><section className="club-card"><div className="club-card-heading"><span className="club-icon lilac"><Palette size={22}/></span><div><h2>Board theme</h2><p>Applies to your practice and online boards on this device.</p></div></div><div className="theme-grid">{(['lavender','forest','ocean','classic'] as const).map(t=><button key={t} className={'theme-option '+(theme===t?'chosen':'')} onClick={()=>chooseTheme(t)} aria-pressed={theme===t}><span className={'theme-preview '+t}>{Array.from({length:16},(_,i)=><i key={i}/>)}</span><strong>{t[0].toUpperCase()+t.slice(1)} {theme===t&&<Check size={16}/>}</strong></button>)}</div></section><section className="club-card settings-sounds"><div className="club-card-heading"><span className="club-icon mint"><Volume2 size={22}/></span><div><h2>Sound & voice</h2><p>Control your Teddy experience.</p></div></div><button className="setting-toggle" onClick={()=>{setSound(!sound);soundRef.current=!sound;localStorage.setItem('knightline.preferences',JSON.stringify({sound:!sound}));}} aria-pressed={sound}><span>Move sounds</span><i className={sound?'on':''}/></button><button className="setting-toggle" onClick={()=>teddyVoice.toggle()} disabled={teddyVoice.supported===false} aria-pressed={teddyVoice.enabled}><span>Teddy’s voice</span><i className={teddyVoice.enabled?'on':''}/></button><button className="secondary-button" onClick={()=>setModal('guide')}><Info size={17}/> Move ratings guide</button><button className="secondary-button" onClick={openAccount}><UserRound size={17}/> Account settings</button></section></div>:tab==='play'&&mode!=='teddychess'&&!reviewing?null:tab==='play'?<div className="play-layout">
     <section className="board-column" aria-label="Chess game">
      {playerRow(visibleSide==='w'?'b':'w')}
+     {view!==null&&!reviewing&&<button className="return-live freeze-resume" onClick={()=>setView(null)}><ArrowLeft size={15}/> Live game paused · Resume playing</button>}
      <div className={`board-frame ${celebrate?'celebrating':''}`}><Board winner={view===null&&!reviewing?(session.result==='win'?session.color:session.result==='loss'?(session.color==='w'?'b':'w'):null):null} onCheckSound={view===null&&!reviewing?key=>playCheckSound(session.id+':'+key):undefined} key={session.id+String(flipped)} fen={displayFen} flipped={flipped} enabled={session.playing&&!teddyTurn&&!busy&&ready&&!engineError&&view===null&&!reviewing} playerColor={session.color} lastMove={last?{from:last.from,to:last.to,category:last.rating?.category,explanation:ratingTooltip(last.rating)}:null} onMove={makeMove}/>{celebrate&&<div className="board-sparkles" key={`${history.length}-${session.result}`} aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--spark':i} as React.CSSProperties}/>)}</div>}</div>
      {playerRow(visibleSide as Color)}
      {session.playing&&!reviewing&&turnControl('board-turn-dock')}

@@ -271,7 +271,8 @@ export function playVariant(s:VariantState,m:VariantMove,rate=true):VariantState
  let next=transition(s,m,s.history.length+1);
  const castle=s.board[m.from]?.kind==='k'&&s.board[m.to]?.color===s.turn&&s.board[m.to]?.kind==='r';
  const castleRank=Math.floor(m.from/8)*8;
- const record:VariantRecord={...(castle?{displayTo:squareName(s.mode,castleRank+(m.to>m.from?6:2)),rookFrom:squareName(s.mode,m.to),rookTo:squareName(s.mode,castleRank+(m.to>m.from?5:3))}:{}),color:s.turn,from:squareName(s.mode,m.from),to:squareName(s.mode,m.to),san:squareName(s.mode,m.from)+'–'+squareName(s.mode,m.to)+(m.promotion?'='+m.promotion.toUpperCase():''),promotion:m.promotion,...(rate?rankVariant(s,m,legal):{})};
+ let grade:Partial<VariantRecord>={};if(rate){try{grade=rankVariant(s,m,legal);}catch{/* A rating error must not prevent a legal move. */}}
+ const record:VariantRecord={...(castle?{displayTo:squareName(s.mode,castleRank+(m.to>m.from?6:2)),rookFrom:squareName(s.mode,m.to),rookTo:squareName(s.mode,castleRank+(m.to>m.from?5:3))}:{}),color:s.turn,from:squareName(s.mode,m.from),to:squareName(s.mode,m.to),san:squareName(s.mode,m.from)+'–'+squareName(s.mode,m.to)+(m.promotion?'='+m.promotion.toUpperCase():''),promotion:m.promotion,...grade};
  next={...next,history:[...s.history,record]};
  if(next.result){if(next.result===winner(s.turn)){record.rating='brilliant';record.explanation='This move wins the game.';}else if(next.result===winner(other(s.turn))){record.rating='blunder';record.explanation='Your king fell through the trapdoor, ending the game.';}return next;}
  const replies=legalMoves(next);if(!replies.length){if(inCheck(next,next.turn)||s.mode==='xiangqi'){record.rating='brilliant';record.explanation='This move ends the game with a win.';return end(next,winner(s.turn),inCheck(next,next.turn)?'Checkmate':'No legal moves');}return end(next,'1/2-1/2','Stalemate');}

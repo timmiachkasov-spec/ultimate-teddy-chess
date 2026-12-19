@@ -5,7 +5,7 @@ const modes=['teddy960','secret','trapdoor','xiangqi'];
 const move=(s,from,to,rate=true)=>playVariant(s,{from:squareIndex(s.mode,from),to:squareIndex(s.mode,to)},rate);
 let s=createVariant('trapdoor');
 for(const [a,b] of [['d2','d4'],['g7','g5'],['e2','e4'],['b8','c6']])s=move(s,a,b,false);
-assert.equal(move(s,'c2','c3').history.at(-1).rating,'neutral');
+assert.equal(move(s,'c2','c3').history.at(-1).rating,'good');
 assert.equal(move(s,'g1','f3').history.at(-1).rating,'developing');
 s=createVariant('trapdoor');
 for(const [a,b] of [['e2','e4'],['g8','h6'],['d2','d4'],['b8','a6'],['b1','c3'],['d7','d6']])s=move(s,a,b,false);

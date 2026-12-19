@@ -1,7 +1,8 @@
 import { Chess, type Move } from 'chess.js';
+import { tacticalEvidence } from './tactical-evidence.ts';
 import { OPENING_BOOK } from './opening-book-data.ts';
 
-export const RATING_VERSION = 7;
+export const RATING_VERSION = 8;
 export type RatingCategory = 'blunder' | 'semi-blunder' | 'mistake' | 'neutral' | 'good' | 'brilliant' | 'forced' | 'developing' | 'well-known';
 export type MoveQuality = Exclude<RatingCategory, 'forced' | 'developing' | 'well-known'>;
 export type RatingConfidence = 'high' | 'medium' | 'low';
@@ -181,6 +182,21 @@ const PIECE_MATERIAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 } as const;
 function materialBalance(game: Chess, color: 'w' | 'b'): number {
   return game.board().flat().reduce((balance, piece) => balance + (piece
     ? PIECE_MATERIAL[piece.type] * (piece.color === color ? 1 : -1) : 0), 0);
+}
+
+// Use the same evidence checker as the variants, with chess.js legal moves.
+function standardTactics(game:Chess,move:Move){
+ const color=game.turn();
+ const play=(fen:string,m:Move)=>{const copy=new Chess(fen);copy.move(m);return copy.fen();};
+ const moves=(fen:string)=>new Chess(fen).moves({verbose:true});
+ return tacticalEvidence(game.fen(),move,{
+  moves,captures:fen=>moves(fen).filter(m=>m.captured||m.promotion),
+  play,balance:fen=>materialBalance(new Chess(fen),color)*100,
+  targets:(fen,m)=>{const copy=new Chess(fen);return copy.board().flat().filter(p=>p&&p.color!==color&&copy.attackers(p.square,color).includes(m.to)).map(p=>({square:p!.square,value:PIECE_MATERIAL[p!.type]*100,king:p!.type==='k'}));},
+  pawn:(_,m)=>m.piece==='p',
+  opponentTurn:fen=>{if(new Chess(fen).isCheck())return null;const fields=fen.split(' ');fields[1]=color==='w'?'b':'w';fields[3]='-';return fields.join(' ');},
+  terminal:fen=>new Chess(fen).isGameOver(),
+ });
 }
 
 /**
@@ -384,6 +400,10 @@ export function classifyMove(beforeFen: string, playedMove: string, before: Anal
   const opening = bookName === 'Zukertort Opening' ? 'Réti / Zukertort Opening' : bookName;
   const development = firstDevelopment(playedMoveObject, history);
   const directDrop=!onlyCheckEscape&&!playedTerminal.checkmate&&!playedTerminal.draw&&played.mate===null&&best.mate===null&&loss>=250?immediatePieceDrop(game,playedMoveObject,legalMoves.find(m=>uci(m)===bestMove)):null;
+  const confirmedLoss=!!directDrop||consequence==='allows-mate'||consequence==='material-loss'||
+    (confidence==='high'&&played.mate===null&&played.score<=-200&&decisionImpact>=15);
+  const tactic=legalMoves.length>1&&!onlyCheckEscape&&!playedTerminal.checkmate&&!playedTerminal.draw&&!confirmedLoss
+    &&(played.mate===null||played.mate>0)?standardTactics(game,playedMoveObject):null;
   let quality: MoveQuality;
   let category: RatingCategory;
   let explanation: string;
@@ -409,7 +429,14 @@ export function classifyMove(beforeFen: string, playedMove: string, before: Anal
       || (best.mate !== null && best.mate > 0 && chance(played) >= 95)) quality = 'good';
     else quality = 'neutral';
 
-    if(directDrop){explanation=playedSan+' gives up material: '+directDrop.reply+' causes an avoidable loss of about '+directDrop.loss+' pawn units, while '+bestSan+' avoids it.';}
+    // A verified tactical benefit is evidence independent of an unstable
+    // evaluation delta. Never override an actual loss or a proven mate.
+    if(tactic&&!(best.mate!==null&&best.mate>0&&played.mate===null)){
+      if(quality!=='brilliant')quality='good';
+      explanation=tactic.explanation+(quality==='brilliant'?(before.quickReview?' This is also the best move found so far.':' This is also the best move found in the deeper search.'):'');
+      consequence=undefined;
+    }
+    else if(directDrop){explanation=playedSan+' gives up material: '+directDrop.reply+' causes an avoidable loss of about '+directDrop.loss+' pawn units, while '+bestSan+' avoids it.';}
     else if (playedTerminal.draw) {
       explanation = NEGATIVE.has(quality)
         ? `${playedSan} ends the game by ${playedTerminal.reason}, giving up ${best.mate !== null && best.mate > 0 ? 'a forced win' : 'a substantial advantage'}. ${bestSan} preserves the stronger continuation.`
@@ -458,10 +485,10 @@ export function classifyMove(beforeFen: string, playedMove: string, before: Anal
 
     category = quality;
     const showContext = !NEGATIVE.has(quality) && !playedTerminal.draw && (confidence !== 'low' || outcomeLoss < 3);
-    if (showContext && opening) {
+    if (showContext && opening && tactic?.kind !== 'fork') {
       category = 'well-known';
       explanation = `${playedSan} is a named book move in ${opening}. ${explanation}`;
-    } else if (showContext && development) {
+    } else if (showContext && development && tactic?.kind !== 'fork') {
       category = 'developing';
       explanation = `The ${development.piece} develops from ${development.from} to ${development.to} for the first time. ${explanation}`;
     }

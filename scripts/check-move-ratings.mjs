@@ -51,7 +51,7 @@ function mirror(fen) {
 const flipMove = move => move[0] + (9 - Number(move[1])) + move[2] + (9 - Number(move[3])) + (move[4] || '');
 
 check('published comparative curve, typed mate signs and finite legacy loss', () => {
-  assert.equal(RATING_VERSION, 7);
+  assert.equal(RATING_VERSION, 8);
   assert.equal(scoreWinningChance(0, null), 50);
   assert(Math.abs(scoreWinningChance(100, null) + scoreWinningChance(-100, null) - 100) < 1e-10);
   assert(scoreWinningChance(99999, null) < 100); // A large cp is not a mate.
@@ -113,7 +113,7 @@ check('boundary review caps confidence and widens the margin at all three rank t
   assert.equal(rate(quiet.fen(), 'h2h3', [pv('b1d2', 0), pv('h2h3', -500)], { boundaryReviewed: true }).quality, 'blunder');
 });
 
-check('the screenshot is a borderline missed advantage for either color, not a material-loss claim', () => {
+check('the screenshot reinforcements earn explicit defense credit for either color', () => {
   const original = 'r1bqkbnr/pppppp1p/2n5/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3';
   for (const flip of [false, true]) {
     const fen = flip ? mirror(original) : original;
@@ -122,17 +122,16 @@ check('the screenshot is a borderline missed advantage for either color, not a m
     const rows = [pv(move('d4d5'), 268, null, [move('d4d5'), move('c6e5'), move('c1g5')]), pv(move('c2c3'), 127, null, [move('c2c3'), move('d7d5')])];
     const initial = rate(fen, move('c2c3'), rows, { depth: 22 });
     const reviewed = rate(fen, move('c2c3'), rows, { depth: 22, boundaryReviewed: true });
-    assert.equal(initial.quality, 'semi-blunder');
-    assert.equal(reviewed.quality, 'mistake');
+    assert.equal(initial.quality, 'good');
+    assert.equal(reviewed.quality, 'good');
     assert.equal(reviewed.confidence, 'medium');
     assert(reviewed.decisionImpact < 10 && reviewed.decisionImpact > 9.5);
-    assert.match(reviewed.explanation, new RegExp(`${flip ? 'Black' : 'White'} still has an advantage`));
-    assert.match(reviewed.explanation, new RegExp(`${flip ? 'd4' : 'd5'} offers more`));
+    assert.match(reviewed.explanation, /Good defense/);
     assert(!/loses? (?:a |the )?(?:pawn|knight|bishop|rook|queen|material)/i.test(reviewed.explanation));
     assert.equal(reviewed.development, undefined);
     // The independently deeper depth-28 score remains a Mistake as well.
     const deeper = rate(fen, move('c2c3'), [pv(move('d4d5'), 264), pv(move('c2c3'), 140)], { depth: 28, boundaryReviewed: true });
-    assert.equal(deeper.quality, 'mistake');
+    assert.equal(deeper.quality, 'good');
   }
   const equalResult = rate(quiet.fen(), 'h2h3', [pv('b1d2', 250), pv('h2h3', 0)]);
   const losingResult = rate(quiet.fen(), 'h2h3', [pv('b1d2', 0), pv('h2h3', -250)]);
@@ -144,7 +143,7 @@ check('quick reviews stay provisional, preserve uncertainty and keep the c3 boun
   const fen = 'r1bqkbnr/pppppp1p/2n5/6p1/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3';
   const rows = [pv('d4d5', 268), pv('c2c3', 127)];
   const quick = rate(fen, 'c2c3', rows, { quickReview: true, depth: 22 });
-  assert.equal(quick.category, 'mistake'); assert.equal(quick.confidence, 'medium');
+  assert.equal(quick.category, 'good'); assert.equal(quick.confidence, 'medium');
   assert.equal(quick.boundaryReviewed, false);
   assert.match(quick.explanation, /Provisional quick review/);
   const shallow = rate(fen, 'c2c3', rows, { quickReview: true, depth: 9 });

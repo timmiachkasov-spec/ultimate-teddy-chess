@@ -1,3 +1,4 @@
+import { tacticalEvidence } from './tactical-evidence.ts';
 import type { VariantMode } from './game-modes.ts';
 import type { RatingCategory } from './chess-rating.ts';
 export type Side='w'|'b';
@@ -139,6 +140,23 @@ function balance(s:VariantState,color:Side){
  const win=terminal(s,color);if(win!==null&&Math.abs(win)>MATE/2)return win;
  return s.board.reduce((n,p)=>p?n+(p.color===color?1:-1)*pieceValue(s,p.kind):n,0);
 }
+function variantTactics(s:VariantState,m:VariantMove){
+ const color=s.turn;
+ // Track ply separately from the real history: simulations must trigger the
+ // same border removal as an actual Trapdoor game.
+ type Node={state:VariantState;ply:number};
+ const moves=(n:Node)=>legalMoves(n.state);
+ return tacticalEvidence({state:s,ply:s.history.length},m,{
+  moves,captures:n=>moves(n).filter(a=>n.state.board[a.to]?.color===other(n.state.turn)||a.promotion||n.state.ep===a.to&&n.state.board[a.from]?.kind==='p'),
+  play:(n,a)=>({state:transition(n.state,a,n.ply+1),ply:n.ply+1}),
+  balance:n=>balance(n.state,color),
+  targets:(n,a)=>{const p=n.state.board[a.to];if(p?.color!==color)return [];return [...new Set(pseudo(n.state,a.to,true).map(x=>x.to))].flatMap(i=>{const target=n.state.board[i];return target?.color===other(color)?[{square:i,value:pieceValue(n.state,target.kind),king:target.kind==='k'}]:[];});},
+  pawn:(n,a)=>n.state.board[a.from]?.kind==='p',
+  opponentTurn:n=>inCheck(n.state,color)?null:{...n,state:{...n.state,turn:other(color),ep:null}},
+  terminal:n=>!!n.state.result,
+ });
+}
+
 // A separate material check keeps ordinary development, defense and equal
 // exchanges from receiving a severe badge merely for missing a better idea.
 function materialAfterReply(s:VariantState,m:VariantMove){
@@ -148,7 +166,7 @@ function materialAfterReply(s:VariantState,m:VariantMove){
   const target=next.board[reply.to];
   if(!target&&!(next.ep===reply.to&&next.board[reply.from]?.kind==='p')&&!(next.mode==='trapdoor'&&(ply+1)%12===0)&&!reply.promotion)continue;
   const after=transition(next,reply,ply+1);let recovered=balance(after,color);
-  if(!after.result)for(const recapture of after.board.flatMap((p,i)=>p?.color===color?pseudo(after,i).filter(a=>a.to===reply.to&&!inCheck(applyBoard(after,a),color)):[])){
+  if(!after.result)for(const recapture of after.board.flatMap((p,i)=>p?.color===color?pseudo(after,i).filter(a=>(after.board[a.to]?.color===other(color)||a.promotion||after.ep===a.to&&p.kind==='p')&&!inCheck(applyBoard(after,a),color)):[])){
    recovered=Math.max(recovered,balance(transition(after,recapture,ply+2),color));
   }
   worst=Math.min(worst,recovered);
@@ -166,13 +184,18 @@ function rankVariant(s:VariantState,m:VariantMove,legal:VariantMove[]):{rating:R
  const losingMate=played.score<-MATE/2&&best.score>-MATE/2;
  const line=squareName(s.mode,best.move.from)+'–'+squareName(s.mode,best.move.to),diff=(loss/100).toFixed(1);
  const hint=' A stronger option in the short search was '+line+'.';
+ const tactic=!losingMate&&materialLoss<280?variantTactics(s,m):null;
+ if(tactic?.kind==='fork'&&!(best.score>MATE/2&&played.score<MATE/2)){
+  return {rating:loss<=8&&choices.length>1&&best.score-choices[1].score>=125?'brilliant':'good',explanation:tactic.explanation};
+ }
  // Bad grades need a meaningful, concrete cost, not just a small positional preference.
  if(losingMate||materialLoss>=280&&materialRegret>=250&&played.score<MATE/2)return {rating:'blunder',explanation:'The move allows a serious avoidable loss. A safer option is '+squareName(s.mode,safe.from)+'–'+squareName(s.mode,safe.to)+'.'};
  if(materialLoss>=135&&materialRegret>=115&&played.score<MATE/2)return {rating:'semi-blunder',explanation:'This leaves a significant tactical or material disadvantage ('+diff+' pawn units).'+hint};
  if(loss>=100&&materialRegret>=90&&materialLoss>=75)return {rating:'mistake',explanation:'A more effective move avoids a small material loss ('+diff+' pawn units).'+hint};
  if(loss<=45&&s.mode==='xiangqi'&&s.history.length===0&&p.kind==='c'&&squareName(s.mode,m.to)==='e2')return {rating:'well-known',explanation:'Central cannon: a familiar Xiangqi opening idea.'};
  const [,y]=coord(m.from,size(s.mode).w),home=s.turn==='w'?size(s.mode).h-1:0;
- if(materialLoss<=75&&p.kind!=='k'&&['n','b','c'].includes(p.kind)&&y===home&& !s.history.some(record=>record.color===s.turn&&squareIndex(s.mode,record.from)===m.from))return {rating:'developing',explanation:'This brings a starting piece into play without a large tactical cost.'};
+ if(materialLoss<=75&&p.kind!=='k'&&['n','b','c'].includes(p.kind)&&y===home&& !s.history.some(record=>record.color===s.turn&&squareIndex(s.mode,record.from)===m.from))return {rating:'developing',explanation:'This brings a starting piece into play without a large tactical cost.'+(tactic?' '+tactic.explanation:'')};
+ if(tactic&&!(best.score>MATE/2&&played.score<MATE/2))return {rating:'good',explanation:tactic.explanation};
  if(loss<=8&&choices.length>1&&best.score-choices[1].score>=125&&played.score>before+85)return {rating:'brilliant',explanation:'The short search found this to be the standout tactical move, substantially ahead of the other choices.'};
  if(loss<=32&&(played.score>before+55||victim&&victim.color!==p.color&&played.score>=before-20))return {rating:'good',explanation:'A strong move close to the best continuation found, with a sound tactical idea.'};
  if(loss>=140&&best.score>MATE/2&&played.score<MATE/2)return {rating:'mistake',explanation:'A winning continuation was available, but this move did not immediately lose decisive material.'+hint};

@@ -3,7 +3,7 @@ import {createVariant,playVariant,applyChaosAction,legalMoves,squareIndex,viewVa
 import {encodeVariantArchive,replayVariantArchive} from '../lib/variant-archive.ts';
 import {createRoomState,startRoomGame,applyRoomAction,roomPosition,parseOnlineAction} from '../lib/online-rules.ts';
 const idx=s=>squareIndex('chaotic',s);
-const moves=['e2e4','e7e5','g1f3','b8c6','f1c4','g8f6','d2d3'];
+const moves=['e2e4','e7e5','g1f3','b8c6','f1c4'];
 const move=(s,uci,rate=false)=>playVariant(s,{from:idx(uci.slice(0,2)),to:idx(uci.slice(2))},rate);
 let s=createVariant('chaotic');for(const u of moves)s=move(s,u);
 assert.deepEqual(s.chaos.pending,{owner:'w',face:0});assert.equal(viewVariant(s,'b').legal.length,0);
@@ -13,10 +13,21 @@ const square=idx('a2');assert(chaosEligible(gamble,'w',1).includes(square));
 let win=applyChaosAction(gamble,'w',{type:'gamble',square},()=>.49);
 assert.equal(win.board[square].kind,'q');assert.equal(applyChaosAction(gamble,'w',{type:'gamble',square},()=>.5).board[square],null);
 assert.deepEqual(replayVariantArchive(encodeVariantArchive({...win,result:'0-1',reason:'You resigned.'}),true).final.board,win.board);
-let wheel=applyChaosAction(s,'w',{type:'roll'},()=>.3);assert.equal(wheel.chaos.face,2);assert(wheel.chaos.wheel.w);
-let treaty=applyChaosAction(s,'w',{type:'roll'},()=>.6);treaty=applyChaosAction(treaty,'w',{type:'treaty-all'});assert.equal(treaty.chaos.treaties[0].until,14);
-let blocks=applyChaosAction(s,'w',{type:'roll'},()=>.99);assert.equal(blocks.chaos.blocks.length,5);assert.equal(new Set(blocks.chaos.blocks).size,5);assert(blocks.chaos.blocks.every(i=>!blocks.board[i]));assert(legalMoves(blocks).every(m=>!blocks.chaos.blocks.includes(m.to)));
-assert.notEqual(applyChaosAction({...s,chaos:{...s.chaos,blockRolls:4}},'w',{type:'roll'},()=>.99).chaos.face,4);
+let wheel=applyChaosAction(s,'w',{type:'roll'},()=>.2);assert.equal(wheel.chaos.face,2);assert(wheel.chaos.wheel.w);
+let treaty=applyChaosAction(s,'w',{type:'roll'},()=>.4);treaty=applyChaosAction(treaty,'w',{type:'treaty-all'});assert.equal(treaty.chaos.treaties[0].until,10);
+const roll=(face)=>applyChaosAction(s,'w',{type:'roll'},()=> (face-.5)/6);
+let drop=roll(4);assert.equal(drop.chaos.face,4);assert.equal(drop.board.filter(p=>p?.color==='w'&&p.kind==='p').length,9);assert.equal(drop.chaos.blocks.length,0);
+let swap=roll(5);assert.equal(swap.chaos.face,5);assert.equal(swap.board.filter((p,i)=>p?.kind!==s.board[i]?.kind).length,2);assert.equal(swap.board.filter(p=>p?.kind==='k').length,2);
+let tax=roll(6);assert.equal(tax.chaos.face,6);assert.equal(tax.board.filter(p=>p?.color==='b'&&p.kind==='p').length,7);
+for(const event of [drop,swap,tax]){assert.equal(event.chaos.pending,null);assert(legalMoves(event).length);assert.deepEqual(replayVariantArchive(encodeVariantArchive({...event,result:'0-1',reason:'You resigned.'}),true).final.board,event.board);}
+let cycle=treaty;
+for(const u of ['g8f6','d2d3','d7d6','b1c3','a7a6'])cycle=move(cycle,u);
+assert.equal(cycle.chaos.clock,10);assert.equal(cycle.chaos.treaties.length,0);assert.deepEqual(cycle.chaos.pending,{owner:'b',face:0});
+assert.throws(()=>applyChaosAction(cycle,'w',{type:'roll'}));assert.equal(applyChaosAction(cycle,'b',{type:'roll'},()=>.99).chaos.pending,null);
+let protectedEnemy={...s,chaos:{...s.chaos,treaties:[{owner:'b',until:20}]}};
+assert.deepEqual(applyChaosAction(protectedEnemy,'w',{type:'roll'},()=>.99).board,s.board);
+let old=createVariant('chaotic');delete old.chaos.rulesVersion;for(const u of [...moves,'g8f6','d2d3'])old=move(old,u);assert.equal(old.chaos.pending.face,0);
+let blocks=applyChaosAction(old,'w',{type:'roll'},()=>.99);assert.equal(blocks.chaos.blocks.length,5);assert.deepEqual(replayVariantArchive(encodeVariantArchive({...blocks,result:'0-1',reason:'You resigned.'}),true).final.board,blocks.board);
 let room=startRoomGame(createRoomState('chaotic'),{white:'Alpha',black:'Beta'});let n=0;const cmd=(type,extra={})=>({type,requestId:'chaos-test-'+(++n),expectedRevision:0,...extra});
 for(const u of moves)room=applyRoomAction(room,room.variant.turn,cmd('move',{from:u.slice(0,2),to:u.slice(2)}),'w');
 assert.throws(()=>applyRoomAction(room,'b',cmd('chaos',{choice:{type:'roll'}}),'w'));
@@ -24,7 +35,7 @@ room=applyRoomAction(room,'w',parseOnlineAction(cmd('chaos',{choice:{type:'roll'
 assert.deepEqual(roomPosition(room,'w').variant.chaos,roomPosition(room,'b').variant.chaos);
 assert.throws(()=>parseOnlineAction(cmd('chaos',{choice:{type:'roll',random:0}}),'chaotic'));
 let trap=createVariant('trapdoor');trap=move(trap,'e2e4');trap=move(trap,'e7e5');trap=move(trap,'e1e2',true);assert.equal(trap.history.at(-1).rating,'mistake');
-console.log('PASS chaos dice timing, ownership, gamble, replay, wheel, treaty, blocks, online sync and Bongcloud');
+console.log('PASS chaos dice timing, ownership, gamble, replay, wheel, treaty, all six outcomes, legacy archives, online sync and Bongcloud');
 import {getTeddyComment} from '../lib/teddy-commentary.ts';
 for(let n=0;n<10;n++){
  assert.match(getTeddyComment({kind:'move',mode:'chaotic',actor:'player',capturedPiece:'p',remaining:1,username:'Timmi'}),/Timmi/);

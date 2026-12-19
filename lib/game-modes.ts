@@ -3,7 +3,7 @@ export const GAME_MODES = [
  {id:'teddy960',name:'TeddyChess 960',description:'Symmetrical random back ranks. Bishops on opposite colors; king between rooks. Castle by dragging your king onto the rook.'},
  {id:'secret',name:'Secret Identity TeddyChess',description:'Opponent pieces appear as question marks. Rearrange your back rank, then both players lock in. No castling.'},
  {id:'trapdoor',name:'Trapdoor TeddyChess',description:'Every 12 individual moves the outer ring falls away. Pieces on it vanish, including kings! Pawns promote at the new edge.'},
- {id:'chaotic',name:'Chaotic TeddyChess',description:'A four-sided die unleashes queen gambles, piece wheels, treaties and blocks every seven moves.'},
+ {id:'chaotic',name:'Chaotic TeddyChess',description:'A six-sided die unleashes wild events every five moves.'},
 ] as const;
 export type GameMode=typeof GAME_MODES[number]['id']|'xiangqi';
 export type VariantMode=Exclude<GameMode,'teddychess'>;

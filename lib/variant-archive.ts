@@ -6,9 +6,9 @@ const categories:RatingCategory[]=['blunder','semi-blunder','mistake','neutral',
 const kinds:Kind[]=['p','n','b','r','q','k','a','c'];
 const results=['1-0','0-1','1/2-1/2'];
 const isVariant=(m:unknown):m is VariantMode=>isGameMode(m)&&m!=='teddychess';
-type Archive={version:1;mode:VariantMode;initialBoard?:Board;board:Board;history:VariantRecord[];ring:number;result:string;reason:string|null;chaosEvents?:ChaosLog[]};
+type Archive={version:1;mode:VariantMode;initialBoard?:Board;board:Board;history:VariantRecord[];ring:number;result:string;reason:string|null;chaosEvents?:ChaosLog[];chaosRules?:2};
 export function encodeVariantArchive(game:VariantState){
- return JSON.stringify({version:1,mode:game.mode,initialBoard:game.phase==='setup'?game.board:game.initialBoard,board:game.board,history:game.history,ring:game.ring,result:game.result,reason:game.reason,chaosEvents:game.chaos?.events});
+ return JSON.stringify({version:1,mode:game.mode,initialBoard:game.phase==='setup'?game.board:game.initialBoard,board:game.board,history:game.history,ring:game.ring,result:game.result,reason:game.reason,chaosEvents:game.chaos?.events,chaosRules:game.chaos?.rulesVersion});
 }
 function boardValid(board:unknown,mode:VariantMode):board is Board{
  return Array.isArray(board)&&board.length===(mode==='xiangqi'?90:64)&&board.every(p=>p===null||p&&typeof p==='object'&&['w','b'].includes(p.color)&&kinds.includes(p.kind));
@@ -45,9 +45,11 @@ function archiveFrom(text:string):Archive{
   return {from:r.from,to:r.to,color:r.color,san:r.from+'–'+r.to+(promotion?'='+promotion.toUpperCase():''),promotion,rating,explanation:typeof x.explanation==='string'?x.explanation.slice(0,400):undefined};
  });
  const ring=raw.mode==='trapdoor'?Math.min(4,Math.floor(history.length/12)):0;
+ const chaosRules=raw.chaosRules===2?2 as const:undefined;
+ const interval=chaosRules===2?5:7;
  const chaosEvents:ChaosLog[]|undefined=raw.mode==='chaotic'?raw.chaosEvents:undefined;
- if(raw.mode==='chaotic'&&(!Array.isArray(chaosEvents)||chaosEvents.length>240||chaosEvents.some((e,i)=>!e||!Number.isInteger(e.ply)||e.ply<7||e.ply>history.length||e.ply%7!==0||(i>0&&e.ply<chaosEvents[i-1].ply)||!e.choice||!['roll','gamble','skip','treaty-all','treaty-piece'].includes(e.choice.type)||!Array.isArray(e.random)||e.random.length>6||e.random.some(v=>!Number.isFinite(v)||v<0||v>=1))))throw Error('Invalid dice history.');
- return {version:1,mode:raw.mode,chaosEvents,initialBoard:boardValid(raw.initialBoard,raw.mode)?raw.initialBoard:undefined,board:raw.board,history,ring,result:raw.result,reason:typeof raw.reason==='string'?raw.reason.slice(0,150):null};
+ if(raw.mode==='chaotic'&&(!Array.isArray(chaosEvents)||chaosEvents.length>320||chaosEvents.some((e,i)=>!e||!Number.isInteger(e.ply)||e.ply<interval||e.ply>history.length||e.ply%interval!==0||(i>0&&e.ply<chaosEvents[i-1].ply)||!e.choice||!['roll','gamble','skip','treaty-all','treaty-piece'].includes(e.choice.type)||!Array.isArray(e.random)||e.random.length>6||e.random.some(v=>!Number.isFinite(v)||v<0||v>=1))))throw Error('Invalid dice history.');
+ return {version:1,mode:raw.mode,chaosEvents,chaosRules,initialBoard:boardValid(raw.initialBoard,raw.mode)?raw.initialBoard:undefined,board:raw.board,history,ring,result:raw.result,reason:typeof raw.reason==='string'?raw.reason.slice(0,150):null};
 }
 export function replayVariantArchive(text:string,requireInitial=false){
  const archive=archiveFrom(text),positions:VariantState[]=[];
@@ -59,6 +61,7 @@ export function replayVariantArchive(text:string,requireInitial=false){
  // Replay legal moves without re-searching every historical position. Ratings
  // stored in this private record are preserved, while moves and results are validated.
  let s=initialState(archive.mode,archive.initialBoard);
+ if(s.chaos){s.chaos={...s.chaos,rulesVersion:archive.chaosRules};s.positions=[positionKey(s)];}
  let eventIndex=0;
  function resolveEvents(){
   while(archive.chaosEvents?.[eventIndex]?.ply===s.history.length){

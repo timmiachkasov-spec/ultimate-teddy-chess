@@ -275,7 +275,7 @@ const MODES:Record<GameMode,ModeLines>={
   draw:['Neither of us conquered the disappearing board. A draw!','Shared glory on whatever floor is left.'],
  },
  chaotic:{
-  start:['Chaotic TeddyChess! The dice are ready. My sanity is not.','Welcome to chaos. Chess with unexpected paperwork.','Four sides on the dice, infinite possibilities for trouble.','May the dice be in my favor. I have snacks to bribe them.'],
+  start:['Chaotic TeddyChess! The dice are ready. My sanity is not.','Welcome to chaos. Chess with unexpected paperwork.','Six sides on the die, infinite possibilities for trouble.','May the dice be in my favor. I have snacks to bribe them.'],
   poke:['A boop is not a fifth dice outcome.','Please do not roll me instead of the dice.'],
   player:['Interesting move. The dice may have other plans.','The chaos continues!'],
   teddy:['One strategic paw, one unpredictable board.','My plan is currently subject to dice approval.'],

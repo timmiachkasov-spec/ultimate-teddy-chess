@@ -9,7 +9,7 @@ export type VariantMove={from:number;to:number;promotion?:Kind};
 export type VariantRecord={from:string;to:string;color:Side;san:string;rating?:RatingCategory;explanation?:string;promotion?:Kind;displayTo?:string;rookFrom?:string;rookTo?:string};
 export type ChaosChoice={type:'roll'}|{type:'gamble';square:number}|{type:'skip'}|{type:'treaty-all'}|{type:'treaty-piece';square:number};
 export type ChaosLog={ply:number;choice:ChaosChoice;random:number[]};
-export type ChaosState={clock:number;blocks:number[];blockRolls:number;pending:null|{owner:Side;face:0|1|3};wheel:Partial<Record<Side,Kind>>;treaties:{owner:Side;until:number;square?:number}[];events:ChaosLog[];message:string;face?:number;wheelOptions?:Kind[];wheelResult?:Kind};
+export type ChaosState={rulesVersion?:2;clock:number;blocks:number[];blockRolls:number;pending:null|{owner:Side;face:0|1|3};wheel:Partial<Record<Side,Kind>>;treaties:{owner:Side;until:number;square?:number}[];events:ChaosLog[];message:string;face?:number;wheelOptions?:Kind[];wheelResult?:Kind};
 export type VariantState={mode:VariantMode;board:Board;turn:Side;ring:number;phase:'setup'|'play';ready:Side[];castle:{w:number[];b:number[]};ep:number|null;half:number;history:VariantRecord[];positions:string[];result:string|null;reason:string|null;initialBoard?:Board;chaos?:ChaosState};
 export type VariantView=Omit<VariantState,'castle'|'ep'|'half'|'positions'|'board'|'initialBoard'>&{board:(Piece|{color:Side;kind:'?'}|null)[];legal:VariantMove[];check:boolean;checkedColor?:Side;chaosChoices?:number[]};
 export const other=(c:Side):Side=>c==='w'?'b':'w';
@@ -24,9 +24,10 @@ export function createVariant(mode:VariantMode,rng=Math.random):VariantState{
  const {w,h}=size(mode),board:Board=Array(w*h).fill(null);const rank:Kind[]=mode==='xiangqi'?['r','n','b','a','k','a','b','n','r']:mode==='teddy960'?backRank960(rng):['r','n','b','q','k','b','n','r'];
  for(const color of ['w','b'] as const){const y=color==='w'?h-1:0;rank.forEach((kind,x)=>board[y*w+x]={color,kind});if(mode==='xiangqi'){const dir=color==='w'?-1:1;for(const x of [1,7])board[(y+2*dir)*w+x]={color,kind:'c'};for(const x of [0,2,4,6,8])board[(y+3*dir)*w+x]={color,kind:'p'};}else for(let x=0;x<w;x++)board[(color==='w'?6:1)*w+x]={color,kind:'p'};}
  const rooks=(c:Side)=>board.flatMap((p,i)=>p?.color===c&&p.kind==='r'?[i]:[]);
- const s:VariantState={mode,board,turn:'w',ring:0,phase:mode==='secret'?'setup':'play',ready:[],castle:{w:mode==='secret'||mode==='xiangqi'?[]:rooks('w'),b:mode==='secret'||mode==='xiangqi'?[]:rooks('b')},ep:null,half:0,history:[],positions:[],result:null,reason:null};if(mode==='chaotic')s.chaos={clock:0,blocks:[],blockRolls:0,pending:null,wheel:{},treaties:[],events:[],message:'The first die rolls after move 7.'};s.positions=[positionKey(s)];s.initialBoard=[...board];return s;
+ const s:VariantState={mode,board,turn:'w',ring:0,phase:mode==='secret'?'setup':'play',ready:[],castle:{w:mode==='secret'||mode==='xiangqi'?[]:rooks('w'),b:mode==='secret'||mode==='xiangqi'?[]:rooks('b')},ep:null,half:0,history:[],positions:[],result:null,reason:null};if(mode==='chaotic')s.chaos={rulesVersion:2,clock:0,blocks:[],blockRolls:0,pending:null,wheel:{},treaties:[],events:[],message:'The first die rolls after move 5.'};s.positions=[positionKey(s)];s.initialBoard=[...board];return s;
 }
-export function positionKey(s:VariantState){return s.board.map(p=>p?p.color+p.kind:'--').join('')+s.turn+s.ring+JSON.stringify(s.castle)+s.ep+(s.chaos?JSON.stringify([s.chaos.blocks,s.chaos.blockRolls,s.chaos.wheel,s.chaos.treaties.map(t=>[t.owner,t.square,t.until-s.chaos!.clock]),s.chaos.clock%7,s.chaos.pending]):'');}
+export const chaosInterval=(c:ChaosState)=>c.rulesVersion===2?5:7;
+export function positionKey(s:VariantState){return s.board.map(p=>p?p.color+p.kind:'--').join('')+s.turn+s.ring+JSON.stringify(s.castle)+s.ep+(s.chaos?JSON.stringify([s.chaos.blocks,s.chaos.blockRolls,s.chaos.wheel,s.chaos.treaties.map(t=>[t.owner,t.square,t.until-s.chaos!.clock]),s.chaos.clock%chaosInterval(s.chaos),s.chaos.pending]):'');}
 function inside(s:VariantState,x:number,y:number){const {w,h}=size(s.mode);return x>=s.ring&&x<w-s.ring&&y>=s.ring&&y<h-s.ring;}
 const palace=(c:Side,x:number,y:number)=>x>=3&&x<=5&&(c==='w'?y>=7&&y<=9:y>=0&&y<=2);
 function pseudo(s:VariantState,from:number,attack=false):VariantMove[]{
@@ -98,11 +99,47 @@ export function applyChaosAction(s:VariantState,actor:Side,choice:ChaosChoice,rn
  const rolls:number[]=[];const random=()=>{const v=rng();if(!Number.isFinite(v)||v<0||v>=1)throw Error('Invalid dice randomness.');rolls.push(v);return v;};
  let board=[...s.board],castle={w:[...s.castle.w],b:[...s.castle.b]},next:ChaosState={...c,pending:null,blocks:[...c.blocks],wheel:{...c.wheel},treaties:[...c.treaties]};
  if(choice.type==='roll'&&pending.face===0){
-  const face=1+Math.floor(random()*(c.blockRolls>=4?3:4));next.face=face;next.wheelOptions=undefined;next.wheelResult=undefined;
+  const face=1+Math.floor(random()*(c.rulesVersion===2?6:c.blockRolls>=4?3:4));next.face=face;next.wheelOptions=undefined;next.wheelResult=undefined;
   if(face===1){next.pending={owner:actor,face:1};next.message='Queen Gamble — choose a piece or skip.';}
   else if(face===2){const kinds=chaosWheelKinds(s,actor),kind=kinds[Math.floor(random()*kinds.length)];next.wheelOptions=kinds;next.wheelResult=kind;if(kind){next.wheel[actor]=kind;next.message='Piece Wheel: '+kind.toUpperCase()+' — move or capture this type on your next turn.';}else next.message='Piece Wheel: no available piece type.';}
   else if(face===3){next.pending={owner:actor,face:3};next.message='Treaty of Not Capturing — choose protection.';}
-  else{const empty=board.flatMap((p,i)=>!p&&!c.blocks.includes(i)?[i]:[]);for(let n=0;n<5&&empty.length;n++){const i=Math.floor(random()*empty.length);next.blocks.push(empty.splice(i,1)[0]);}next.blockRolls++;next.message='Blocks: '+(next.blocks.length-c.blocks.length)+' permanent blocks appeared!';}
+  else if(c.rulesVersion!==2){const empty=board.flatMap((p,i)=>!p&&!c.blocks.includes(i)?[i]:[]);for(let n=0;n<5&&empty.length;n++){const i=Math.floor(random()*empty.length);next.blocks.push(empty.splice(i,1)[0]);}next.blockRolls++;next.message='Blocks: '+(next.blocks.length-c.blocks.length)+' permanent blocks appeared!';}
+  else if(face===4){
+   // Reinforcements spawn only on an empty home pawn square, never on a king.
+   const home=actor==='w'?6:1;
+   const eligible=board.flatMap((p,i)=>!p&&Math.floor(i/8)===home?[i]:[]);
+   if(eligible.length){
+    const i=eligible[Math.floor(random()*eligible.length)];board[i]={color:actor,kind:'p'};
+    next.message='Pawn Drop: a new pawn arrived on '+squareName(s.mode,i)+'!';
+   }else next.message='Pawn Drop: no room for reinforcements. Lucky escape!';
+  }
+  else if(face===5){
+   // Randomly exchange two distinct friendly officers, never kings or pawns.
+   // Preserve the rolling player's king safety and follow any individual shields.
+   const pieces=board.flatMap((p,i)=>p?.color===actor&&['n','b','r','q'].includes(p.kind)?[i]:[]);
+   const pairs:[number,number][]=[];
+   for(const a of pieces)for(const b of pieces)if(a<b&&board[a]!.kind!==board[b]!.kind){
+    const trial=[...board];[trial[a],trial[b]]=[trial[b],trial[a]];
+    if(!inCheck({...s,board:trial},actor))pairs.push([a,b]);
+   }
+   if(pairs.length){
+    const [a,b]=pairs[Math.floor(random()*pairs.length)];[board[a],board[b]]=[board[b],board[a]];
+    castle[actor]=castle[actor].filter(i=>i!==a&&i!==b);
+    next.treaties=next.treaties.map(t=>t.owner===actor&&t.square===a?{...t,square:b}:t.owner===actor&&t.square===b?{...t,square:a}:t);
+    next.message='Swap Storm: your pieces on '+squareName(s.mode,a)+' and '+squareName(s.mode,b)+' traded places!';
+   }else next.message='Swap Storm: no safe swap available.';
+  }
+  else if(face===6){
+   // Treaties still protect pieces from this event; never expose the roller's king.
+   const eligible=board.flatMap((p,i)=>{
+    if(p?.color!==other(actor)||p.kind!=='p'||c.treaties.some(t=>t.owner===p.color&&t.until>c.clock&&(t.square===undefined||t.square===i)))return [];
+    const trial=[...board];trial[i]=null;return inCheck({...s,board:trial},actor)?[]:[i];
+   });
+   if(eligible.length){
+    const i=eligible[Math.floor(random()*eligible.length)];board[i]=null;
+    next.message='Pawn Tax: an opponent pawn vanished from '+squareName(s.mode,i)+'!';
+   }else next.message='Pawn Tax: no unprotected, safely removable enemy pawn.';
+  }
  }else if(pending.face===1&&(choice.type==='gamble'||choice.type==='skip')){
   if(choice.type==='gamble'){
    if(!chaosEligible(s,actor,1).includes(choice.square))throw Error('Choose an eligible piece.');
@@ -112,8 +149,8 @@ export function applyChaosAction(s:VariantState,actor:Side,choice:ChaosChoice,rn
   }else next.message='Queen Gamble declined.';
  }else if(pending.face===3&&(choice.type==='treaty-all'||choice.type==='treaty-piece')){
   if(choice.type==='treaty-piece'&&!chaosEligible(s,actor,3).includes(choice.square))throw Error('Choose a non-queen, non-king piece.');
-  next.treaties.push({owner:actor,until:c.clock+(choice.type==='treaty-all'?7:20),...(choice.type==='treaty-piece'?{square:choice.square}:{})});
-  next.message=choice.type==='treaty-all'?'Treaty: your pieces are protected for 7 moves.':'Treaty: selected piece protected for 20 moves.';
+  next.treaties.push({owner:actor,until:c.clock+(choice.type==='treaty-all'?chaosInterval(c):20),...(choice.type==='treaty-piece'?{square:choice.square}:{})});
+  next.message=choice.type==='treaty-all'?'Treaty: your pieces are protected for '+chaosInterval(c)+' moves.':'Treaty: selected piece protected for 20 moves.';
  }else throw Error('That dice choice is not available.');
  next.events=[...c.events,{ply:s.history.length,choice,random:rolls}];
  let result:VariantState={...s,board,castle,chaos:next};
@@ -276,7 +313,7 @@ export function playVariant(s:VariantState,m:VariantMove,rate=true):VariantState
  next={...next,history:[...s.history,record]};
  if(next.result){if(next.result===winner(s.turn)){record.rating='brilliant';record.explanation='This move wins the game.';}else if(next.result===winner(other(s.turn))){record.rating='blunder';record.explanation='Your king fell through the trapdoor, ending the game.';}return next;}
  const replies=legalMoves(next);if(!replies.length){if(inCheck(next,next.turn)||s.mode==='xiangqi'){record.rating='brilliant';record.explanation='This move ends the game with a win.';return end(next,winner(s.turn),inCheck(next,next.turn)?'Checkmate':'No legal moves');}return end(next,'1/2-1/2','Stalemate');}
- const key=positionKey(next);next={...next,positions:[...s.positions,key]};if(next.positions.filter(v=>v===key).length>=3)return end(next,'1/2-1/2','Threefold repetition');if(next.half>=100||next.history.length>=800)return end(next,'1/2-1/2','Move limit');if(next.chaos&&next.history.length%7===0)next={...next,chaos:{...next.chaos,pending:{owner:s.turn,face:0},message:'Dice time! The player who moved fifth in this cycle rolls.'}};return next;
+ const key=positionKey(next);next={...next,positions:[...s.positions,key]};if(next.positions.filter(v=>v===key).length>=3)return end(next,'1/2-1/2','Threefold repetition');if(next.half>=100||next.history.length>=800)return end(next,'1/2-1/2','Move limit');if(next.chaos&&next.history.length%chaosInterval(next.chaos)===0)next={...next,chaos:{...next.chaos,pending:{owner:s.turn,face:0},message:'Dice time! The player who moved fifth in this cycle rolls.'}};return next;
 }
 // A category is visible during Secret Identity play, but not the hidden
 // tactical line, exact material values, promotion kind, or piece identities.

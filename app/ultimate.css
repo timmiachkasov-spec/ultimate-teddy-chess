@@ -208,3 +208,22 @@ h1{font-weight:800;letter-spacing:-1.3px}
 .opponent-card .photo-button:focus-visible,.teddy-turn-button:focus-visible,.side-picker button:focus-visible,.voice-toggle:focus-visible,.icon-button:focus-visible,.start-button:focus-visible{outline:2px solid #f5ce85;outline-offset:3px}
 @media(max-width:480px){.turn-dock.secret-setup-dock{align-items:stretch;flex-direction:column}.turn-dock.secret-setup-dock .teddy-turn-button{width:100%}}
 @media(prefers-reduced-motion:reduce){.board-frame.variant-board-frame .variant-board{transition:none}.teddy-speaking .photo-button,.boop-bounce{animation:none}}
+/* True pointer dragging and position transitions. Keyboard selection remains available. */
+.chessboard.interactive .square:has(.piece),.variant-board.interactive .variant-square:has(.variant-piece-motion) button{cursor:grab}
+.chessboard.interactive:active,.variant-board.interactive:active{cursor:grabbing}
+.piece.just-moved,.variant-piece-motion.just-moved{animation:move-piece .28s cubic-bezier(.18,.8,.25,1) both;z-index:3}
+.variant-piece-motion{width:100%;height:100%;display:grid;place-items:center;pointer-events:none;position:relative}
+.piece-art{width:100%;height:100%;display:grid;place-items:center;position:relative;pointer-events:none}
+.piece-art svg{width:100%;height:100%;display:block}
+.drag-hidden{visibility:hidden!important}
+.variant-drag-piece{display:grid;place-items:center;padding:4px}
+.variant-capture-ring{position:absolute;inset:5%;border:4px solid #37274f70;border-radius:50%;pointer-events:none}
+.square.in-check,.variant-board .variant-square.checked{background:radial-gradient(circle,#f57b83 0%,#d34a60 58%,#aa314e 100%)!important}
+.king-in-danger{animation:king-tremble .32s ease-in-out infinite}
+.king-sweat{position:absolute;inset:0;pointer-events:none;z-index:4}
+.king-sweat i{display:block;position:absolute;top:10%;right:13%;width:11%;aspect-ratio:.72;background:#a5ecff;border-radius:75% 45% 65% 45%;box-shadow:0 0 0 1px #408bc9;transform:rotate(25deg);animation:king-sweating 1.15s ease-in infinite}
+.king-sweat i:nth-child(2){right:2%;top:24%;animation-delay:.33s;width:8%}
+.king-sweat i:nth-child(3){left:8%;top:17%;animation-delay:.72s;width:7%;transform:rotate(-25deg)}
+@keyframes king-tremble{0%,100%{transform:translateX(-1px) rotate(-2deg)}50%{transform:translateX(1px) rotate(2deg)}}
+@keyframes king-sweating{0%{opacity:0;translate:0 -4px}20%{opacity:1}90%,100%{opacity:0;translate:0 12px}}
+@media(prefers-reduced-motion:reduce){.king-in-danger,.king-sweat i,.variant-piece-motion.just-moved,.piece.just-moved{animation:none!important}.king-sweat i{opacity:1;translate:none}}

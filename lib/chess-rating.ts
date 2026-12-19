@@ -1,7 +1,7 @@
 import { Chess, type Move } from 'chess.js';
 import { OPENING_BOOK } from './opening-book-data.ts';
 
-export const RATING_VERSION = 6;
+export const RATING_VERSION = 7;
 export type RatingCategory = 'blunder' | 'semi-blunder' | 'mistake' | 'neutral' | 'good' | 'brilliant' | 'forced' | 'developing' | 'well-known';
 export type MoveQuality = Exclude<RatingCategory, 'forced' | 'developing' | 'well-known'>;
 export type RatingConfidence = 'high' | 'medium' | 'low';
@@ -217,6 +217,34 @@ function materialLine(game: Chess, line: readonly string[], expectedMove: string
   }
 }
 
+// An avoidable clear piece drop must not disappear merely because both
+// positions are already winning/losing and their win-probability delta is small.
+function immediatePieceDrop(game:Chess,move:Move,best:Move|undefined):{loss:number;reply:string}|null{
+ if(!best||uci(move)===uci(best)||move.piece==='p'||move.piece==='k')return null;
+ const color=game.turn(),initial=materialBalance(game,color);
+ const inspect=(candidate:Move,onlyMovedPiece:boolean)=>{
+  let worst=0,reply='';
+  game.move(candidate);
+  try{
+   for(const capture of game.moves({verbose:true})){
+    if(!capture.captured||onlyMovedPiece&&capture.to!==candidate.to)continue;
+    game.move(capture);
+    try{
+     let recovered=materialBalance(game,color);
+     // Consider every legal immediate recovery, not just a recapture.
+     for(const response of game.moves({verbose:true}).filter(m=>m.captured||m.promotion||m.san.endsWith('#'))){
+      game.move(response);try{if(game.isCheckmate())recovered=Infinity;else recovered=Math.max(recovered,materialBalance(game,color));}finally{game.undo();}
+     }
+     if(initial-recovered>worst){worst=initial-recovered;reply=capture.san;}
+    }finally{game.undo();}
+   }
+  }finally{game.undo();}
+  return {worst,reply};
+ };
+ const actual=inspect(move,true);if(actual.worst<3)return null;
+ const alternative=inspect(best,false);
+ return actual.worst-alternative.worst>=3?{loss:actual.worst,reply:actual.reply}:null;
+}
 function consequenceFor(best: Evaluation, played: Evaluation, actual: MaterialLine | undefined, alternative: MaterialLine | undefined): MoveConsequence {
   if (played.mate !== null && played.mate <= 0 && (best.mate === null || best.mate > 0)) return 'allows-mate';
   if (best.mate !== null && best.mate > 0 && !(played.mate !== null && played.mate > 0)) return 'missed-forced-win';
@@ -355,6 +383,7 @@ export function classifyMove(beforeFen: string, playedMove: string, before: Anal
   const bookName = OPENING_BOOK[`${positionKey(fen)}|${playedMove}`];
   const opening = bookName === 'Zukertort Opening' ? 'Réti / Zukertort Opening' : bookName;
   const development = firstDevelopment(playedMoveObject, history);
+  const directDrop=!onlyCheckEscape&&!playedTerminal.checkmate&&!playedTerminal.draw&&played.mate===null&&best.mate===null&&loss>=250?immediatePieceDrop(game,playedMoveObject,legalMoves.find(m=>uci(m)===bestMove)):null;
   let quality: MoveQuality;
   let category: RatingCategory;
   let explanation: string;
@@ -368,7 +397,8 @@ export function classifyMove(beforeFen: string, playedMove: string, before: Anal
     bestMove = playedMove; bestSan = playedSan;
     explanation = `${playedSan} is checkmate. This is an immediate winning move, confirmed by the board position.`;
   } else {
-    if (decisionImpact >= 15) quality = consequence && SEVERE_CONSEQUENCES.has(consequence) ? 'blunder' : 'semi-blunder';
+    if(directDrop){quality='blunder';consequence='material-loss';}
+    else if (decisionImpact >= 15) quality = consequence && SEVERE_CONSEQUENCES.has(consequence) ? 'blunder' : 'semi-blunder';
     else if (decisionImpact >= 10) quality = 'semi-blunder';
     else if (decisionImpact >= 5) quality = 'mistake';
     else if (legalMoves.length === 1) quality = 'neutral';
@@ -379,7 +409,8 @@ export function classifyMove(beforeFen: string, playedMove: string, before: Anal
       || (best.mate !== null && best.mate > 0 && chance(played) >= 95)) quality = 'good';
     else quality = 'neutral';
 
-    if (playedTerminal.draw) {
+    if(directDrop){explanation=playedSan+' gives up material: '+directDrop.reply+' causes an avoidable loss of about '+directDrop.loss+' pawn units, while '+bestSan+' avoids it.';}
+    else if (playedTerminal.draw) {
       explanation = NEGATIVE.has(quality)
         ? `${playedSan} ends the game by ${playedTerminal.reason}, giving up ${best.mate !== null && best.mate > 0 ? 'a forced win' : 'a substantial advantage'}. ${bestSan} preserves the stronger continuation.`
         : `${playedSan} ends the game by ${playedTerminal.reason}. The actual draw result is included in this assessment.`;

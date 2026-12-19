@@ -5,9 +5,9 @@ export type Kind='p'|'n'|'b'|'r'|'q'|'k'|'a'|'c';
 export type Piece={color:Side;kind:Kind};
 export type Board=(Piece|null)[];
 export type VariantMove={from:number;to:number;promotion?:Kind};
-export type VariantRecord={from:string;to:string;color:Side;san:string;rating?:RatingCategory;explanation?:string;promotion?:Kind};
+export type VariantRecord={from:string;to:string;color:Side;san:string;rating?:RatingCategory;explanation?:string;promotion?:Kind;displayTo?:string;rookFrom?:string;rookTo?:string};
 export type VariantState={mode:VariantMode;board:Board;turn:Side;ring:number;phase:'setup'|'play';ready:Side[];castle:{w:number[];b:number[]};ep:number|null;half:number;history:VariantRecord[];positions:string[];result:string|null;reason:string|null;initialBoard?:Board};
-export type VariantView=Omit<VariantState,'castle'|'ep'|'half'|'positions'|'board'|'initialBoard'>&{board:(Piece|{color:Side;kind:'?'}|null)[];legal:VariantMove[];check:boolean};
+export type VariantView=Omit<VariantState,'castle'|'ep'|'half'|'positions'|'board'|'initialBoard'>&{board:(Piece|{color:Side;kind:'?'}|null)[];legal:VariantMove[];check:boolean;checkedColor?:Side};
 export const other=(c:Side):Side=>c==='w'?'b':'w';
 const size=(mode:VariantMode)=>mode==='xiangqi'?{w:9,h:10}:{w:8,h:8};
 const coord=(i:number,w:number)=>[i%w,Math.floor(i/w)] as const;
@@ -159,13 +159,16 @@ function rankVariant(s:VariantState,m:VariantMove,legal:VariantMove[]):{rating:R
  if(inCheck(s,s.turn)&&legal.length===1)return {rating:'forced',explanation:'The only legal move that gets your king out of check.'};
  const choices=scoreMoves(s,legal,2,5000),best=choices[0],played=choices.find(c=>sameMove(c.move,m))!;
  const loss=Math.max(0,best.score-played.score),p=s.board[m.from]!,victim=s.board[m.to],before=evaluate(s,s.turn,s.history.length);
- const ownMaterial=materialAfterReply(s,m),bestMaterial=materialAfterReply(s,best.move),materialLoss=balance(s,s.turn)-ownMaterial,materialRegret=bestMaterial-ownMaterial;
+ const ownMaterial=materialAfterReply(s,m),materialLoss=balance(s,s.turn)-ownMaterial;
+ let safe=best.move,bestMaterial=materialAfterReply(s,safe);
+ if(materialLoss>=75&&bestMaterial-ownMaterial<220){for(const candidate of choices){if(sameMove(candidate.move,m))continue;const value=materialAfterReply(s,candidate.move);if(value>bestMaterial){bestMaterial=value;safe=candidate.move;}if(bestMaterial-ownMaterial>=300)break;}}
+ const materialRegret=bestMaterial-ownMaterial;
  const losingMate=played.score<-MATE/2&&best.score>-MATE/2;
  const line=squareName(s.mode,best.move.from)+'–'+squareName(s.mode,best.move.to),diff=(loss/100).toFixed(1);
  const hint=' A stronger option in the short search was '+line+'.';
  // Bad grades need a meaningful, concrete cost, not just a small positional preference.
- if(losingMate||loss>=270&&materialLoss>=250&&materialRegret>=220)return {rating:'blunder',explanation:'The search found a severe tactical or material cost ('+diff+' pawn units versus the best line).'+hint};
- if(loss>=140&&materialLoss>=135&&materialRegret>=115)return {rating:'semi-blunder',explanation:'This leaves a significant tactical or material disadvantage ('+diff+' pawn units).'+hint};
+ if(losingMate||materialLoss>=280&&materialRegret>=250&&played.score<MATE/2)return {rating:'blunder',explanation:'The move allows a serious avoidable loss. A safer option is '+squareName(s.mode,safe.from)+'–'+squareName(s.mode,safe.to)+'.'};
+ if(materialLoss>=135&&materialRegret>=115&&played.score<MATE/2)return {rating:'semi-blunder',explanation:'This leaves a significant tactical or material disadvantage ('+diff+' pawn units).'+hint};
  if(loss>=100&&materialRegret>=90&&materialLoss>=75)return {rating:'mistake',explanation:'A more effective move avoids a small material loss ('+diff+' pawn units).'+hint};
  if(loss<=45&&s.mode==='xiangqi'&&s.history.length===0&&p.kind==='c'&&squareName(s.mode,m.to)==='e2')return {rating:'well-known',explanation:'Central cannon: a familiar Xiangqi opening idea.'};
  const [,y]=coord(m.from,size(s.mode).w),home=s.turn==='w'?size(s.mode).h-1:0;
@@ -178,15 +181,23 @@ function rankVariant(s:VariantState,m:VariantMove,legal:VariantMove[]):{rating:R
 export function playVariant(s:VariantState,m:VariantMove,rate=true):VariantState{
  const legal=legalMoves(s);const chosen=legal.find(v=>sameMove(v,m));if(!chosen)throw Error('That move is not legal.');
  let next=transition(s,m,s.history.length+1);
- const record:VariantRecord={color:s.turn,from:squareName(s.mode,m.from),to:squareName(s.mode,m.to),san:squareName(s.mode,m.from)+'–'+squareName(s.mode,m.to)+(m.promotion?'='+m.promotion.toUpperCase():''),promotion:m.promotion,...(rate?rankVariant(s,m,legal):{})};
+ const castle=s.board[m.from]?.kind==='k'&&s.board[m.to]?.color===s.turn&&s.board[m.to]?.kind==='r';
+ const castleRank=Math.floor(m.from/8)*8;
+ const record:VariantRecord={...(castle?{displayTo:squareName(s.mode,castleRank+(m.to>m.from?6:2)),rookFrom:squareName(s.mode,m.to),rookTo:squareName(s.mode,castleRank+(m.to>m.from?5:3))}:{}),color:s.turn,from:squareName(s.mode,m.from),to:squareName(s.mode,m.to),san:squareName(s.mode,m.from)+'–'+squareName(s.mode,m.to)+(m.promotion?'='+m.promotion.toUpperCase():''),promotion:m.promotion,...(rate?rankVariant(s,m,legal):{})};
  next={...next,history:[...s.history,record]};
  if(next.result){if(next.result===winner(s.turn)){record.rating='brilliant';record.explanation='This move wins the game.';}else if(next.result===winner(other(s.turn))){record.rating='blunder';record.explanation='Your king fell through the trapdoor, ending the game.';}return next;}
  const replies=legalMoves(next);if(!replies.length){if(inCheck(next,next.turn)||s.mode==='xiangqi'){record.rating='brilliant';record.explanation='This move ends the game with a win.';return end(next,winner(s.turn),inCheck(next,next.turn)?'Checkmate':'No legal moves');}return end(next,'1/2-1/2','Stalemate');}
  const key=positionKey(next);next={...next,positions:[...s.positions,key]};if(next.positions.filter(v=>v===key).length>=3)return end(next,'1/2-1/2','Threefold repetition');if(next.half>=100||next.history.length>=800)return end(next,'1/2-1/2','Move limit');return next;
 }
+// A category is visible during Secret Identity play, but not the hidden
+// tactical line, exact material values, promotion kind, or piece identities.
+function secretRatingExplanation(rating:RatingCategory|undefined):string{
+ const descriptions:Partial<Record<RatingCategory,string>>={blunder:'A severe avoidable tactical loss.', 'semi-blunder':'A significant avoidable tactical loss.',mistake:'A less accurate move with a concrete cost.',neutral:'A sound or reasonably playable move.',good:'A strong move close to the best found.',brilliant:'A standout or winning move.',forced:'The only legal way to respond.',developing:'A useful early move.','well-known':'A familiar opening idea.'};
+ return (rating?descriptions[rating]??'Move evaluated.':'Not rated yet.')+' Detailed analysis is revealed after the match.';
+}
 export function viewVariant(s:VariantState,color:Side,finished=false):VariantView{
  const secret=s.mode==='secret'&&!finished&&!s.result;const {castle,ep,half,positions,initialBoard,...data}=s;void castle;void ep;void half;void positions;void initialBoard;
- return {...data,board:s.board.map(p=>secret&&p?.color!==color&&p?{color:p.color,kind:'?'}:p),history:s.history.map(m=>secret?{from:m.from,to:m.to,color:m.color,san:m.from+'–'+m.to,rating:'neutral',explanation:'Hidden-information preview. The actual tactical rating is revealed after the match.'}:m),legal:!finished&&s.turn===color?legalMoves(s):[],check:s.phase==='play'&&!s.result&&inCheck(s,color)};
+ return {...data,board:s.board.map(p=>secret&&p?.color!==color&&p?{color:p.color,kind:'?'}:p),history:s.history.map(m=>secret?{from:m.from,to:m.to,color:m.color,san:m.from+'–'+m.to,rating:m.rating,explanation:secretRatingExplanation(m.rating)}:m),legal:!finished&&s.turn===color?legalMoves(s):[],check:s.phase==='play'&&!s.result&&inCheck(s,color),checkedColor:!secret&&s.mode!=='secret'&&s.phase==='play'&&inCheck(s,s.turn)?s.turn:undefined};
 }
 export function variantStrength(elo:number){
  const t=Math.max(0,Math.min(1,(elo-200)/2200));

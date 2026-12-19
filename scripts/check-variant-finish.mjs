@@ -28,6 +28,12 @@ for(const mode of ['teddy960','trapdoor','secret']){
  let s=createVariant(mode);s={...s,phase:'play',board:s.board.map(()=>null),castle:{w:[],b:[]}};
  for(const [sq,color,kind] of [['e1','w','k'],['e8','b','k'],['d1','w','q'],['a5','b','r']])s.board[squareIndex(mode,sq)]={color,kind};
  const hang=move(s,'d1','d5');assert.equal(hang.history.at(-1).rating,'blunder');
- if(mode==='secret')assert.equal(viewVariant(hang,'b').history.at(-1).rating,'neutral');
+ if(mode==='secret'){const view=viewVariant(hang,'b');assert.equal(view.history.at(-1).rating,'blunder');assert(!view.history.at(-1).explanation.includes('d1'));assert.equal(view.checkedColor,undefined);}
 }
 console.log('PASS severe material loss and secret rating redaction');
+for(const mode of ['secret','trapdoor','teddy960']){
+ let s=createVariant(mode);s={...s,phase:'play',board:s.board.map(()=>null),castle:{w:[],b:[]}};
+ for(const [sq,color,kind] of [['e1','w','k'],['h8','b','k'],['e8','b','r']])s.board[squareIndex(mode,sq)]={color,kind};
+ for(const viewer of ['w','b'])assert.equal(viewVariant(s,viewer).checkedColor,mode==='secret'?undefined:'w');
+}
+console.log('PASS checked king visible to both players except Secret Identity');

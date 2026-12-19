@@ -202,4 +202,58 @@ for (const event of [{ kind: 'start', color: 'w' }, { kind: 'start', color: 'b' 
     assert.ok(getTeddyComment(event).length); assert.ok(moods.includes(getTeddyMood(event)));
   });
 }
+check('each mode has its own introductions and results, with no repeats in the pool',()=>{
+ const intros=new Set();
+ for(const mode of ['teddychess','teddy960','secret','trapdoor','xiangqi']){
+  const recent=[];
+  for(let i=0;i<6;i++)recent.push(getTeddyComment({kind:'start',mode,color:'w'},recent));
+  assert.equal(new Set(recent).size,6);
+  for(const text of recent){assert(!intros.has(text));intros.add(text);}
+  for(const result of ['win','loss','draw'])assert(getTeddyComment({kind:'result',mode,result}).length>0);
+ }
+});
+check('situational dialogue covers real tactical motifs and special moves',()=>{
+ const {commentTactic}=module.exports;
+ for(const [tactic,explanation,word] of [
+  ['fork','A sound fork!','fork|two threats|double threat'],
+  ['pin','A sound pin!','pin|restrict|glued|commitment'],
+  ['skewer','A sound skewer!','skewer|line tactic|target in front|behind'],
+  ['discovered','Discovered check!','discovered|opened|line|tactical reveal|other piece'],
+  ['sacrifice','A sound sacrifice!','sacrifice|material|offer|piece'],
+  ['defense','Good defense!','defen|protect|safe'],
+  ['tempo','A useful pawn attack!','pawn|pressure'],
+ ]){
+  assert.equal(commentTactic(explanation),tactic);
+  for(const actor of ['player','teddy'])assert.match(getTeddyComment({kind:'move',actor,rating:'good',tactic}),new RegExp(word,'i'));
+ }
+ assert.equal(commentTactic('This move loses material.'),undefined);
+ for(const special of ['castle','promotion','en-passant'])for(const actor of ['player','teddy'])assert(getTeddyComment({kind:'move',actor,rating:'neutral',special}).length);
+});
+check('secret identity never narrates hidden check, tactic or piece details',()=>{
+ for(const actor of ['player','teddy'])for(const rating of ['good','brilliant','neutral','blunder','forced','developing','well-known']){
+  const recent=[];
+  for(let i=0;i<30;i++){
+   const line=getTeddyComment({kind:'move',mode:'secret',actor,rating,check:true,tactic:'fork',special:'promotion',piece:'q'},recent);
+   assert(!/fork|promotion|check!|queen|rook|bishop|knight|king in check/i.test(line),line);
+   recent.push(line);
+  }
+ }
+ for(const stage of ['arrange','swap','ready'])assert(getTeddyComment({kind:'setup',mode:'secret',stage}).length>0);
+});
+check('trapdoor speaks about actual shrink, warning, and fallen kings',()=>{
+ const drop=getTeddyComment({kind:'move',mode:'trapdoor',actor:'teddy',trapdoor:'drop',removed:3});
+ assert.match(drop,/3 pieces fell/);
+ assert.match(getTeddyComment({kind:'move',mode:'trapdoor',actor:'player',trapdoor:'warning'}),/floor|shrink|trapdoor|outer/i);
+ assert.match(getTeddyComment({kind:'result',mode:'trapdoor',result:'win',reason:'A king fell through the trapdoor'}),/king|floor/i);
+});
+check('hundreds of different lines are reachable over real contexts',()=>{
+ const all=new Set();
+ for(const mode of ['teddychess','teddy960','secret','trapdoor','xiangqi']){
+  const events=[{kind:'start',mode,color:'w'},{kind:'poke',mode},...['win','loss','draw'].map(result=>({kind:'result',mode,result}))];
+  for(const actor of ['player','teddy'])for(const rating of ['blunder','semi-blunder','mistake','neutral','good','brilliant','forced','developing','well-known'])events.push({kind:'move',mode,actor,rating});
+  for(const event of events){const recent=[];for(let i=0;i<50;i++){const text=getTeddyComment(event,recent);recent.push(text);all.add(text);}}
+ }
+ assert(all.size>=300,'reachable unique lines: '+all.size);
+ console.log('Reachable general and mode-specific lines:',all.size);
+});
 console.log(`Passed ${passed} Teddy voice/commentary checks.`);

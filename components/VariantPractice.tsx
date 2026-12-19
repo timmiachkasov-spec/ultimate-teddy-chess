@@ -4,7 +4,7 @@ import {PawPrint,Play,LoaderCircle,RefreshCw,RotateCcw,Volume2,VolumeX,Flag,Trop
 import {type VariantMode,type GameMode} from '@/lib/game-modes';
 import {createVariant,viewVariant,playVariant,setupSwap,readyVariant,teddyVariantMove,other,inCheck,squareIndex,type VariantMove,type VariantState,type Side} from '@/lib/variant-rules';
 import {encodeVariantArchive} from '@/lib/variant-archive';
-import {type TeddyEvent} from '@/lib/teddy-commentary';
+import {commentTactic,type TeddyEvent} from '@/lib/teddy-commentary';
 import VariantBoard from './VariantBoard';
 import MoveBadge,{RATINGS} from './MoveBadge';
 
@@ -32,7 +32,7 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
   if(timer.current)clearTimeout(timer.current);locked.current=false;
   const c=side==='random'?(Math.random()<.5?'w':'b'):side;
   let s=createVariant(mode);if(mode==='secret'){const bot=other(c);for(let i=0;i<6;i++){const base=bot==='w'?56:0;const a=base+Math.floor(Math.random()*8),b=base+Math.floor(Math.random()*8);if(a!==b)s=setupSwap(s,bot,a,b);}s=readyVariant(s,bot);}
-  setGameId(crypto.randomUUID());setPlayer(c);setGameElo(elo);setFlipped(c==='b');setGame(s);setPast([]);setReview(null);setBusy(false);setError('');activateVoice();sayTeddy({kind:'start',color:c,elo});
+  setGameId(crypto.randomUUID());setPlayer(c);setGameElo(elo);setFlipped(c==='b');setGame(s);setPast([]);setReview(null);setBusy(false);setError('');activateVoice();sayTeddy(mode==='secret'?{kind:'setup',mode,stage:'arrange'}:{kind:'start',mode,color:c,elo});
  }
  function saveCompleted(next:VariantState,resignation=false){
   if(!next.result||!gameId||!next.history.length)return;
@@ -40,17 +40,22 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  }
  function applyMove(current:VariantState,m:VariantMove,actor:'player'|'teddy'){
   const next=playVariant(current,m),record=viewVariant(next,player).history.at(-1);
-  const target=current.board[m.to],capture=!!target&&target.color!==current.turn;
+  const target=current.board[m.to],enPassant=mode!=='xiangqi'&&current.board[m.from]?.kind==='p'&&m.to===current.ep&&!target,capture=!!target&&target.color!==current.turn||enPassant;
   setPast(p=>[...p,current]);setGame(next);setError('');setReview(null);playSound(capture,!!next.result);
-  if(next.result){saveCompleted(next);sayTeddy({kind:'result',result:next.result==='1/2-1/2'?'draw':next.result===(player==='w'?'1-0':'0-1')?'win':'loss'});}
-  else sayTeddy({kind:'move',actor,rating:record?.rating,check:inCheck(next,next.turn),capture,san:record?.san,ply:next.history.length});
+  if(next.result){saveCompleted(next);sayTeddy({kind:'result',mode,reason:next.reason??undefined,result:next.result==='1/2-1/2'?'draw':next.result===(player==='w'?'1-0':'0-1')?'win':'loss'});}
+  else {
+   const trapdoor=mode==='trapdoor'?next.ring>current.ring?'drop':next.history.length%12===11?'warning':undefined:undefined;
+   const removed=trapdoor==='drop'?current.board.filter(Boolean).length-next.board.filter(Boolean).length-(capture?1:0):undefined;
+   const special=record?.rookFrom?'castle':m.promotion?'promotion':enPassant?'en-passant':undefined;
+   sayTeddy({kind:'move',mode,actor,rating:record?.rating,check:mode!=='secret'&&inCheck(next,next.turn),capture,san:record?.san,ply:next.history.length,tactic:mode==='secret'?undefined:commentTactic(record?.explanation),special,piece:mode==='secret'?undefined:current.board[m.from]?.kind,trapdoor,removed});
+  }
  }
  function move(m:VariantMove){if(!game||game.turn!==player||locked.current||!playing||review!==null)return;try{activateVoice();applyMove(game,m,'player');}catch(e){setError((e as Error).message);}}
  function bot(){if(!game||!botTurn||locked.current||review!==null)return;locked.current=true;setBusy(true);activateVoice();timer.current=setTimeout(()=>{try{const choice=teddyVariantMove(game,gameElo);if(choice)applyMove(game,choice,'teddy');}catch(e){setError((e as Error).message);}finally{locked.current=false;setBusy(false);timer.current=null;}},1000);}
- function swap(a:number,b:number){if(!game)return;try{setGame(setupSwap(game,player,a,b));setError('');}catch(e){setError((e as Error).message);}}
- function ready(){if(!game)return;try{setGame(readyVariant(game,player));setError('');activateVoice();sayTeddy({kind:'start',color:player,elo:gameElo});}catch(e){setError((e as Error).message);}}
+ function swap(a:number,b:number){if(!game)return;try{setGame(setupSwap(game,player,a,b));setError('');sayTeddy({kind:'setup',mode,stage:'swap'});}catch(e){setError((e as Error).message);}}
+ function ready(){if(!game)return;try{setGame(readyVariant(game,player));setError('');activateVoice();sayTeddy({kind:'setup',mode,stage:'ready'});}catch(e){setError((e as Error).message);}}
  function undo(){if(!game||busy||!playing||review!==null)return;let i=past.length-1;while(i>=0&&past[i].turn!==player)i--;if(i<0)return;setGame(past[i]);setPast(past.slice(0,i));setError('');}
- function resign(){if(!game||!playing||busy||!window.confirm('Resign this game? Teddy wins.'))return;const finished={...game,result:player==='w'?'0-1':'1-0',reason:'You resigned.'};setGame(finished);saveCompleted(finished,true);setReview(null);activateVoice();sayTeddy({kind:'result',result:'loss',resigned:true});}
+ function resign(){if(!game||!playing||busy||!window.confirm('Resign this game? Teddy wins.'))return;const finished={...game,result:player==='w'?'0-1':'1-0',reason:'You resigned.'};setGame(finished);saveCompleted(finished,true);setReview(null);activateVoice();sayTeddy({kind:'result',mode,result:'loss',resigned:true});}
  const dock=(location:string)=>playing&&!setup?<div className={`turn-dock ${location} ${botTurn?'teddy-waiting':''}`}><div><span className="turn-dock-kicker">{botTurn?'YOU CONTROL THE PACE':'YOUR TURN'}</span><strong>{busy?'One paw on the chessboard…':botTurn?'Ready for his next move?':'Find a move Teddy won’t see coming.'}</strong></div><button className="teddy-turn-button" onClick={bot} disabled={!botTurn||busy||review!==null} aria-label="Your turn, Teddy!">{busy?<LoaderCircle className="spin" size={18}/>:<PawPrint size={19}/>}<span>{busy?'Teddy is thinking…':'Your turn, Teddy!'}</span><Play size={13} fill="currentColor"/></button></div>:null;
  const bottom=game?(flipped?'b':'w'):((flipped?other(activeSide):activeSide));
  const status=!game?'Ready to play':result?result==='win'?'You won!':result==='loss'?'Teddy wins!':'Draw':setup?'Arrange your secret pieces':busy?'Teddy is thinking…':review!==null?'Reviewing move '+review:botTurn?'Teddy’s turn':view.check?'Check! Protect your king.':'Your move.';

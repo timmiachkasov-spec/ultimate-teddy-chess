@@ -1,14 +1,31 @@
+import type { GameMode } from './game-modes.ts';
+
 export type TeddyRating =
   | 'blunder' | 'semi-blunder' | 'mistake' | 'neutral' | 'good' | 'brilliant'
   | 'forced' | 'developing' | 'well-known';
 
 export type TeddyMood = 'bright' | 'cheeky' | 'focused' | 'surprised' | 'warm';
 
-export type TeddyEvent =
+type Actor = 'player' | 'teddy';
+type Tactic = 'fork'|'pin'|'skewer'|'discovered'|'sacrifice'|'defense'|'tempo';
+export type TeddyEvent = { mode?: GameMode } & (
   | { kind: 'start'; color?: 'w' | 'b'; elo?: number }
   | { kind: 'poke' }
-  | { kind: 'move'; actor: 'player' | 'teddy'; rating?: TeddyRating; check?: boolean; capture?: boolean; san?: string; ply?: number }
-  | { kind: 'result'; result: 'win' | 'loss' | 'draw'; resigned?: boolean };
+  | { kind: 'setup'; stage: 'arrange' | 'swap' | 'ready' }
+  | { kind: 'move'; actor: Actor; rating?: TeddyRating; check?: boolean; capture?: boolean; san?: string; ply?: number; tactic?: Tactic; special?: 'castle'|'promotion'|'en-passant'; piece?: string; trapdoor?: 'warning'|'drop'; removed?: number }
+  | { kind: 'result'; result: 'win' | 'loss' | 'draw'; resigned?: boolean; reason?: string }
+);
+export function commentTactic(explanation?:string):Tactic|undefined {
+ const text=explanation??'';
+ if(/^A sound sacrifice!/i.test(text))return 'sacrifice';
+ if(/^A sound fork!/i.test(text))return 'fork';
+ if(/^A (sound|useful relative) pin!/i.test(text))return 'pin';
+ if(/^A sound skewer!/i.test(text))return 'skewer';
+ if(/^(Discovered check!|A useful discovered attack!)/i.test(text))return 'discovered';
+ if(/^Good defense!/i.test(text))return 'defense';
+ if(/^A useful pawn attack!/i.test(text))return 'tempo';
+ return undefined;
+}
 
 const PLAYER: Record<TeddyRating, readonly string[]> = {
   blunder: [
@@ -168,10 +185,139 @@ const BOOPS = [
   'I accept payment in treats. Just saying.',
 ];
 
+// More short conversational reactions, deliberately grouped by actual event.
+const EXTRA_PLAYER:Record<TeddyRating,readonly string[]>={
+ blunder:[
+  'Wait, is that a donation? I did not bring a receipt.',
+  'I think your piece just booked a one-way holiday.',
+  'Oh dear. That was a bit of a plot twist.',
+  'I was not expecting a free opportunity today.',
+  'The council of squeaky toys has noticed that.',
+  'We have all made that face after a move.',
+  'That might be expensive. Shall we see what happens?',
+  'I just sat up straight. That tells you something.',
+ ],
+ 'semi-blunder':['Oof. That gives my paws something to work with.','The position just got a little less comfortable for you.','Interesting choice. I would double-check the consequences.','My ears are doing the little radar thing.','A small crack in the plan. Let us see what I can do.','You are making this more dramatic than necessary.'],
+ mistake:['Not disastrous. Just a little untidy.','I think there was a nicer square for that idea.','The chessboard is not going to file a complaint.','A small detour. The main road is still there.','That could be improved, but we have a whole game left.','Hmm. A little more precision next time.'],
+ neutral:['The tension is building. I can feel it in my whiskers.','Okay. No fireworks yet.','A normal move. We are both acting very civilized.','I have absolutely no suspicious plans. Obviously.','Very professional. I should wear a tiny tie.','We are quietly making a very complicated mess.','All right, I am following.','A peaceful moment on an otherwise suspicious board.'],
+ good:['Okay, that was clean.','My very important dog business has been interrupted.','I see what you did there. Respect.','That is a move I would put on the fridge.','You are making me do actual homework.','Nice! The position is getting interesting.','I had a plan. You have complicated it.','I am impressed, and slightly inconvenienced.'],
+ brilliant:['EXCUSE ME? That was excellent!','Someone get this human a biscuit.','I need a moment. That was absurdly good.','The paws are speechless. Almost.','That move deserves its own little trophy.','What a move! I cannot even be mad.','I officially retract my smug expression.','That was cinema.'],
+ forced:['Well, the menu only had one item.','That was less of a choice and more of an instruction.','One square or one move. No debate needed.','You found the emergency exit.'],
+ developing:['The team meeting is underway.','Finally, someone got off the sofa.','Your pieces are clocking in for work.','Good morning to that piece.','The back rank is getting less crowded.','Building an army, one appointment at a time.'],
+ 'well-known':['Ah, a certified classic.','The chess textbook would approve.','That opening has been around longer than my favorite toy.','A familiar beginning. A mysterious ending.','I recognize this chapter.','Chess tradition lives on.'],
+};
+const EXTRA_TEDDY:Record<TeddyRating,readonly string[]>={
+ blunder:['I would like to unsubscribe from that move.','That is not what the paw was supposed to do.','I have made an executive error.','My chess credentials are under review.','Pretend you did not see that. Actually, you definitely saw it.','I may have been thinking about lunch.','Oh no. I have become the tactic.','I request a moment of silence for my judgment.'],
+ 'semi-blunder':['That was a questionable decision by the management.','I have introduced unnecessary drama.','The plan has a minor structural issue.','Teddy, what are we doing?','That was ambitious. Perhaps too ambitious.','I will be taking notes on that one.'],
+ mistake:['A little untidy from the dog department.','I could have played that more neatly.','The paws are still warming up.','Not my most elegant bit of chess.','Okay, reset the brain.','We learn. We move on. We have snacks.'],
+ neutral:['Perfectly ordinary. Nothing to report.','I am just putting this here.','That square looks comfortable.','Your move, chief.','The board and I have reached a temporary agreement.','A little quiet plotting never hurt anyone.','I am currently employed as a chess dog.','The next decision belongs to you.'],
+ good:['I quite like what I have done here.','A small step for Teddy, a useful step for my position.','The paperwork has been approved. Your move.','The dog department is open for business.','I think I found something useful.','There we go. A little bit of pressure.','My plan has survived another move.','This is why they pay me in biscuits.'],
+ brilliant:['Oh YES. That felt good.','Please record this for the family group chat.','I would like to thank my paws.','The dog has cooked.','Even I surprised myself with that one.','Officially a very good boy moment.','Chess excellence, delivered by a dog.','I am putting that move on my résumé.'],
+ forced:['The board has given me a very strict instruction.','One legal move? Fine, I will be punctual.','The options department is closed.','No clever speech. Just the necessary move.'],
+ developing:['Welcome to the board, colleague.','Time for the morning shift.','Everyone out of bed. Chess is happening.','My team is assembling.','That piece has officially joined the meeting.','Off the back rank you go.'],
+ 'well-known':['Yes, I have studied. Please act surprised.','A little classical chess from the dog.','I know this chapter. The book is still mostly intact.','A familiar opening, performed by four paws.','This is in the manual.','Nothing wrong with a classic.'],
+};
+type ModeLines={
+ start:readonly string[]; poke:readonly string[]; player:readonly string[]; teddy:readonly string[];
+ good:readonly string[]; bad:readonly string[]; check?:readonly string[]; capture:readonly string[];
+ win:readonly string[]; loss:readonly string[]; draw:readonly string[];
+};
+const MODES:Record<GameMode,ModeLines>={
+ teddychess:{
+  start:['Classic chess. Two kings, one board, one extremely employable dog.','The original TeddyChess! Let us make the opening count.','Welcome to my very official chess office. There is no dress code.','Standard chess. The pieces know their jobs. Do we?','A familiar board and a brand-new argument.','Eight by eight. Unlimited amounts of drama.'],
+  poke:['Boop in classical chess. Approved by the referee.','You cannot castle your way out of a boop.','My nose is not an extra pawn.','I will accept a boop as a formal greeting.'],
+  player:['The original eight-by-eight is keeping us busy.','A little classical chess never gets old.','I am watching the center. And you.','There is always another idea on this board.'],
+  teddy:['Back to the classics. My turn is done.','A little traditional paw work.','Follow the standard rules, cause nonstandard drama.','Classic chess, freshly delivered.'],
+  good:['That is proper classical chess!','The opening may be familiar, but that idea is nicely played.','Good move on the original battlefield.'],
+  bad:['Even the original board has surprises.','Classic chess can be a very unforgiving little animal.','Take a breath. There is more chess to play.'],
+  check:['The royal household has received a formal warning.','We are interrupting this classical game for a royal emergency.'],
+  capture:['The exchange department is certainly busy.','Another piece has left the board. No refund policy.'],
+  win:['You win the original TeddyChess crown! I demand a rematch.','The classic board belongs to you today. Well played.','A clean victory. Your army may now do their little victory dance.'],
+  loss:['The original TeddyChess crown stays with me!','That was a proper classic match. Good game.','Teddy takes the classical board! Until next time.'],
+  draw:['The classic chessboard refuses to choose a winner.','A traditional draw. Shared snacks.'],
+ },
+ teddy960:{
+  start:['Welcome to Chess nine sixty! The back rank has been shuffled. Even my paws are confused.','The pieces have changed seats. Nobody told the king.','Same chess rules, unusual starting seats. My kind of chaos.','New back rank, new plan. The opening book can take a day off.','Chess nine sixty! I have misplaced my usual opening routine.','The board has rearranged the furniture. Let us improvise.'],
+  poke:['Do not reshuffle me as well, please.','My nose was not included in the random back rank.','The bishops changed seats. I did not.','Boop accepted. The pieces stay where they are.'],
+  player:['You seem very comfortable with this unusual arrangement.','The back rank is a puzzle before the game even starts.','No memorized opening schedule today.','Improvisation! A skill I use whenever I hear the snack bag.'],
+  teddy:['A move from the shuffled department.','I am making this opening up as I go.','The pieces have found new jobs.','Unusual positions, usual Teddy confidence.'],
+  good:['Nice! Making the most of this shuffled position.','Good idea. No opening script required.','You are adapting to the new arrangement rather well.'],
+  bad:['The shuffle can be confusing. Stay sharp.','Unusual positions have unusual consequences.','That back rank is still playing tricks on both of us.'],
+  check:['The king has had a strange day since move one. Now check enters the story.','The shuffled royal household is under pressure.'],
+  capture:['A piece has left the shuffled seating chart.','One less employee in this unusual arrangement.'],
+  win:['You conquered the shuffled board! The opening book is impressed.','You adapted better than my paws today. Well played.','The nine sixty crown is yours. I would like another random layout.'],
+  loss:['Teddy wins the shuffled board! Random furniture, reliable paws.','I survived the unusual back rank. Good game.','A nine sixty victory for the dog department.'],
+  draw:['We rearranged everything and still ended up even.','A draw! This random board refuses to pick a side.'],
+ },
+ secret:{
+  start:['Welcome to Secret Identity. My army is disguised, and I am taking this very seriously.','Question marks everywhere! I am basically a detective with paws.','A mystery board! You arrange your pieces, and I will arrange my secrets.','Secret Identity chess. No peeking, no bribery, no interrogating the question marks.','Agent Teddy, reporting for duty. Our identities are classified.','Welcome to the mystery match. My detective badge is imaginary but very official.'],
+  poke:['Agent Teddy cannot confirm or deny that boop.','That was a classified nose tap.','My nose is public information. My pieces are not.','Detective badge remains intact. Carry on.'],
+  player:['Interesting. I am adding that move to the case file.','Another clue on the mystery board.','Very mysterious. I am watching the geometry.','The question marks have not submitted their reports yet.'],
+  teddy:['Classified paw movement completed.','A mysterious move from Agent Teddy.','I will not be answering questions about that operation.','The case continues. Your turn, detective.'],
+  good:['Nice detective work!','A clever decision with limited information.','The mystery is getting interesting. Well played.'],
+  bad:['The mystery board can be tricky.','Even good detectives take a wrong turn.','Keep gathering clues. The case is not closed.'],
+  capture:['A clue has disappeared from the board.','Mystery piece removed. Case file updated.'],
+  win:['Case closed. Detective human wins! I demand a new mystery.','You solved the mystery board. Impressive detective work.','Agent Teddy has been defeated. Your clearance has been upgraded.'],
+  loss:['Case closed! Agent Teddy solved this one.','The mystery crown goes to the paws. Good game.','My disguise department has earned a biscuit.'],
+  draw:['The mystery remains unsolved. A draw!','Neither detective cracked the case. Good game.'],
+ },
+ trapdoor:{
+  start:['Trapdoor chess! The floor is going to disappear. I would avoid the edges.','The board charges rent every twelve moves. The outside squares are evicted.','Welcome to the shrinking battlefield. Please mind the floor.','Apparently this chessboard has structural issues. Stay near the middle.','Every twelve individual moves, the outer ring falls away. This seems wildly unsafe.','Trapdoor TeddyChess. The board is literally running out of space.'],
+  poke:['I am guarding the emergency exit. Boop later.','Do not boop me off the board!','My nose is still safely inside the boundary.','A boop will not delay the trapdoor, unfortunately.'],
+  player:['The center of the board is getting more valuable by the move.','I would not sign a long-term lease on an edge square.','The floor is a third opponent in this match.','Space is a luxury. Every move matters.'],
+  teddy:['I am plotting around the disappearing real estate.','A little paw work on an unstable floor.','The board and I are negotiating for more space.','My pieces have been warned about the building inspection.'],
+  good:['Good move. This board makes space precious.','Smart! You are making the shrinking battlefield work for you.','Nice, a useful move under unusually stressful floor conditions.'],
+  bad:['The trapdoor is already dangerous without extra mistakes.','Careful. The board will not give us more room.','A little setback on a disappearing battlefield.'],
+  check:['The king has a chess problem and a flooring problem.','A royal emergency on an unstable board.'],
+  capture:['One less tenant on the shrinking chessboard.','The piece removal department is very active today.'],
+  win:['You survived the disappearing floor! I did not. Well played.','The shrinking battlefield belongs to you!','You win! Please return the pieces to the parts of the board that still exist.'],
+  loss:['Teddy survived the trapdoor! Victory paw dance.','The shrinking kingdom is mine. Good game!','That was a very dramatic match. My paws made it through.'],
+  draw:['Neither of us conquered the disappearing board. A draw!','Shared glory on whatever floor is left.'],
+ },
+ xiangqi:{
+  start:['Ni hao! Welcome to Xiangqi. My dog diploma in Chinese chess is very real in my imagination.','Ni hao! The river is open, the palaces are ready, and Teddy has arrived.','Welcome to Chinese chess! A horse, a cannon, and a dog walk into a palace.','Xiangqi time! Mind the river, the palace, and the cannon screens.','Ni hao! I have changed boards, but my snack requirements remain unchanged.','Welcome to the nine by ten battlefield. The generals are not allowed out of their palaces.'],
+  poke:['The palace guards have approved that boop.','I am not a cannon screen. Please stop testing that theory.','Boop accepted at the river crossing.','A polite greeting from General Teddy.'],
+  player:['Interesting. The river makes this position a very different puzzle.','The intersections are keeping me busy.','The palace guards are watching.','Chinese chess certainly has its own kind of drama.'],
+  teddy:['A strategic paw on the intersections.','General Teddy is moving things around.','The river is not a swimming pool. I checked.','The palace has received my next instruction.'],
+  good:['Good Xiangqi! The geometry is completely different here.','Nice work on the Chinese chess battlefield.','You are navigating the intersections rather well.'],
+  bad:['Xiangqi can surprise even a dog with a plan.','Careful. The river and palaces change the geometry.','The generals do not like unnecessary adventures.'],
+  check:['A royal warning in the palace!','The general has received an urgent chess appointment.'],
+  capture:['Another piece has left the intersections.','The battlefield inventory has been updated.'],
+  win:['You defeated General Teddy! Nicely played.','The Xiangqi victory is yours. The palace celebrates!','You mastered this battlefield today. Well played.'],
+  loss:['General Teddy takes the victory! Good game.','The palace is celebrating. The paws are taking a bow.','I won Xiangqi! I would like a victory biscuit, please.'],
+  draw:['The generals have agreed to a very awkward peace. A draw!','Nobody wins the river crossing today.'],
+ },
+};
+const TACTICS:Record<Tactic,Record<Actor,readonly string[]>>={
+ fork:{player:['A fork! Two threats with one piece. That is efficient.','Oh no, two targets and only one answer.','You found the fork. I would prefer a spoon.','That double threat is very inconvenient for me.'],teddy:['A fork! One move, multiple problems.','I have two targets and one very happy tail.','That is a tactical fork. No cutlery involved.','Two threats, one paw. Your move.']},
+ pin:{player:['A pin! That piece is having a very restricted day.','You have pinned a piece. Nicely spotted.','That piece is practically glued to the board.','Ah, a pin. Very uncomfortable for my army.'],teddy:['A pin! That piece has a serious commitment now.','I have restricted an enemy piece with a little geometry.','The pin is in place. Your move.','That was a useful little restriction.']},
+ skewer:{player:['A skewer! That is an excellent tactical idea.','Oof. One target in front, another behind it.','You found the skewer. My pieces are not enjoying it.','Very nice line tactic.'],teddy:['A skewer! There is something valuable behind that target.','One piece in the way, another piece in trouble.','That is the skewer I was looking for.','A useful line tactic from these paws.']},
+ discovered:{player:['A discovered attack! I did not enjoy that surprise.','You opened the line and revealed the threat. Nice!','Aha, the other piece was waiting all along.','That discovered attack is very clever.'],teddy:['Surprise! A discovered attack from the piece behind it.','I moved one piece and opened the other attack.','That is a little tactical reveal.','The hidden line is now open. Your move.']},
+ sacrifice:{player:['A sound sacrifice! That is genuinely impressive.','You gave up material for a reason. Great idea.','A sacrifice that actually works? Okay, respect.','The piece was not lost for nothing. Very clever.'],teddy:['A calculated sacrifice. There is a reason for that offer.','I am offering material, not giving it away for nothing.','That sacrifice has a tactical purpose.','Sometimes a piece must go so the plan can work.']},
+ defense:{player:['Nice defense! You spotted the danger.','That is a good way to keep your pieces safe.','I was hoping you would miss that defense.','Good protection. The position is safer.'],teddy:['A useful defense. I like keeping my pieces.','That should make my position a little safer.','The defensive department is doing its job.','Protect the team, then make the plan.']},
+ tempo:{player:['A pawn attacking something valuable. I see the idea.','Nice pawn move. A little threat can be very useful.','That pawn has a surprisingly important job.'],teddy:['A little pawn with a big assignment.','That pawn creates a useful threat.','Small piece, useful pressure.']},
+};
+const SPECIAL:Record<'castle'|'promotion'|'en-passant',Record<Actor,readonly string[]>>={
+ castle:{player:['Castling! The royal relocation service has arrived.','Nice castle. King to safety, rook to work.','Your king has moved house.'],teddy:['Royal relocation complete.','I have moved the king into a new apartment.','Castling! My rook is finally on duty.']},
+ promotion:{player:['Promotion! That pawn just got a career upgrade.','Your pawn made it all the way. Nicely done!','Congratulations to the newest member of your army.'],teddy:['My pawn has been promoted. A tiny employee has become management.','Promotion! That pawn put in the work.','A career upgrade for Team Teddy.']},
+ 'en-passant':{player:['En passant! The fancy pawn capture is here.','You remembered the unusual pawn rule. Nice.'],teddy:['En passant! I practiced saying that.','A very fancy pawn capture by a very ordinary dog.']},
+};
+const SECRET_SETUP:Record<'arrange'|'swap'|'ready',readonly string[]>={
+ arrange:MODES.secret.start,
+ swap:['A little undercover wardrobe change.','The mystery seating chart has been updated.','Agent human is rearranging the team.','Interesting. I am not going to ask who moved.','That arrangement is classified.'],
+ ready:['Both sides locked in. The mystery match begins!','Clearance approved. Time to play, detective.','No more disguises to change. Case officially open.','Agent Teddy is ready. Let the mystery begin.'],
+};
+const TRAPDOOR={
+ warning:['Floor inspection incoming! The outer ring is about to disappear.','Attention! The next shrink is getting very close.','The trapdoor is coming. Mind the outer squares.','The floor is about to get smaller. Check your pieces!'],
+ drop:['WHOOSH! There goes the outer ring.','The board just lost a whole layer. Incredible.','There goes the real estate. Welcome to the smaller board.','The floor has officially been remodeled.','That was a very dramatic bit of furniture removal.'],
+};
+const MORE_BOOPS=['I am a serious professional. That was a serious boop.','The nose is not a move-rating button.','Boop received. Biscuit still pending.','You found the secret dog button.','I am now approximately one percent happier.','My nose has excellent customer service.','No pawns were harmed in that boop.','That is a five-star nose interaction.','Did you just boop a chess grandmaster? Allegedly.','A tiny moment of peace in the middle of chess chaos.'];
 export function getTeddyMood(event: TeddyEvent): TeddyMood {
   if (event.kind === 'poke') return 'cheeky';
-  if (event.kind === 'start') return 'bright';
+  if (event.kind === 'start' || event.kind === 'setup') return 'bright';
   if (event.kind === 'result') return event.result === 'win' ? 'bright' : event.resigned || event.result === 'draw' ? 'warm' : 'cheeky';
+  if (event.trapdoor==='drop') return 'surprised';
+  if (event.trapdoor==='warning') return 'focused';
   if (event.rating === 'brilliant') return event.actor === 'player' ? 'surprised' : 'bright';
   if (event.rating === 'blunder' || event.rating === 'semi-blunder') return event.actor === 'player' ? 'focused' : 'surprised';
   if (event.check || event.rating === 'forced') return 'focused';
@@ -181,30 +327,51 @@ export function getTeddyMood(event: TeddyEvent): TeddyMood {
 
 /** Local, contextual lines; never invents tactics or pretends to be a chat model. */
 export function getTeddyComment(event: TeddyEvent, recent: readonly string[] = []): string {
+  const mode=event.mode??'teddychess', lines=MODES[mode];
   let choices: readonly string[];
-  if (event.kind === 'poke') {
-    choices = BOOPS;
-  } else if (event.kind === 'start') {
-    choices = event.color === 'b'
-      ? ['I’m up first! Watch the paws.', 'White pieces. Big plans. Let’s go!', 'I get the first move. You get the suspense.', 'The board is set. Team Teddy moves first.', 'Alright! I’ll start the trouble.']
-      : ['Your move! Don’t let the cute face fool you.', 'Ears up. Board ready. Show me what you’ve got!', 'A new game! I promise to look innocent.', 'You go first. I’ll be plotting politely.', 'Alright, human. Let’s make some chess happen!'];
-  } else if (event.kind === 'result') {
-    choices = event.result === 'win'
-      ? ['You got me! I demand a very friendly rematch.', 'A win for you! The tail wag is sincere.', 'Well played! I’m going to pretend that was my plan.', 'You win! Fine. I’ll share the victory biscuits.', 'That was YOUR game. Nicely done!']
-      : event.result === 'draw'
-        ? ['A draw! Shared glory. Shared treats.', 'Neither of us budged. Respect.', 'Dead even! That calls for a rematch.', 'A draw. The biscuits are split down the middle.']
-        : event.resigned
-          ? ['Good game. A new board, a new adventure?', 'Alright. We’ll call that one finished. Rematch?', 'Thanks for the game! I’m ready whenever you are.', 'Board reset? I’ll bring the enthusiasm.']
-          : ['Team Teddy! Good game. Fancy a rematch?', 'I got this one! Celebratory tail wag incoming.', 'That’s a win for the paws. Your revenge game next?', 'Good game! I’ll try not to look too pleased.', 'Yes! Biscuit earned. Rematch?'];
-  } else {
-    const category = event.rating ?? 'neutral';
-    // Checks/captures do not override the warning on a bad move or a special rating.
-    choices = category === 'neutral' && event.check ? CHECK[event.actor]
-      : category === 'neutral' && event.capture ? CAPTURE[event.actor]
-      : (event.actor === 'player' ? PLAYER : TEDDY)[category];
+  if(event.kind==='setup'){
+    choices=SECRET_SETUP[event.stage];
+  }else if(event.kind==='poke'){
+    choices=[...lines.poke,...BOOPS,...MORE_BOOPS];
+  }else if(event.kind==='start'){
+    const side=event.color==='b'?'My move first.':'Your move first.';
+    choices=lines.start.map(line=>line+' '+side);
+  }else if(event.kind==='result'){
+    if(event.resigned)choices=['Thanks for the game. Ready whenever you are.','Good game! Let us try another board sometime.','Every game teaches us something.','All right, we will call that one finished.'];
+    else choices=lines[event.result];
+    if(mode==='trapdoor'&&event.reason?.includes('fell through'))choices=event.result==='draw'?['Both kings fell through! The floor won this match.','The trapdoor has defeated both armies. Shared biscuits.']:event.result==='win'?['Oh no! My king fell through the floor. You win!','The floor got my king! Your kingdom survives.']:['My king survived, yours fell through! The trapdoor has spoken.','The floor claimed your king. Good game!'];
+  }else{
+    const category=event.rating??'neutral',actor=event.actor;
+    const good=category==='good'||category==='brilliant';
+    const bad=category==='blunder'||category==='semi-blunder'||category==='mistake';
+    const base=[...(actor==='player'?PLAYER:TEDDY)[category],...(actor==='player'?EXTRA_PLAYER:EXTRA_TEDDY)[category]];
+    // Secret mode cannot expose hidden identities, checks, tactics or promotions.
+    const hidden=mode==='secret';
+    if(mode==='trapdoor'&&event.trapdoor==='drop'){
+      choices=event.removed?TRAPDOOR.drop.map(line=>line+' '+event.removed+' piece'+(event.removed===1?'':'s')+' fell.'):TRAPDOOR.drop;
+    }else if(mode==='trapdoor'&&event.trapdoor==='warning')choices=TRAPDOOR.warning;
+    else if(!hidden&&good&&event.tactic)choices=TACTICS[event.tactic][actor];
+    else if(!hidden&&!bad&&event.special)choices=SPECIAL[event.special][actor];
+    else if(hidden){
+      // These are based only on the public rank and movement, not identities.
+      choices=good?[...lines.good,...lines[actor]]:bad?[...lines.bad,...base.filter(line=>!(/king|queen|pawn|knight|rook|bishop|squirrel/i.test(line)))]:event.capture?lines.capture:category==='forced'?base:category==='developing'||category==='well-known'?base:[...lines[actor],...lines.poke];
+    }else if(bad){
+      // Mode-specific bad lines are neutral about who erred, so keep actor-specific reactions too.
+      choices=[...base,...lines.bad];
+    }else if(event.check&&category!=='brilliant'){
+      choices=[...CHECK[actor],...(lines.check??[]),...(good?base:[])];
+    }else if(event.capture&&category!=='brilliant'){
+      choices=[...CAPTURE[actor],...lines.capture,...(good?base:[])];
+      if(mode==='xiangqi'&&event.piece==='c')choices=[...choices,'Cannon capture! One screen makes all the difference.','The cannon found its screen. That is classic Xiangqi.','A little cannon geometry on the Chinese chessboard.'];
+    }else if(good)choices=[...base,...lines.good];
+    else if(category==='neutral')choices=[...base,...lines[actor]];
+    else choices=base;
   }
-  const unused = choices.filter(line => !recent.slice(-8).includes(line));
-  const pool = unused.length ? unused : choices.filter(line => line !== recent.at(-1));
-  const available = pool.length ? pool : choices;
-  return available[Math.floor(Math.random() * available.length)];
+  // Prefer a line not used in the last 24 comments, then relax the window
+  // for small context-specific pools while still preventing immediate repeats.
+  const unused=choices.filter(line=>!recent.slice(-24).includes(line));
+  const lessRecent=choices.filter(line=>!recent.slice(-5).includes(line));
+  const notLast=choices.filter(line=>line!==recent.at(-1));
+  const pool=unused.length?unused:lessRecent.length?lessRecent:notLast.length?notLast:choices;
+  return pool[Math.floor(Math.random()*pool.length)];
 }

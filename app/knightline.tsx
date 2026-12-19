@@ -17,7 +17,7 @@ import {KnightlineEngine,type MoveRating} from '@/lib/chess-engine';
 import {MoveReviewQueue} from '@/lib/move-review-queue';
 import {RATING_VERSION} from '@/lib/chess-rating';
 import {getStrengthProfile} from '@/lib/teddy-strength';
-import {getTeddyComment,getTeddyMood,type TeddyEvent} from '@/lib/teddy-commentary';
+import {getTeddyComment,getTeddyMood,commentTactic,type TeddyEvent} from '@/lib/teddy-commentary';
 import {useTeddyVoice} from '@/hooks/use-teddy-voice';
 import {DEFAULT_GAME_MODE,GAME_MODES,isGameMode,modeName,type GameMode} from '@/lib/game-modes';
 
@@ -146,9 +146,10 @@ export default function Knightline(){
  function sayTeddy(event:TeddyEvent){
   const now=Date.now();
   if(event.kind==='poke'&&now-lastCommentAt.current<900)return;
-  const text=getTeddyComment(event,recentComments.current);
-  recentComments.current=[...recentComments.current.slice(-7),text];lastCommentAt.current=now;
-  setTeddyComment(text);if(!document.hidden&&(event.kind==='start'||liveView.current))teddyVoiceRef.current.speak(text,{mood:getTeddyMood(event),interrupt:event.kind==='result'});
+  const contextual={...event,mode:event.mode??selectedModeRef.current};
+  const text=getTeddyComment(contextual,recentComments.current);
+  recentComments.current=[...recentComments.current.slice(-23),text];lastCommentAt.current=now;
+  setTeddyComment(text);if(!document.hidden&&(event.kind==='start'||liveView.current))teddyVoiceRef.current.speak(text,{mood:getTeddyMood(contextual),interrupt:event.kind==='result'});
  }
  function updateSession(value:Session){sessionRef.current=value;setSession(value);}
  function updateHistory(value:HistoryMove[]){movesRef.current=value;setHistory(value);}
@@ -172,7 +173,7 @@ export default function Knightline(){
  function cancelReviews(){
   reviewQueue.current?.cancelAll();reviewedMoves.current.clear();reviewRequests.current.clear();setReviewErrors({});
  }
- function enqueueReview(index:number,deep=false,announce?:{capture:boolean;check:boolean}){
+ function enqueueReview(index:number,deep=false,announce?:{capture:boolean;check:boolean;special?:'castle'|'promotion'|'en-passant'}){
   const queue=reviewQueue.current,move=movesRef.current[index];if(!queue||!move)return;
   const sessionId=sessionRef.current.id,token=revision.current,key=moveReviewKey(sessionId,index,move);
   if(pendingReviewKeys.current.has(key))return;
@@ -189,7 +190,7 @@ export default function Knightline(){
     updateHistory(movesRef.current.map((item,i)=>i===index?{...item,rating}:item));
     if(!replayView.current)persist();
     if(announce&&index===movesRef.current.length-1&&liveView.current&&selectedModeRef.current==='teddychess'&&!sessionRef.current.result){
-     sayTeddy({kind:'move',actor:move.color===sessionRef.current.color?'player':'teddy',rating:rating.category,check:announce.check,capture:announce.capture,san:move.san,ply:index+1});
+     sayTeddy({kind:'move',actor:move.color===sessionRef.current.color?'player':'teddy',mode:'teddychess',rating:rating.category,check:announce.check,capture:announce.capture,san:move.san,ply:index+1,tactic:commentTactic(rating.explanation),piece:move.piece,special:announce.special});
     }
    },
    onError:error=>{if(matches())setReviewErrors(errors=>({...errors,[key]:errorMessage(error)}));},
@@ -318,7 +319,7 @@ export default function Knightline(){
   if(!chess.current.isGameOver())return false;
   const s=sessionRef.current;
   const result:GameResult=chess.current.isCheckmate()?(chess.current.turn()===s.color?'loss':'win'):'draw';
-  updateSession({...s,result,playing:false});setBusy(null);playSound(false,true);persist();if(announce)sayTeddy({kind:'result',result});void saveFinishedGame();return true;
+  updateSession({...s,result,playing:false});setBusy(null);playSound(false,true);persist();if(announce)sayTeddy({kind:'result',mode:'teddychess',result});void saveFinishedGame();return true;
  }
  function commitMove(from:string,to:string,promotion:string|undefined,token:number){
   if(token!==revision.current)return false;
@@ -326,7 +327,7 @@ export default function Knightline(){
   if(!m)return false;
   const item={...toHistory(m),playedAt:Date.now()};const index=movesRef.current.length;
   updateHistory([...movesRef.current,item]);setFen(chess.current.fen());setView(null);playSound(Boolean(m.captured));persist();
-  enqueueReview(index,false,{capture:!!m.captured,check:chess.current.isCheck()});
+  enqueueReview(index,false,{capture:!!m.captured,check:chess.current.isCheck(),special:m.isKingsideCastle()||m.isQueensideCastle()?'castle':m.isPromotion()?'promotion':m.isEnPassant()?'en-passant':undefined});
   finishIfNeeded();
   return true;
  }
@@ -362,7 +363,7 @@ export default function Knightline(){
   chess.current=new Chess();
   chess.current.header('Event','Ultimate Teddy Chess','White',color==='w'?(accountRef.current.profile?.username??'You'):'Teddy','Black',color==='b'?(accountRef.current.profile?.username??'You'):'Teddy','BlackElo',color==='w'?String(elo):'?','WhiteElo',color==='b'?String(elo):'?');
   chess.current.setHeader('UTCMode','TeddyChess');
-  setReviewing(false);updateSession(s);updateHistory([]);setFen(chess.current.fen());setView(null);setFlipped(color==='b');setModal(null);setBusy(null);setSavedStatus('');setTab('play');persist();sayTeddy({kind:'start',color,elo});
+  setReviewing(false);updateSession(s);updateHistory([]);setFen(chess.current.fen());setView(null);setFlipped(color==='b');setModal(null);setBusy(null);setSavedStatus('');setTab('play');persist();sayTeddy({kind:'start',mode:'teddychess',color,elo});
  }
  function newGame(){if(session.playing&&history.length){setModal('new');return;}startGame();}
  function undo(){
@@ -373,7 +374,7 @@ export default function Knightline(){
   updateHistory(movesRef.current.slice(0,-n));setFen(chess.current.fen());setView(null);persist();setNotice('Taken back. Try a different idea.');
  }
  function resign(){
-  revision.current++;actionLock.current=false;cancelReviews();updateSession({...sessionRef.current,playing:false,result:'loss',resignation:true});setBusy(null);setModal(null);persist();sayTeddy({kind:'result',result:'loss',resigned:true});void saveFinishedGame();
+  revision.current++;actionLock.current=false;cancelReviews();updateSession({...sessionRef.current,playing:false,result:'loss',resignation:true});setBusy(null);setModal(null);persist();sayTeddy({kind:'result',mode:'teddychess',result:'loss',resigned:true});void saveFinishedGame();
   const index=movesRef.current.length-1;
   if(index>=0&&!movesRef.current[index].rating)enqueueReview(index);
  }

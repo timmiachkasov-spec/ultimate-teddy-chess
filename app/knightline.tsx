@@ -5,7 +5,8 @@ import {Chess, type Color, type Move} from 'chess.js';
 import {PawPrint,ChevronDown,ChevronLeft,ChevronRight,ChevronsLeft,ChevronsRight,RotateCcw,RefreshCw,Volume2,VolumeX,Flag,X,Camera,UserRound,Info,LoaderCircle,BookOpen,Trophy,Download,ArrowLeft,Plus,Play,Flame,Sparkles,Swords,SlidersHorizontal} from 'lucide-react';
 import Board from '@/components/Board';
 import OnlinePlay from '@/components/OnlinePlay';
-import VariantPractice from '@/components/VariantPractice';
+import VariantReplay from '@/components/VariantReplay';
+import VariantPractice,{type VariantSave} from '@/components/VariantPractice';
 import AccountDialog,{type AccountProfile,type AccountOperation} from '@/components/AccountDialog';
 import ChessPiece from '@/components/ChessPiece';
 import MoveBadge,{RATINGS,type RatingCategory} from '@/components/MoveBadge';
@@ -84,11 +85,35 @@ export default function Knightline(){
  const [view,setView]=useState<number|null>(null);
  const [account,setAccount]=useState<Account>(EMPTY_ACCOUNT);
  const [accountLoading,setAccountLoading]=useState(true);
+ const [olderLoading,setOlderLoading]=useState(false);
  const [tab,setTab]=useState<'play'|'online'|'games'>('play');
  const [modal,setModal]=useState<'account'|'guide'|'new'|'resign'|null>(null);
  const [photoBusy,setPhotoBusy]=useState(false);
  const [notice,setNotice]=useState('');
  const [savedStatus,setSavedStatus]=useState('');
+ const [variantSaveStates,setVariantSaveStates]=useState<Record<string,string>>({});
+ const [variantReplay,setVariantReplay]=useState<SavedGame|null>(null);
+ const variantQueue=useRef<Array<{owner:string|null;game:VariantSave}>>([]);
+ const receipts=useRef<Record<string,string>>({});
+ const sendingVariants=useRef(false);
+ const queueLoaded=useRef(false);
+ const VARIANT_QUEUE_KEY='utc.pending-variant-games.v1';
+ function loadVariantQueue(){if(queueLoaded.current)return;queueLoaded.current=true;try{const saved=JSON.parse(localStorage.getItem(VARIANT_QUEUE_KEY)??'[]');if(Array.isArray(saved))variantQueue.current=saved.filter(item=>item&&item.game&&typeof item.game.id==='string');const stored=JSON.parse(localStorage.getItem('utc.saved-practice-receipts.v1')??'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))receipts.current=stored;}catch{}}
+ function persistVariantQueue(){try{localStorage.setItem(VARIANT_QUEUE_KEY,JSON.stringify(variantQueue.current));localStorage.setItem('utc.saved-practice-receipts.v1',JSON.stringify(Object.fromEntries(Object.entries(receipts.current).slice(-600))));}catch{setNotice('Device storage is full. Keep UTC open until your match saves.');}}
+ function queueVariantGame(game:VariantSave){loadVariantQueue();const owner=accountRef.current.profile?.username??null;if(receipts.current[game.id]){setVariantSaveStates(old=>({...old,[game.id]:receipts.current[game.id]===owner?'Saved to your games':'Saved to your previous account'}));return;}const queued=variantQueue.current.find(item=>item.game.id===game.id);if(queued?.owner&&queued.owner!==owner){setVariantSaveStates(old=>({...old,[game.id]:'Pending in your previous account'}));return;}if(!queued)variantQueue.current.push({owner,game});persistVariantQueue();setVariantSaveStates(old=>({...old,[game.id]:owner?'Saving your game…':'Sign in to save this game'}));void flushVariantGames();}
+ async function flushVariantGames(){
+  loadVariantQueue();const owner=accountRef.current.profile?.username;if(!owner||sendingVariants.current||accountMutation.current)return;
+  sendingVariants.current=true;const epoch=accountEpoch.current;let changed=false;
+  try{for(const item of [...variantQueue.current]){
+    if(epoch!==accountEpoch.current||accountMutation.current)break;
+    if(item.owner&&item.owner!==owner)continue;item.owner=owner;persistVariantQueue();setVariantSaveStates(old=>({...old,[item.game.id]:'Saving your game…'}));
+    try{await api('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...item.game,expectedUsername:owner})});receipts.current[item.game.id]=owner;variantQueue.current=variantQueue.current.filter(q=>q.game.id!==item.game.id);persistVariantQueue();changed=true;setVariantSaveStates(old=>({...old,[item.game.id]:'Saved to your games'}));}
+    catch(e){setVariantSaveStates(old=>({...old,[item.game.id]:'Could not save. Retry saving.'}));if(e instanceof AccountRequestError&&e.status===401)break;}
+   }}finally{sendingVariants.current=false;if(changed)void refreshAccount();}
+ }
+ useEffect(()=>{loadVariantQueue();if(account.profile)void flushVariantGames();},[account.profile?.username,accountLoading]);
+ useEffect(()=>{const retry=()=>void flushVariantGames();window.addEventListener('online',retry);return()=>window.removeEventListener('online',retry);},[]);
+
  const [reviewing,setReviewing]=useState(false);
  const replayView=useRef(false);replayView.current=reviewing;
  const [accountError,setAccountError]=useState('');
@@ -160,13 +185,17 @@ export default function Knightline(){
  async function refreshAccount(recoverGame=false){
   if(accountMutation.current)return;
   const requestId=++accountRequest.current;
-  try{const a=await api('/api/me') as Account;if(requestId!==accountRequest.current)return;if(a.authenticated!==accountRef.current.authenticated||a.profile?.username!==accountRef.current.profile?.username)accountEpoch.current++;accountRef.current=a;setAccount(a);setAccountError('');if(recoverGame&&a.profile&&sessionRef.current.result&&movesRef.current.length)void saveFinishedGame();}
+  try{const a=await api('/api/me') as Account;if(requestId!==accountRequest.current)return;if(a.authenticated!==accountRef.current.authenticated||a.profile?.username!==accountRef.current.profile?.username){accountEpoch.current++;setVariantReplay(null);}accountRef.current=a;setAccount(a);setAccountError('');if(recoverGame&&a.profile&&sessionRef.current.result&&movesRef.current.length)void saveFinishedGame();}
   catch(e){if(requestId===accountRequest.current){setAccountError(errorMessage(e));if(e instanceof AccountRequestError&&e.status===401){accountEpoch.current++;accountRef.current=EMPTY_ACCOUNT;setAccount(EMPTY_ACCOUNT);}}}finally{if(requestId===accountRequest.current)setAccountLoading(false);}
+ }
+ async function loadOlderGames(){
+  if(olderLoading||!accountRef.current.profile)return;setOlderLoading(true);const epoch=accountEpoch.current,offset=accountRef.current.games.length;
+  try{const a=await api('/api/me?offset='+offset) as Account;if(epoch!==accountEpoch.current)return;const current=accountRef.current;if(a.profile?.username!==current.profile?.username)return;const merged={...current,games:[...current.games,...a.games.filter(g=>!current.games.some(old=>old.id===g.id))],stats:a.stats};accountRef.current=merged;setAccount(merged);}catch(e){setNotice(errorMessage(e));}finally{setOlderLoading(false);}
  }
  function accountBusyChanged(value:boolean){
   accountMutation.current=value;
   if(value){accountRequest.current++;accountEpoch.current++;setAccountError('');}
-  else void refreshAccount(true);
+  else void refreshAccount(true).then(()=>flushVariantGames());
  }
  function receiveProfile(profile:AccountProfile,operation:AccountOperation){
   accountRequest.current++;
@@ -175,6 +204,7 @@ export default function Knightline(){
   if(operation==='login')setNotice(`Welcome back, ${profile.username}.`);
  }
  function signedOut(){
+  setVariantReplay(null);
   accountRequest.current++;accountRef.current=EMPTY_ACCOUNT;setAccount(EMPTY_ACCOUNT);setAccountLoading(false);setAccountError('');
   setNotice('Signed out of your UTC account.');
   if(sessionRef.current.result&&!replayView.current)setSavedStatus('Sign in to save this game.');
@@ -249,13 +279,10 @@ export default function Knightline(){
  },[tab,modal]);
  async function saveFinishedGame(){
   const s=sessionRef.current;
-  if(accountMutation.current||replayView.current||s.opponentType==='online'||!s.result||!movesRef.current.length)return;
-  if(!accountRef.current.profile){setSavedStatus('Create an account to save this game.');return;}
-  const epoch=accountEpoch.current;
-  setSavedStatus('Saving your game…');
-  try{await api('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,elo:s.elo,color:s.color,result:s.result,pgn:annotatedPgn(),moves:movesRef.current.length,resignation:s.resignation,mode:s.mode})});if(epoch!==accountEpoch.current)return;if(sessionRef.current.id===s.id)setSavedStatus('Saved to your games');void refreshAccount();}
-  catch(e){if(epoch===accountEpoch.current&&sessionRef.current.id===s.id){setSavedStatus('Could not save this game.');setNotice(errorMessage(e));}}
+  if(replayView.current||s.opponentType==='online'||!s.result||!movesRef.current.length||s.mode!=='teddychess')return;
+  queueVariantGame({id:s.id,elo:s.elo,color:s.color,result:s.result,pgn:annotatedPgn(),resignation:s.resignation,mode:s.mode});
  }
+ useEffect(()=>{if(!reviewing&&session.result&&variantSaveStates[session.id])setSavedStatus(variantSaveStates[session.id]);},[variantSaveStates,session.id,session.result,reviewing]);
  function finishIfNeeded(announce=true){
   if(!chess.current.isGameOver())return false;
   const s=sessionRef.current;
@@ -297,9 +324,10 @@ export default function Knightline(){
  }
  function startGame(){
   if(!ready)return;
+  if(sessionRef.current.playing&&movesRef.current.length){updateSession({...sessionRef.current,playing:false,result:'loss',resignation:true});void saveFinishedGame();}
   teddyVoiceRef.current.stop();teddyVoiceRef.current.activate();
   revision.current++;actionLock.current=false;cancelReviews();const color=side==='random'?(Math.random()<.5?'w':'b'):side;
-  const s:Session={id:crypto.randomUUID(),elo,color,playing:true,result:null,resignation:false,mode,opponentType:'teddy',opponentName:'Teddy'};
+  const s:Session={id:crypto.randomUUID(),elo,color,playing:true,result:null,resignation:false,mode:'teddychess',opponentType:'teddy',opponentName:'Teddy'};
   chess.current=new Chess();
   chess.current.header('Event','Ultimate Teddy Chess','White',color==='w'?(accountRef.current.profile?.username??'You'):'Teddy','Black',color==='b'?(accountRef.current.profile?.username??'You'):'Teddy','BlackElo',color==='w'?String(elo):'?','WhiteElo',color==='b'?String(elo):'?');
   chess.current.setHeader('UTCMode','TeddyChess');
@@ -329,7 +357,7 @@ export default function Knightline(){
  }
  function photoClick(){if(!account.profile){openAccount();return;}if(!photoUpload.current&&!accountMutation.current)fileRef.current?.click();}
  function reviewGame(saved:SavedGame){
-  if(saved.mode&&saved.mode!=='teddychess'){setNotice('Open this variant match from Play online → Your rooms to view its final board.');openOnline();return;}
+  if(saved.mode&&saved.mode!=='teddychess'){setVariantReplay(saved);setTab('games');return;}
   if(!ready){setNotice(engineError?'Reconnect Teddy before opening a saved game.':'Teddy is still loading. Open that game again in a moment.');return;}
   if(sessionRef.current.playing&&movesRef.current.length){setNotice('Finish your current game before opening a saved one.');return;}
   teddyVoiceRef.current.stop();
@@ -407,7 +435,7 @@ export default function Knightline(){
       <input id="elo-range" className="elo-slider" type="range" min="200" max="2400" step="100" value={elo} style={{'--range-progress':`${(elo-200)/2200*100}%`} as React.CSSProperties} onChange={e=>setElo(Number(e.target.value))}/>
       <div className="range-labels"><span>200 · Sleepy pup</span><span>2400 · Final boss</span></div>
       <div className="level-choice"><PawPrint size={14}/><span>{levelLabel(elo)}</span><span className="approx-label">Practice estimate</span></div>
-      <p className="strength-description">{experimental?'Variant strength is experimental, not calibrated Elo.':strengthProfile.description}</p>
+      <p className="strength-description">{experimental?(elo<=500?'Beginner: frequent oversights, mostly simple moves.':elo<=1000?'Learning: finds basic tactics and still makes mistakes.':elo<=1600?'Intermediate: compares replies and avoids more traps.':'Advanced: deeper tactical calculation and fewer errors.'):strengthProfile.description}</p>
       {playing&&<p className="current-strength">This game: <strong>{gameElo} Elo target</strong>{elo!==gameElo&&<span>Your new selection starts with a new game.</span>}</p>}
       <div className="choose-side"><span>Play as</span><div className="side-picker"><button className={side==='w'?'chosen':''} aria-label="Play as white" aria-pressed={side==='w'} onClick={()=>setSide('w')}><span className="mini-piece white-piece"/>White</button><button className={side==='random'?'chosen':''} aria-label="Random color" aria-pressed={side==='random'} onClick={()=>setSide('random')}><span className="mini-piece random-piece"/>Random</button><button className={side==='b'?'chosen':''} aria-label="Play as black" aria-pressed={side==='b'} onClick={()=>setSide('b')}><span className="mini-piece black-piece"/>Black</button></div></div>
       <button className="primary-button start-button" onClick={start} disabled={!available||!!failure}>{!available&&!failure?<LoaderCircle size={18} className="spin"/>:<ChessPiece type="n" color="b"/>}{!available?'Getting Teddy ready…':playing?'Start a new game':result?'Play again with Teddy':'Play with Teddy'}</button>
@@ -418,13 +446,13 @@ export default function Knightline(){
  return <div className="app-shell">
   <header className="site-header"><div className="header-inner">
    <button className="brand" onClick={()=>setTab('play')} aria-label="Ultimate Teddy Chess home"><span className="brand-mark"><PawPrint size={26}/></span><span className="brand-title"><small>ULTIMATE</small><strong>Teddy Chess<span className="brand-period">!</span></strong></span></button>
-   <nav aria-label="Main navigation"><button className={tab==='play'?'nav-active':''} onClick={()=>setTab('play')}>Play Teddy</button><button className={tab==='online'?'nav-active':''} onClick={openOnline}>Play online</button><button className={tab==='games'?'nav-active':''} onClick={()=>setTab('games')}>My games</button><button onClick={()=>setModal('guide')}>Move guide</button></nav>
+   <nav aria-label="Main navigation"><button className={tab==='play'?'nav-active':''} onClick={()=>setTab('play')}>Play Teddy</button><button className={tab==='online'?'nav-active':''} onClick={openOnline}>Play online</button><button className={tab==='games'?'nav-active':''} onClick={()=>{setVariantReplay(null);setTab('games');}}>My games</button><button onClick={()=>setModal('guide')}>Move guide</button></nav>
    <button className={`account-button ${account.profile?'signed-in':''}`} onClick={openAccount}><UserRound size={17}/><span>{accountLoading?'Account…':account.profile?.username??'Log in / Sign up'}</span>{account.profile&&<ChevronDown size={14}/>}</button>
   </div></header>
   <main className="main-content">
-   <nav className="utc-mobile-nav" aria-label="Mobile navigation"><button className={tab==='play'?'selected':''} onClick={()=>setTab('play')}>Teddy</button><button className={tab==='online'?'selected':''} onClick={openOnline}>Online</button><button className={tab==='games'?'selected':''} onClick={()=>setTab('games')}>My games</button><button onClick={()=>setModal('guide')}>Move guide</button></nav>
+   <nav className="utc-mobile-nav" aria-label="Mobile navigation"><button className={tab==='play'?'selected':''} onClick={()=>setTab('play')}>Teddy</button><button className={tab==='online'?'selected':''} onClick={openOnline}>Online</button><button className={tab==='games'?'selected':''} onClick={()=>{setVariantReplay(null);setTab('games');}}>My games</button><button onClick={()=>setModal('guide')}>Move guide</button></nav>
    <div className="page-heading"><div><div className="eyebrow"><span className="tiny-line"/>{tab==='online'?'UTC · PLAY TOGETHER':tab==='play'?'THE TEDDY CHESS CLUB':'YOUR CHESS JOURNEY'}</div><h1>{tab==='online'?'Your next rivalry':tab==='play'?(isOnlineReplay?'Game replay':'Time to beat Teddy'):'My games'}<span className="heading-period">.</span></h1><p>{tab==='online'?'Create a room. Share the code. Meet on the board.':tab==='play'?'Make your move. Read your rating. Unleash Teddy.':'Your online matches and Teddy games, saved to your account.'}</p></div><div className="heading-aside"><PawPrint size={17}/><span>{tab==='online'?'Two players. One good rivalry.':'Good dog. Big chess energy.'}</span></div></div>
-   {tab==='play'&&mode!=='teddychess'&&!reviewing?<VariantPractice key={mode} mode={mode} elo={elo} side={side} renderTeddyCard={renderTeddyCard} renderPlayer={(color,playerColor,strength,turn)=>playerRow(color,playerColor,strength,turn,false,'Teddy')} sayTeddy={sayTeddy} activateVoice={()=>teddyVoice.activate()} playSound={playSound} sound={sound} toggleSound={()=>{setSound(!sound);soundRef.current=!sound;localStorage.setItem('knightline.preferences',JSON.stringify({sound:!sound}));}} openGuide={()=>setModal('guide')}/>:tab==='play'?<div className="play-layout">
+   {tab==='play'&&mode!=='teddychess'&&!reviewing?<VariantPractice key={mode} mode={mode} saveGame={queueVariantGame} saveStates={variantSaveStates} openAccount={openAccount} elo={elo} side={side} renderTeddyCard={renderTeddyCard} renderPlayer={(color,playerColor,strength,turn)=>playerRow(color,playerColor,strength,turn,false,'Teddy')} sayTeddy={sayTeddy} activateVoice={()=>teddyVoice.activate()} playSound={playSound} sound={sound} toggleSound={()=>{setSound(!sound);soundRef.current=!sound;localStorage.setItem('knightline.preferences',JSON.stringify({sound:!sound}));}} openGuide={()=>setModal('guide')}/>:tab==='play'?<div className="play-layout">
     <section className="board-column" aria-label="Chess game">
      {playerRow(visibleSide==='w'?'b':'w')}
      <div className={`board-frame ${celebrate?'celebrating':''}`}><Board key={session.id+String(flipped)} fen={displayFen} flipped={flipped} enabled={session.playing&&!teddyTurn&&!busy&&ready&&!engineError&&view===null&&!reviewing} playerColor={session.color} lastMove={last?{from:last.from,to:last.to,category:last.rating?.category,explanation:ratingTooltip(last.rating)}:null} onMove={makeMove}/>{celebrate&&<div className="board-sparkles" key={`${history.length}-${session.result}`} aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--spark':i} as React.CSSProperties}/>)}</div>}</div>
@@ -467,10 +495,11 @@ export default function Knightline(){
        {currentReview&&<p>You can keep playing while this is checked.</p>}
       </div></>:<><span className="analysis-icon">{currentReview?<LoaderCircle className="spin" size={19}/>:<Info size={19}/>}</span><div><h3>{currentReview?(currentReview.deep?'Checking more deeply…':'Rating this move…'):last?'Review this move':'Nine ranks. Real chess ideas.'}</h3><p>{currentReview?'You can keep playing or call Teddy while the badge is checked.':currentReviewError?`Couldn’t rate this move: ${currentReviewError} Your game can continue.`:last?'Get a fresh rating and see the strongest continuation.':'Hover or tap the badge on the last moved piece to see why it earned that rank.'}</p>{last&&<button className="deeper-review" onClick={()=>recheckMove(ply-1)} disabled={!!currentReview||!ready}>{currentReview?<LoaderCircle className="spin" size={14}/>:<Sparkles size={14}/>} {currentReview?'Review in progress…':currentReviewError?'Retry review':'Analyze this move'}</button>}</div></>}
      </section>
-     {session.result&&<section className="result-card"><Trophy size={22}/><h3>{session.result==='win'?(isOnlineReplay?'You won this game!':'You beat the boss!'):session.result==='loss'?(isOnlineReplay?`${opponentName} won this game.`:'Teddy claims the crown.'):'An even match.'}</h3><p>{reviewing?'Revisit the game one move at a time.':session.resignation?'You resigned. A fresh board is waiting.':chess.current.isCheckmate()?'Checkmate. Ready for another round?':'Draw. Every game is a little practice.'}</p>{savedStatus&&<span className="save-status">{savedStatus}</span>}<div><button className="secondary-button" onClick={()=>isOnlineReplay?openOnline():startGame()}>{isOnlineReplay?'Play online':'Play again'}</button><button className="icon-button" aria-label="Download PGN" title="Download PGN" onClick={exportPgn}><Download size={17}/></button>{savedStatus==='Could not save this game.'&&<button className="text-button" onClick={()=>void saveFinishedGame()}>Retry saving</button>}</div></section>}
+     {session.result&&<section className="result-card"><Trophy size={22}/><h3>{session.result==='win'?(isOnlineReplay?'You won this game!':'You beat the boss!'):session.result==='loss'?(isOnlineReplay?`${opponentName} won this game.`:'Teddy claims the crown.'):'An even match.'}</h3><p>{reviewing?'Revisit the game one move at a time.':session.resignation?'You resigned. A fresh board is waiting.':chess.current.isCheckmate()?'Checkmate. Ready for another round?':'Draw. Every game is a little practice.'}</p>{savedStatus&&<span className="save-status">{savedStatus}</span>}<div><button className="secondary-button" onClick={()=>isOnlineReplay?openOnline():startGame()}>{isOnlineReplay?'Play online':'Play again'}</button><button className="icon-button" aria-label="Download PGN" title="Download PGN" onClick={exportPgn}><Download size={17}/></button>{savedStatus.includes('Retry')&&<button className="text-button" onClick={()=>void saveFinishedGame()}>Retry saving</button>}</div></section>}
     </aside>
    </div>:tab==='online'?<OnlinePlay authenticated={account.authenticated} profile={account.profile} accountLoading={accountLoading} onAccount={openAccount} onFinished={()=>void refreshAccount()} initialCode={initialRoomCode} mode={mode} onMode={setMode}/>:<section className="games-section">
-    {!account.profile?<div className="empty-account"><span className="empty-account-icon"><UserRound size={30}/></span><h2>Make your next move yours.</h2><p>Sign in to your UTC account to create online rooms, keep your games, and revisit your moves on any device.</p><button className="primary-button" onClick={openAccount}>Create your account</button></div>:<><div className="stats-row"><div><span>Games played</span><strong>{account.stats.played}</strong></div><div><span>Won</span><strong>{account.stats.wins}</strong></div><div><span>Drawn</span><strong>{account.stats.draws}</strong></div><div><span>Win rate</span><strong>{account.stats.played?Math.round(account.stats.wins/account.stats.played*100):0}<small>%</small></strong></div></div><div className="games-list"><div className="section-title"><h3>Recent games</h3><button className="text-button" onClick={()=>setTab('play')}><Plus size={16}/> Play a game</button></div>{account.games.length?account.games.map(game=><button className="saved-game" key={game.id} onClick={()=>reviewGame(game)}><span className={`result-token ${game.result}`}>{game.result==='win'?<Trophy size={19}/>:game.result==='loss'?<PawPrint size={19}/>:<span>½</span>}</span><div><strong>You vs. {game.opponentType==='online'?(game.opponentName??'Player'):'Teddy'}</strong><span>{game.opponentType==='online'?'Online · '+modeName(game.mode??DEFAULT_GAME_MODE):`${game.elo} Elo · TeddyChess`} · {game.color==='w'?'White':'Black'} · {Math.ceil(game.moves/2)} turns</span></div><div className="game-result"><strong>{game.result==='win'?'Won':game.result==='loss'?'Lost':'Draw'}</strong><span>{new Date(game.createdAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div><ChevronRight size={18}/></button>):<div className="no-games"><BookOpen size={28}/><h3>A clean scorecard.</h3><p>Your finished games will be saved here.</p><button className="secondary-button" onClick={()=>setTab('play')}>Meet Teddy at the board</button></div>}</div></>}
+    {account.profile&&variantReplay&&variantReplay.mode&&variantReplay.mode!=='teddychess'?<VariantReplay key={variantReplay.id} pgn={variantReplay.pgn} mode={variantReplay.mode} color={variantReplay.color} result={variantReplay.result} opponent={variantReplay.opponentName??'Teddy'} onBack={()=>setVariantReplay(null)}/>:!account.profile?<div className="empty-account"><span className="empty-account-icon"><UserRound size={30}/></span><h2>Make your next move yours.</h2><p>Sign in to your UTC account to create online rooms, keep your games, and revisit your moves on any device.</p><button className="primary-button" onClick={openAccount}>Create your account</button></div>:<><div className="stats-row"><div><span>Games played</span><strong>{account.stats.played}</strong></div><div><span>Won</span><strong>{account.stats.wins}</strong></div><div><span>Drawn</span><strong>{account.stats.draws}</strong></div><div><span>Win rate</span><strong>{account.stats.played?Math.round(account.stats.wins/account.stats.played*100):0}<small>%</small></strong></div></div><div className="games-list"><div className="section-title"><h3>Recent games</h3><button className="text-button" onClick={()=>setTab('play')}><Plus size={16}/> Play a game</button></div>{account.games.length?account.games.map(game=><button className="saved-game" key={game.id} onClick={()=>reviewGame(game)}><span className={`result-token ${game.result}`}>{game.result==='win'?<Trophy size={19}/>:game.result==='loss'?<PawPrint size={19}/>:<span>½</span>}</span><div><strong>You vs. {game.opponentType==='online'?(game.opponentName??'Player'):'Teddy'}</strong><span>{game.opponentType==='online'?'Online · '+modeName(game.mode??DEFAULT_GAME_MODE):`${game.elo} Elo · ${modeName(game.mode??DEFAULT_GAME_MODE)}`} · {game.color==='w'?'White':'Black'} · {Math.ceil(game.moves/2)} turns</span></div><div className="game-result"><strong>{game.result==='win'?'Won':game.result==='loss'?'Lost':'Draw'}</strong><span>{new Date(game.createdAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div><ChevronRight size={18}/></button>):<div className="no-games"><BookOpen size={28}/><h3>A clean scorecard.</h3><p>Your finished games will be saved here.</p><button className="secondary-button" onClick={()=>setTab('play')}>Meet Teddy at the board</button></div>}</div>{account.games.length<account.stats.played&&<button className="secondary-button" disabled={olderLoading} onClick={()=>void loadOlderGames()}>{olderLoading?'Loading…':'Load older games'}</button>}</>}
+    {account.profile&&Object.values(variantSaveStates).some(status=>status.includes('Retry'))&&<div className="inline-error">Some practice games are waiting to be saved.<button onClick={()=>void flushVariantGames()}>Retry saving</button></div>}
     {accountError&&<div className="inline-error">{accountError}<button onClick={()=>void refreshAccount()}>Try again</button></div>}
    </section>}
   </main>
@@ -480,7 +509,7 @@ export default function Knightline(){
   {modal==='account'&&<AccountDialog authenticated={account.authenticated} profile={account.profile} loading={accountLoading} accountError={accountError} photoBusy={photoBusy} onClose={()=>setModal(null)} onBusyChange={accountBusyChanged} onProfile={receiveProfile} onLoggedOut={signedOut} onRefresh={()=>void refreshAccount()} onPhoto={()=>{setModal(null);fileRef.current?.click();}} onGames={()=>{setModal(null);setTab('games');}} onGuest={()=>{setModal(null);setTab('play');}}/>}
   {modal&&modal!=='account'&&<div className="modal-backdrop" onClick={()=>setModal(null)}><section className={`modal ${modal==='guide'?'guide-modal':''}`} role="dialog" aria-modal="true" aria-label={modal==='guide'?'Move rating guide':modal==='new'?'Start a new game':'Resign this game'} onClick={e=>e.stopPropagation()}><button className="modal-close icon-button" aria-label="Close dialog" onClick={()=>setModal(null)}><X size={19}/></button>
    {modal==='guide'?<><div className="eyebrow">EVERY MOVE TELLS A STORY</div><h2>Nine shades of a move.</h2><p>A badge appears at the top-right of the piece just moved — yours or Teddy’s. The next move replaces it.</p><div className="rating-guide">{(Object.entries(RATINGS) as [RatingCategory,typeof RATINGS[RatingCategory]][]).map(([category,r])=><div key={category}><MoveBadge category={category}/><div><h3>{r.name}</h3><p>{r.description}</p></div></div>)}</div><div className="guide-note"><Info size={17}/><p>Quick ratings let you keep playing; Analyze deeper gives the position more time. A fair trade can still give up an advantage, but losing an advantage alone does not automatically earn a red blunder. Brilliant means a best move found consistently, including a quiet move. Forced requires the only legal escape from check. Book and development badges also show move quality in the review. Teddy’s Elo is a practice target; it is not a measured Chess.com, Lichess, or FIDE rating.</p></div><a className="credits-link" href="/engine/NOTICE.md" target="_blank" rel="noreferrer">Powered by Stockfish · Engine credits and license</a></>:
-   modal==='new'?<><span className="modal-emblem"><RefreshCw size={25}/></span><h2>A fresh board?</h2><p>This will end your current practice game and start a new one with Teddy at {elo} Elo.</p><button className="primary-button" onClick={startGame}>Start a new game</button><button className="text-button" onClick={()=>setModal(null)}>Keep playing this game</button></>:
+   modal==='new'?<><span className="modal-emblem"><RefreshCw size={25}/></span><h2>A fresh board?</h2><p>This match will count as a resignation and be saved. Start a new one with Teddy at {elo} Elo.</p><button className="primary-button" onClick={startGame}>Start a new game</button><button className="text-button" onClick={()=>setModal(null)}>Keep playing this game</button></>:
    <><span className="modal-emblem"><Flag size={25}/></span><h2>Give this one to Teddy?</h2><p>This game will count as a loss. You can start another whenever you like.</p><button className="primary-button" onClick={resign}>Resign game</button><button className="text-button" onClick={()=>setModal(null)}>Keep playing</button></>}
   </section></div>}
  </div>;

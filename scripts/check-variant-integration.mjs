@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomBytes,randomUUID} from 'node:crypto';
+import {createVariant,readyVariant,playVariant,legalMoves} from '../lib/variant-rules.ts';
+import {encodeVariantArchive,replayVariantArchive} from '../lib/variant-archive.ts';
 import {startPostgresTestApp} from './postgres-test-harness.mjs';
 let app;
 try{
@@ -31,6 +33,17 @@ try{
   if(mode==='secret')assert(guest.variant.board.some(p=>p?.color==='w'&&p.kind==='k'));
   console.log('PASS production API: '+mode+' room, join, move sync and saved result');
  }
+ for(const mode of ['teddy960','secret','trapdoor','xiangqi']){
+  let game=createVariant(mode);if(mode==='secret')game=readyVariant(readyVariant(game,'w'),'b');
+  game=playVariant(game,legalMoves(game)[0]);game={...game,result:'0-1',reason:'You resigned.'};
+  const body={id:randomUUID(),mode,elo:400,color:'w',result:'loss',pgn:encodeVariantArchive(game),resignation:true,expectedUsername:names[0]};
+  await request('/api/games',{method:'POST',cookie:b,body,status:403});
+  const bad={...body,result:'win'};await request('/api/games',{method:'POST',cookie:a,body:bad,status:400});
+  const saved=(await request('/api/games',{method:'POST',cookie:a,body,status:201})).data.game;
+  assert.equal(saved.mode,mode);assert.equal(replayVariantArchive(saved.pgn).positions.length,1);
+  assert((await request('/api/games',{method:'POST',cookie:a,body,status:200})).data.duplicate);
+  console.log('PASS production API: '+mode+' practice game persisted, validated, owner-safe and idempotent');
+ }
  for(const cookie of [a,b]){const data=(await request('/api/me',{cookie})).data;assert.equal(data.games.filter(g=>g.opponentType==='online'&&g.mode!=='teddychess').length,4);}
- console.log('PASS both account histories contain the four variant matches.');
+ const mine=(await request('/api/me',{cookie:a})).data;assert.equal(mine.games.filter(g=>g.opponentType==='teddy').length,4);assert(mine.games.filter(g=>g.opponentType==='online').every(g=>replayVariantArchive(g.pgn).positions.length===1));console.log('PASS both account histories contain the four variant matches, and all four practice matches are saved.');
 }finally{await app?.cleanup();}

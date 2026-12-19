@@ -1,40 +1,48 @@
 'use client';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {PawPrint,Play,LoaderCircle,RefreshCw,RotateCcw,Volume2,VolumeX,Flag,Trophy,Info,Flame,Sparkles,Swords,BookOpen,ChevronsLeft,ChevronsRight,ChevronLeft,ChevronRight,ArrowLeft} from 'lucide-react';
-import {type VariantMode} from '@/lib/game-modes';
+import {type VariantMode,type GameMode} from '@/lib/game-modes';
 import {createVariant,viewVariant,playVariant,setupSwap,readyVariant,teddyVariantMove,other,inCheck,squareIndex,type VariantMove,type VariantState,type Side} from '@/lib/variant-rules';
+import {encodeVariantArchive} from '@/lib/variant-archive';
 import {type TeddyEvent} from '@/lib/teddy-commentary';
 import VariantBoard from './VariantBoard';
 import MoveBadge,{RATINGS} from './MoveBadge';
 
 type CardProps={playing:boolean;result:unknown;gameElo:number;mood:string;dock:ReactNode;start:()=>void;experimental?:boolean};
-type Props={mode:VariantMode;elo:number;side:Side|'random';renderTeddyCard:(options:CardProps)=>ReactNode;renderPlayer:(color:Side,player:Side,elo:number,turn:Side|null)=>ReactNode;sayTeddy:(e:TeddyEvent)=>void;activateVoice:()=>void;playSound:(capture?:boolean,end?:boolean)=>void;sound:boolean;toggleSound:()=>void;openGuide:()=>void};
-export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPlayer,sayTeddy,activateVoice,playSound,sound,toggleSound,openGuide}:Props){
+export type VariantSave={id:string;mode:GameMode;elo:number;color:Side;result:'win'|'loss'|'draw';pgn:string;resignation:boolean};
+type Props={saveGame:(game:VariantSave)=>void;saveStates:Record<string,string>;openAccount:()=>void;mode:VariantMode;elo:number;side:Side|'random';renderTeddyCard:(options:CardProps)=>ReactNode;renderPlayer:(color:Side,player:Side,elo:number,turn:Side|null)=>ReactNode;sayTeddy:(e:TeddyEvent)=>void;activateVoice:()=>void;playSound:(capture?:boolean,end?:boolean)=>void;sound:boolean;toggleSound:()=>void;openGuide:()=>void};
+export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPlayer,sayTeddy,activateVoice,playSound,sound,toggleSound,openGuide,saveGame,saveStates,openAccount}:Props){
  const [game,setGame]=useState<VariantState|null>(null),[player,setPlayer]=useState<Side>('w'),[gameElo,setGameElo]=useState(elo),[error,setError]=useState(''),[busy,setBusy]=useState(false),[flipped,setFlipped]=useState(false);
+ const [gameId,setGameId]=useState('');
  const [past,setPast]=useState<VariantState[]>([]),[review,setReview]=useState<number|null>(null);
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null),locked=useRef(false),movesRef=useRef<HTMLDivElement>(null);
  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);
  const activeSide=game?player:side==='b'?'b':'w';
  const preview=useRef(createVariant(mode,()=>.5));
  const shown=review===null?game:past[review]??game;
- const view=viewVariant(shown??preview.current,activeSide);
+ const view=viewVariant(shown??preview.current,activeSide,!!game?.result);
  const history=game?viewVariant(game,activeSide).history:[];
  const playing=!!game&&!game.result,setup=game?.phase==='setup',botTurn=playing&&!setup&&game.turn!==player;
  const result=game?.result?game.result==='1/2-1/2'?'draw':game.result===(player==='w'?'1-0':'0-1')?'win':'loss':null;
  const ply=review??history.length,last=view.history.at(-1),pairs=Array.from({length:Math.ceil(history.length/2)},(_,i)=>[history[i*2],history[i*2+1]]);
  useEffect(()=>{if(movesRef.current)movesRef.current.scrollTop=movesRef.current.scrollHeight;},[history.length]);
  function start(){
-  if(playing&&history.length&&!window.confirm('Start a new game? Your current game will end.'))return;
+  if(playing&&history.length&&!window.confirm('Start a new game? This match will be saved as a resignation.'))return;
+  if(playing&&history.length&&game){saveCompleted({...game,result:player==='w'?'0-1':'1-0',reason:'You resigned.'},true);}
   if(timer.current)clearTimeout(timer.current);locked.current=false;
   const c=side==='random'?(Math.random()<.5?'w':'b'):side;
   let s=createVariant(mode);if(mode==='secret'){const bot=other(c);for(let i=0;i<6;i++){const base=bot==='w'?56:0;const a=base+Math.floor(Math.random()*8),b=base+Math.floor(Math.random()*8);if(a!==b)s=setupSwap(s,bot,a,b);}s=readyVariant(s,bot);}
-  setPlayer(c);setGameElo(elo);setFlipped(c==='b');setGame(s);setPast([]);setReview(null);setBusy(false);setError('');activateVoice();sayTeddy({kind:'start',color:c,elo});
+  setGameId(crypto.randomUUID());setPlayer(c);setGameElo(elo);setFlipped(c==='b');setGame(s);setPast([]);setReview(null);setBusy(false);setError('');activateVoice();sayTeddy({kind:'start',color:c,elo});
+ }
+ function saveCompleted(next:VariantState,resignation=false){
+  if(!next.result||!gameId||!next.history.length)return;
+  saveGame({id:gameId,mode,elo:gameElo,color:player,result:next.result==='1/2-1/2'?'draw':next.result===(player==='w'?'1-0':'0-1')?'win':'loss',pgn:encodeVariantArchive(next),resignation});
  }
  function applyMove(current:VariantState,m:VariantMove,actor:'player'|'teddy'){
   const next=playVariant(current,m),record=viewVariant(next,player).history.at(-1);
   const target=current.board[m.to],capture=!!target&&target.color!==current.turn;
   setPast(p=>[...p,current]);setGame(next);setError('');setReview(null);playSound(capture,!!next.result);
-  if(next.result){sayTeddy({kind:'result',result:next.result==='1/2-1/2'?'draw':next.result===(player==='w'?'1-0':'0-1')?'win':'loss'});}
+  if(next.result){saveCompleted(next);sayTeddy({kind:'result',result:next.result==='1/2-1/2'?'draw':next.result===(player==='w'?'1-0':'0-1')?'win':'loss'});}
   else sayTeddy({kind:'move',actor,rating:record?.rating,check:inCheck(next,next.turn),capture,san:record?.san,ply:next.history.length});
  }
  function move(m:VariantMove){if(!game||game.turn!==player||locked.current||!playing||review!==null)return;try{activateVoice();applyMove(game,m,'player');}catch(e){setError((e as Error).message);}}
@@ -42,7 +50,7 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  function swap(a:number,b:number){if(!game)return;try{setGame(setupSwap(game,player,a,b));setError('');}catch(e){setError((e as Error).message);}}
  function ready(){if(!game)return;try{setGame(readyVariant(game,player));setError('');activateVoice();sayTeddy({kind:'start',color:player,elo:gameElo});}catch(e){setError((e as Error).message);}}
  function undo(){if(!game||busy||!playing||review!==null)return;let i=past.length-1;while(i>=0&&past[i].turn!==player)i--;if(i<0)return;setGame(past[i]);setPast(past.slice(0,i));setError('');}
- function resign(){if(!game||!playing||busy||!window.confirm('Resign this game? Teddy wins.'))return;setGame({...game,result:player==='w'?'0-1':'1-0',reason:'You resigned.'});setReview(null);activateVoice();sayTeddy({kind:'result',result:'loss',resigned:true});}
+ function resign(){if(!game||!playing||busy||!window.confirm('Resign this game? Teddy wins.'))return;const finished={...game,result:player==='w'?'0-1':'1-0',reason:'You resigned.'};setGame(finished);saveCompleted(finished,true);setReview(null);activateVoice();sayTeddy({kind:'result',result:'loss',resigned:true});}
  const dock=(location:string)=>playing&&!setup?<div className={`turn-dock ${location} ${botTurn?'teddy-waiting':''}`}><div><span className="turn-dock-kicker">{botTurn?'YOU CONTROL THE PACE':'YOUR TURN'}</span><strong>{busy?'One paw on the chessboard…':botTurn?'Ready for his next move?':'Find a move Teddy won’t see coming.'}</strong></div><button className="teddy-turn-button" onClick={bot} disabled={!botTurn||busy||review!==null} aria-label="Your turn, Teddy!">{busy?<LoaderCircle className="spin" size={18}/>:<PawPrint size={19}/>}<span>{busy?'Teddy is thinking…':'Your turn, Teddy!'}</span><Play size={13} fill="currentColor"/></button></div>:null;
  const bottom=game?(flipped?'b':'w'):((flipped?other(activeSide):activeSide));
  const status=!game?'Ready to play':result?result==='win'?'You won!':result==='loss'?'Teddy wins!':'Draw':setup?'Arrange your secret pieces':busy?'Teddy is thinking…':review!==null?'Reviewing move '+review:botTurn?'Teddy’s turn':view.check?'Check! Protect your king.':'Your move.';
@@ -65,7 +73,7 @@ export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPla
  </section><aside className="side-column">
  {renderTeddyCard({playing,result,gameElo,mood,dock:dock('side-turn-dock'),start,experimental:true})}
  <section className="moves-card"><div className="section-title"><h3>Moves</h3><span>{history.length?`${Math.ceil(history.length/2)} turns`:'A fresh board'}</span></div><div className="move-table-head"><span>#</span><span>White</span><span>Black</span></div><div ref={movesRef} className={`moves-scroll ${history.length?'':'empty'}`}>{history.length?pairs.map((pair,i)=><div className="move-row" key={i}><span>{i+1}.</span>{pair.map((m,j)=>m?<button key={j} className={ply===i*2+j+1?'viewed':''} onClick={()=>setReview(i*2+j+1===history.length?null:i*2+j+1)} disabled={busy}><span>{m.san}</span>{m.rating&&<MoveBadge category={m.rating} small/>}</button>:<span key={j}/>)}</div>):<div className="moves-empty"><BookOpen size={23} strokeWidth={1.4}/><p>Every rivalry starts somewhere.</p><span>Both sides’ moves appear here.</span></div>}</div><div className="move-navigation"><button className="icon-button" aria-label="First position" disabled={!ply||busy} onClick={()=>setReview(0)}><ChevronsLeft size={18}/></button><button className="icon-button" aria-label="Previous move" disabled={!ply||busy} onClick={()=>setReview(Math.max(0,ply-1))}><ChevronLeft size={18}/></button><span>{history.length?`${ply} / ${history.length}`:'—'}</span><button className="icon-button" aria-label="Next move" disabled={ply>=history.length||busy} onClick={()=>setReview(ply+1>=history.length?null:ply+1)}><ChevronRight size={18}/></button><button className="icon-button" aria-label="Latest position" disabled={review===null||busy} onClick={()=>setReview(null)}><ChevronsRight size={18}/></button></div></section>
- <section className={`analysis-card move-review ${last?.rating??''}`} aria-live="polite">{last?.rating?<><MoveBadge category={last.rating}/><div><h3>{RATINGS[last.rating].name}<span>{last.san}</span></h3><p>{last.explanation}</p></div></>:<><span className="analysis-icon"><Info size={19}/></span><div><h3>Nine ranks. Real chess ideas.</h3><p>Hover or tap the last move badge. Variant ratings are provisional.</p></div></>}</section>
- {result&&<section className="result-card"><Trophy size={22}/><h3>{result==='win'?'You beat the boss!':result==='loss'?'Teddy claims the crown.':'An even match.'}</h3><p>{game?.reason}</p><p>Variant practice is not saved to account history yet.</p><button className="secondary-button" onClick={start}>Play again</button></section>}
+ <section className={`analysis-card move-review ${last?.rating??''}`} aria-live="polite">{last?.rating?<><MoveBadge category={last.rating}/><div><h3>{RATINGS[last.rating].name}<span>{last.san}</span></h3><p>{last.explanation}</p></div></>:<><span className="analysis-icon"><Info size={19}/></span><div><h3>Nine ranks. Real chess ideas.</h3><p>Hover or tap the last move badge. Ratings compare legal continuations with a bounded tactical search.</p></div></>}</section>
+ {result&&<section className="result-card"><Trophy size={22}/><h3>{result==='win'?'You beat the boss!':result==='loss'?'Teddy claims the crown.':'An even match.'}</h3><p>{game?.reason}</p><span className="save-status">{saveStates[gameId]??'Saving your game…'}</span>{saveStates[gameId]?.includes('Sign in')&&<button className="text-button" onClick={openAccount}>Sign in to save</button>}{saveStates[gameId]?.includes('Retry')&&<button className="text-button" onClick={()=>game&&saveCompleted(game,game.reason==='You resigned.')}>Retry saving</button>}<button className="secondary-button" onClick={start}>Play again</button></section>}
  </aside></div>;
 }

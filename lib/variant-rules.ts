@@ -5,9 +5,9 @@ export type Kind='p'|'n'|'b'|'r'|'q'|'k'|'a'|'c';
 export type Piece={color:Side;kind:Kind};
 export type Board=(Piece|null)[];
 export type VariantMove={from:number;to:number;promotion?:Kind};
-export type VariantRecord={from:string;to:string;color:Side;san:string;rating?:RatingCategory;explanation?:string};
-export type VariantState={mode:VariantMode;board:Board;turn:Side;ring:number;phase:'setup'|'play';ready:Side[];castle:{w:number[];b:number[]};ep:number|null;half:number;history:VariantRecord[];positions:string[];result:string|null;reason:string|null};
-export type VariantView=Omit<VariantState,'castle'|'ep'|'half'|'positions'|'board'>&{board:(Piece|{color:Side;kind:'?'}|null)[];legal:VariantMove[];check:boolean};
+export type VariantRecord={from:string;to:string;color:Side;san:string;rating?:RatingCategory;explanation?:string;promotion?:Kind};
+export type VariantState={mode:VariantMode;board:Board;turn:Side;ring:number;phase:'setup'|'play';ready:Side[];castle:{w:number[];b:number[]};ep:number|null;half:number;history:VariantRecord[];positions:string[];result:string|null;reason:string|null;initialBoard?:Board};
+export type VariantView=Omit<VariantState,'castle'|'ep'|'half'|'positions'|'board'|'initialBoard'>&{board:(Piece|{color:Side;kind:'?'}|null)[];legal:VariantMove[];check:boolean};
 export const other=(c:Side):Side=>c==='w'?'b':'w';
 const size=(mode:VariantMode)=>mode==='xiangqi'?{w:9,h:10}:{w:8,h:8};
 const coord=(i:number,w:number)=>[i%w,Math.floor(i/w)] as const;
@@ -20,9 +20,9 @@ export function createVariant(mode:VariantMode,rng=Math.random):VariantState{
  const {w,h}=size(mode),board:Board=Array(w*h).fill(null);const rank:Kind[]=mode==='xiangqi'?['r','n','b','a','k','a','b','n','r']:mode==='teddy960'?backRank960(rng):['r','n','b','q','k','b','n','r'];
  for(const color of ['w','b'] as const){const y=color==='w'?h-1:0;rank.forEach((kind,x)=>board[y*w+x]={color,kind});if(mode==='xiangqi'){const dir=color==='w'?-1:1;for(const x of [1,7])board[(y+2*dir)*w+x]={color,kind:'c'};for(const x of [0,2,4,6,8])board[(y+3*dir)*w+x]={color,kind:'p'};}else for(let x=0;x<w;x++)board[(color==='w'?6:1)*w+x]={color,kind:'p'};}
  const rooks=(c:Side)=>board.flatMap((p,i)=>p?.color===c&&p.kind==='r'?[i]:[]);
- const s:VariantState={mode,board,turn:'w',ring:0,phase:mode==='secret'?'setup':'play',ready:[],castle:{w:mode==='secret'||mode==='xiangqi'?[]:rooks('w'),b:mode==='secret'||mode==='xiangqi'?[]:rooks('b')},ep:null,half:0,history:[],positions:[],result:null,reason:null};s.positions=[positionKey(s)];return s;
+ const s:VariantState={mode,board,turn:'w',ring:0,phase:mode==='secret'?'setup':'play',ready:[],castle:{w:mode==='secret'||mode==='xiangqi'?[]:rooks('w'),b:mode==='secret'||mode==='xiangqi'?[]:rooks('b')},ep:null,half:0,history:[],positions:[],result:null,reason:null};s.positions=[positionKey(s)];s.initialBoard=[...board];return s;
 }
-function positionKey(s:VariantState){return s.board.map(p=>p?p.color+p.kind:'--').join('')+s.turn+s.ring+JSON.stringify(s.castle)+s.ep;}
+export function positionKey(s:VariantState){return s.board.map(p=>p?p.color+p.kind:'--').join('')+s.turn+s.ring+JSON.stringify(s.castle)+s.ep;}
 function inside(s:VariantState,x:number,y:number){const {w,h}=size(s.mode);return x>=s.ring&&x<w-s.ring&&y>=s.ring&&y<h-s.ring;}
 const palace=(c:Side,x:number,y:number)=>x>=3&&x<=5&&(c==='w'?y>=7&&y<=9:y>=0&&y<=2);
 function pseudo(s:VariantState,from:number,attack=false):VariantMove[]{
@@ -64,19 +64,178 @@ function applyBoard(s:VariantState,m:VariantMove):VariantState{
 }
 export function legalMoves(s:VariantState,color=s.turn):VariantMove[]{if(s.result||s.phase!=='play')return [];return s.board.flatMap((p,i)=>p?.color===color?[...pseudo(s,i).filter(m=>!inCheck(applyBoard(s,m),color)),...castleChoices(s,i)]:[]);}
 export function setupSwap(s:VariantState,color:Side,from:number,to:number){if(s.phase!=='setup'||s.ready.includes(color)||from===to||s.board[from]?.color!==color||s.board[to]?.color!==color||Math.floor(from/8)!==(color==='w'?7:0)||Math.floor(to/8)!==(color==='w'?7:0))throw Error('Swap two pieces on your own back rank before locking in.');const board=[...s.board];[board[from],board[to]]=[board[to],board[from]];return {...s,board};}
-export function readyVariant(s:VariantState,color:Side){if(s.phase!=='setup'||s.ready.includes(color))throw Error('Your arrangement is already locked.');const ready=[...s.ready,color];const next={...s,ready,phase:ready.length===2?'play' as const:'setup' as const};return {...next,positions:[positionKey(next)]};}
+export function readyVariant(s:VariantState,color:Side){if(s.phase!=='setup'||s.ready.includes(color))throw Error('Your arrangement is already locked.');const ready=[...s.ready,color];const next={...s,ready,phase:ready.length===2?'play' as const:'setup' as const};return {...next,positions:[positionKey(next)],initialBoard:[...next.board]};}
 const winner=(c:Side)=>c==='w'?'1-0':'0-1';
 function end(s:VariantState,result:string,reason:string){return {...s,result,reason};}
-export function playVariant(s:VariantState,m:VariantMove):VariantState{
- const legal=legalMoves(s);const chosen=legal.find(v=>v.from===m.from&&v.to===m.to&&v.promotion===m.promotion);if(!chosen)throw Error('That move is not legal.');
- const p=s.board[m.from]!,captured=s.board[m.to],forced=inCheck(s,s.turn)&&legal.length===1;
- let next=applyBoard(s,m);const record:VariantRecord={color:s.turn,from:squareName(s.mode,m.from),to:squareName(s.mode,m.to),san:squareName(s.mode,m.from)+'–'+squareName(s.mode,m.to)+(m.promotion?'='+m.promotion.toUpperCase():''),rating:forced?'forced':captured&&captured.color!==p.color&&val[captured.kind]>=val[p.kind]?'good':'neutral',explanation:forced?'The only legal way out of check.':captured&&captured.color!==p.color&&val[captured.kind]>=val[p.kind]?'A favorable-looking capture. Variant ratings are a quick material estimate.':'Legal move. Variant ratings are provisional, not Stockfish analysis.'};
- next={...next,history:[...s.history,record]};if(s.mode==='trapdoor'&&next.history.length%12===0){const ring=next.ring+1;const {w}=size(s.mode);next={...next,ring,ep:null,castle:{w:[],b:[]},board:next.board.map((v,i)=>{const [x,y]=coord(i,w);return inside({...next,ring},x,y)?v:null;})};const wKing=next.board.some(p=>p?.color==='w'&&p.kind==='k'),bKing=next.board.some(p=>p?.color==='b'&&p.kind==='k');if(!wKing||!bKing)return end(next,wKing?'1-0':bKing?'0-1':'1/2-1/2',wKing||bKing?'A king fell through the trapdoor':'Both kings fell through the trapdoor');}
+// A single transition function is shared by the rules and search, including trapdoors.
+function transition(s:VariantState,m:VariantMove,ply:number):VariantState {
+ let next=applyBoard(s,m);
+ if(s.mode==='trapdoor'&&ply%12===0){
+  const ring=next.ring+1,{w}=size(s.mode);next={...next,ring,ep:null,castle:{w:[],b:[]},board:next.board.map((p,i)=>{const [x,y]=coord(i,w);return inside({...next,ring},x,y)?p:null;})};
+  const white=next.board.some(p=>p?.color==='w'&&p.kind==='k'),black=next.board.some(p=>p?.color==='b'&&p.kind==='k');
+  if(!white||!black)return end(next,white?'1-0':black?'0-1':'1/2-1/2',white||black?'A king fell through the trapdoor':'Both kings fell through the trapdoor');
+ }
+ return next;
+}
+const material:Record<Kind,number>={p:100,n:320,b:330,r:500,q:900,k:0,a:200,c:450};
+const pieceValue=(s:VariantState,k:Kind)=>s.mode==='xiangqi'?({p:100,n:400,b:200,r:900,q:900,k:0,a:200,c:450}[k]):material[k];
+const MATE=30000;
+function terminal(s:VariantState,perspective:Side,ply=0):number|null{
+ if(!s.result)return null;return s.result==='1/2-1/2'?0:s.result===winner(perspective)?MATE-ply:-MATE+ply;
+}
+function evaluate(s:VariantState,perspective:Side,ply:number){
+ const result=terminal(s,perspective);if(result!==null)return result;
+ const {w,h}=size(s.mode);let score=0;
+ for(let i=0;i<s.board.length;i++){
+  const p=s.board[i];if(!p)continue;const [x,y]=coord(i,w),sign=p.color===perspective?1:-1;
+  const advance=p.color==='w'?h-1-y:y,center=(w-1)/2-Math.abs(x-(w-1)/2)+(h-1)/2-Math.abs(y-(h-1)/2);
+  let value=pieceValue(s,p.kind);
+  if(p.kind==='p')value+=advance*(s.mode==='xiangqi'?8:9)+center*3;
+  else if(p.kind==='n'||p.kind==='b'||p.kind==='c')value+=center*7+(advance>0?13:0);
+  else if(p.kind==='r'||p.kind==='q')value+=center*2;
+  else if(p.kind==='k'&&s.mode!=='trapdoor'&&s.mode!=='xiangqi')value+=advance===0?18:-advance*8;
+  if(s.mode==='trapdoor'){
+   const distance=Math.min(x,y,w-1-x,h-1-y)-s.ring,remaining=12-ply%12;
+   if(distance===0){const urgency=Math.max(0,(6-remaining)/6);value-=p.kind==='k'?110+urgency*1100:pieceValue(s,p.kind)*(.15+urgency*.65);}
+   if(p.kind==='k')value+=distance*45;
+  }
+  score+=sign*value;
+ }
+ return score;
+}
+function ordered(s:VariantState,moves:VariantMove[]){
+ const priority=(m:VariantMove)=>{const victim=s.board[m.to],p=s.board[m.from]!;return (victim&&victim.color!==p.color?10*pieceValue(s,victim.kind)-pieceValue(s,p.kind):0)+(m.promotion?8000:0);};
+ return [...moves].sort((a,b)=>priority(b)-priority(a));
+}
+// Recapture on the contested square before evaluating a leaf. This prevents
+// simple exchanges from being scored as a lost piece just beyond the horizon.
+function exchange(s:VariantState,focus:number,ply:number,depth:number):number{
+ const stand=evaluate(s,s.turn,ply);if(!depth||s.result||focus<0)return stand;
+ const target=s.board[focus];if(!target||target.color===s.turn)return stand;
+ let best=stand;
+ for(const m of s.board.flatMap((p,i)=>p?.color===s.turn?pseudo(s,i).filter(a=>a.to===focus&&!inCheck(applyBoard(s,a),s.turn)):[])){
+  const next=transition(s,m,ply+1);best=Math.max(best,-exchange(next,focus,ply+1,depth-1));
+ }
+ return best;
+}
+function negamax(s:VariantState,depth:number,alpha:number,beta:number,ply:number,budget:{nodes:number},focus:number):number{
+ const endScore=terminal(s,s.turn,ply);if(endScore!==null)return endScore;
+ if(depth===0||--budget.nodes<=0){if(inCheck(s,s.turn)&&!legalMoves(s).length)return -MATE+ply;return exchange(s,focus,ply,2);}
+ const moves=legalMoves(s);if(!moves.length)return inCheck(s,s.turn)||s.mode==='xiangqi'?-MATE+ply:0;
+ let best=-Infinity;
+ for(const m of ordered(s,moves)){
+  const next=transition(s,m,ply+1);const value=-negamax(next,depth-1,-beta,-alpha,ply+1,budget,m.to);
+  best=Math.max(best,value);alpha=Math.max(alpha,value);if(alpha>=beta)break;
+ }
+ return best;
+}
+type Scored={move:VariantMove;score:number};
+function scoreMoves(s:VariantState,moves:VariantMove[],depth:number,nodes:number):Scored[]{
+ const ply=s.history.length+1,budget={nodes};
+ return ordered(s,moves).map(move=>({move,score:-negamax(transition(s,move,ply),depth-1,-Infinity,Infinity,ply,budget,move.to)})).sort((a,b)=>b.score-a.score);
+}
+const sameMove=(a:VariantMove,b:VariantMove)=>a.from===b.from&&a.to===b.to&&a.promotion===b.promotion;
+function balance(s:VariantState,color:Side){
+ const win=terminal(s,color);if(win!==null&&Math.abs(win)>MATE/2)return win;
+ return s.board.reduce((n,p)=>p?n+(p.color===color?1:-1)*pieceValue(s,p.kind):n,0);
+}
+// A separate material check keeps ordinary development, defense and equal
+// exchanges from receiving a severe badge merely for missing a better idea.
+function materialAfterReply(s:VariantState,m:VariantMove){
+ const color=s.turn,ply=s.history.length+1,next=transition(s,m,ply);
+ let worst=balance(next,color);if(next.result)return worst;
+ for(const reply of legalMoves(next)){
+  const target=next.board[reply.to];
+  if(!target&&!(next.ep===reply.to&&next.board[reply.from]?.kind==='p')&&!(next.mode==='trapdoor'&&(ply+1)%12===0)&&!reply.promotion)continue;
+  const after=transition(next,reply,ply+1);let recovered=balance(after,color);
+  if(!after.result)for(const recapture of after.board.flatMap((p,i)=>p?.color===color?pseudo(after,i).filter(a=>a.to===reply.to&&!inCheck(applyBoard(after,a),color)):[])){
+   recovered=Math.max(recovered,balance(transition(after,recapture,ply+2),color));
+  }
+  worst=Math.min(worst,recovered);
+ }
+ return worst;
+}
+function rankVariant(s:VariantState,m:VariantMove,legal:VariantMove[]):{rating:RatingCategory;explanation:string}{
+ if(inCheck(s,s.turn)&&legal.length===1)return {rating:'forced',explanation:'The only legal move that gets your king out of check.'};
+ const choices=scoreMoves(s,legal,2,5000),best=choices[0],played=choices.find(c=>sameMove(c.move,m))!;
+ const loss=Math.max(0,best.score-played.score),p=s.board[m.from]!,victim=s.board[m.to],before=evaluate(s,s.turn,s.history.length);
+ const ownMaterial=materialAfterReply(s,m),bestMaterial=materialAfterReply(s,best.move),materialLoss=balance(s,s.turn)-ownMaterial,materialRegret=bestMaterial-ownMaterial;
+ const losingMate=played.score<-MATE/2&&best.score>-MATE/2;
+ const line=squareName(s.mode,best.move.from)+'–'+squareName(s.mode,best.move.to),diff=(loss/100).toFixed(1);
+ const hint=' A stronger option in the short search was '+line+'.';
+ // Bad grades need a meaningful, concrete cost, not just a small positional preference.
+ if(losingMate||loss>=270&&materialLoss>=250&&materialRegret>=220)return {rating:'blunder',explanation:'The search found a severe tactical or material cost ('+diff+' pawn units versus the best line).'+hint};
+ if(loss>=140&&materialLoss>=135&&materialRegret>=115)return {rating:'semi-blunder',explanation:'This leaves a significant tactical or material disadvantage ('+diff+' pawn units).'+hint};
+ if(loss>=100&&materialRegret>=90&&materialLoss>=75)return {rating:'mistake',explanation:'A more effective move avoids a small material loss ('+diff+' pawn units).'+hint};
+ if(loss<=45&&s.mode==='xiangqi'&&s.history.length===0&&p.kind==='c'&&squareName(s.mode,m.to)==='e2')return {rating:'well-known',explanation:'Central cannon: a familiar Xiangqi opening idea.'};
+ const [,y]=coord(m.from,size(s.mode).w),home=s.turn==='w'?size(s.mode).h-1:0;
+ if(materialLoss<=75&&p.kind!=='k'&&['n','b','c'].includes(p.kind)&&y===home&& !s.history.some(record=>record.color===s.turn&&squareIndex(s.mode,record.from)===m.from))return {rating:'developing',explanation:'This brings a starting piece into play without a large tactical cost.'};
+ if(loss<=8&&choices.length>1&&best.score-choices[1].score>=125&&played.score>before+85)return {rating:'brilliant',explanation:'The short search found this to be the standout tactical move, substantially ahead of the other choices.'};
+ if(loss<=32&&(played.score>before+55||victim&&victim.color!==p.color&&played.score>=before-20))return {rating:'good',explanation:'A strong move close to the best continuation found, with a sound tactical idea.'};
+ if(loss>=140&&best.score>MATE/2&&played.score<MATE/2)return {rating:'mistake',explanation:'A winning continuation was available, but this move did not immediately lose decisive material.'+hint};
+ return {rating:'neutral',explanation:loss<=45?'A sound move that keeps the position steady in the short search.':'A reasonable move; the search found a stronger alternative, but no concrete large material loss.'};
+}
+export function playVariant(s:VariantState,m:VariantMove,rate=true):VariantState{
+ const legal=legalMoves(s);const chosen=legal.find(v=>sameMove(v,m));if(!chosen)throw Error('That move is not legal.');
+ let next=transition(s,m,s.history.length+1);
+ const record:VariantRecord={color:s.turn,from:squareName(s.mode,m.from),to:squareName(s.mode,m.to),san:squareName(s.mode,m.from)+'–'+squareName(s.mode,m.to)+(m.promotion?'='+m.promotion.toUpperCase():''),promotion:m.promotion,...(rate?rankVariant(s,m,legal):{})};
+ next={...next,history:[...s.history,record]};
+ if(next.result){if(next.result===winner(s.turn)){record.rating='brilliant';record.explanation='This move wins the game.';}else if(next.result===winner(other(s.turn))){record.rating='blunder';record.explanation='Your king fell through the trapdoor, ending the game.';}return next;}
  const replies=legalMoves(next);if(!replies.length){if(inCheck(next,next.turn)||s.mode==='xiangqi'){record.rating='brilliant';record.explanation='This move ends the game with a win.';return end(next,winner(s.turn),inCheck(next,next.turn)?'Checkmate':'No legal moves');}return end(next,'1/2-1/2','Stalemate');}
  const key=positionKey(next);next={...next,positions:[...s.positions,key]};if(next.positions.filter(v=>v===key).length>=3)return end(next,'1/2-1/2','Threefold repetition');if(next.half>=100||next.history.length>=800)return end(next,'1/2-1/2','Move limit');return next;
 }
 export function viewVariant(s:VariantState,color:Side,finished=false):VariantView{
- const secret=s.mode==='secret'&&!finished&&!s.result;const {castle,ep,half,positions,...data}=s;void castle;void ep;void half;void positions;
- return {...data,board:s.board.map(p=>secret&&p?.color!==color&&p?{color:p.color,kind:'?'}:p),history:s.history.map(m=>secret?{from:m.from,to:m.to,color:m.color,san:m.from+'–'+m.to,rating:'neutral',explanation:'Piece identities are hidden until the match ends.'}:m),legal:!finished&&s.turn===color?legalMoves(s):[],check:s.phase==='play'&&!s.result&&inCheck(s,color)};
+ const secret=s.mode==='secret'&&!finished&&!s.result;const {castle,ep,half,positions,initialBoard,...data}=s;void castle;void ep;void half;void positions;void initialBoard;
+ return {...data,board:s.board.map(p=>secret&&p?.color!==color&&p?{color:p.color,kind:'?'}:p),history:s.history.map(m=>secret?{from:m.from,to:m.to,color:m.color,san:m.from+'–'+m.to,rating:'neutral',explanation:'Hidden-information preview. The actual tactical rating is revealed after the match.'}:m),legal:!finished&&s.turn===color?legalMoves(s):[],check:s.phase==='play'&&!s.result&&inCheck(s,color)};
 }
-export function teddyVariantMove(s:VariantState,elo:number):VariantMove|undefined{const moves=legalMoves(s);if(!moves.length)return;const random=elo<=500?.7:elo<=1000?.35:.1;if(s.mode==='secret'||Math.random()<random)return moves[pick(moves.length,Math.random)];const score=(m:VariantMove)=>{const next=applyBoard(s,m),target=s.board[m.to],p=s.board[m.from]!;const capture=target&&target.color!==p.color?val[target.kind]:0;const reply=legalMoves(next);const risk=reply.some(r=>r.to===m.to)?val[p.kind]*.7:0;return capture-risk+(m.promotion?6:0)+(inCheck(next,next.turn)?.35:0)+Math.random()*.4;};return moves.map(m=>({m,score:score(m)})).sort((a,b)=>b.score-a.score)[0].m;}
+export function variantStrength(elo:number){
+ const t=Math.max(0,Math.min(1,(elo-200)/2200));
+ return {depth:elo<650?1:elo<1700?2:3,randomChance:.92*Math.pow(1-t,2.1),temperature:Math.max(4,240*Math.pow(1-t,2)),nodes:elo<1700?4000:10000};
+}
+// Infer possible identities from public move geometry, then sample a legal
+// inventory. The search never reads the opponent's true hidden piece kinds.
+function hiddenHypothesis(s:VariantState,rng:()=>number):VariantState{
+ const opponent=other(s.turn),home=opponent==='w'?56:0,pawns=opponent==='w'?48:8;
+ type Token={possible:Kind[];kind?:Kind};
+ const tokens:Token[]=Array.from({length:16},(_,i)=>({possible:i<8?['r','n','b','q','k']:['p']}));
+ const bySquare=new Map<number,number>();for(let i=0;i<8;i++){bySquare.set(home+i,i);bySquare.set(pawns+i,8+i);}
+ for(const r of s.history){
+  const from=squareIndex(s.mode,r.from),to=squareIndex(s.mode,r.to),id=bySquare.get(from);
+  if(r.color===opponent&&id!==undefined){
+   bySquare.delete(from);bySquare.delete(to);bySquare.set(to,id);
+   const dx=Math.abs(from%8-to%8),dy=Math.abs(Math.floor(from/8)-Math.floor(to/8));
+   if(id<8){const allowed:Kind[]=[];if(dx===1&&dy===2||dx===2&&dy===1)allowed.push('n');if(dx===dy)allowed.push('b','q');if(dx===0||dy===0)allowed.push('r','q');if(Math.max(dx,dy)===1)allowed.push('k');const narrowed=tokens[id].possible.filter(k=>allowed.includes(k));if(narrowed.length)tokens[id].possible=narrowed;}
+   else if(Math.floor(to/8)===(opponent==='w'?0:7))tokens[id].possible=['q','r','b','n'];
+  }else if(r.color!==opponent){bySquare.delete(to);}
+ }
+ const remaining:Kind[]=['r','r','n','n','b','b','q','k'];
+ const shuffle=<T,>(a:T[])=>a.map(v=>({v,roll:rng()})).sort((a,b)=>a.roll-b.roll).map(x=>x.v);
+ const assign=(ids:number[],pool:Kind[]):boolean=>{if(!ids.length)return true;const id=ids[0];for(const k of shuffle([...new Set(pool)])){if(!tokens[id].possible.includes(k))continue;tokens[id].kind=k;const rest=[...pool];rest.splice(rest.indexOf(k),1);if(assign(ids.slice(1),rest))return true;}return false;};
+ if(!assign(Array.from({length:8},(_,i)=>i).sort((a,b)=>tokens[a].possible.length-tokens[b].possible.length),remaining))for(let i=0;i<8;i++)tokens[i].kind=remaining[i];
+ for(let i=8;i<16;i++)tokens[i].kind=tokens[i].possible[pick(tokens[i].possible.length,rng)];
+ const board=s.board.map((p,i)=>{if(!p||p.color===s.turn)return p;const id=bySquare.get(i);return {color:opponent,kind:id===undefined?'p' as const:tokens[id].kind??'p'};});
+ // En passant and unusual capture histories can remove a tracked token.
+ // A hypothesis still needs exactly one opposing king.
+ if(!board.some(p=>p?.color===opponent&&p.kind==='k')){const occupied=board.flatMap((p,i)=>p?.color===opponent?[i]:[]);if(occupied.length)board[occupied[pick(occupied.length,rng)]]={color:opponent,kind:'k'};}
+ return {...s,board,castle:{w:[],b:[]}};
+}
+export function teddyVariantMove(s:VariantState,elo:number,rng=Math.random):VariantMove|undefined{
+ const moves=legalMoves(s);if(!moves.length)return;const profile=variantStrength(elo);
+ if(rng()<profile.randomChance)return moves[pick(moves.length,rng)];
+ // In Secret Identity only use visible locations; never inspect hidden piece values.
+ let scores:Scored[];
+ if(s.mode==='secret'){
+  const samples=elo<650?1:elo<1500?2:4,totals=moves.map(move=>({move,score:0}));
+  for(let n=0;n<samples;n++){
+   const hypothetical=hiddenHypothesis(s,rng);
+   for(const scored of scoreMoves(hypothetical,moves,elo<650?1:2,profile.nodes)){
+    const item=totals.find(t=>sameMove(t.move,scored.move))!;item.score+=Math.max(-1800,Math.min(1800,scored.score))/samples;
+   }
+  }
+  scores=totals.sort((a,b)=>b.score-a.score);
+ }else scores=scoreMoves(s,moves,Math.min(profile.depth,2),profile.nodes);
+ // At higher strengths deepen the promising root moves, but keep search bounded.
+ if(s.mode!=='secret'&&profile.depth===3&&scores.length>1)scores=scoreMoves(s,scores.slice(0,10).map(a=>a.move),3,profile.nodes);
+ const best=scores[0].score,weights=scores.map(c=>Math.exp(Math.max(-50,(c.score-best)/profile.temperature)));let roll=rng()*weights.reduce((a,b)=>a+b,0);
+ for(let i=0;i<scores.length;i++){roll-=weights[i];if(roll<=0)return scores[i].move;}return scores[0].move;
+}

@@ -1,3 +1,4 @@
+import {encodeVariantArchive} from './variant-archive.ts';
 import { Chess, type Color, type Move, type Square } from 'chess.js';
 import type { GameMode } from './game-modes.ts';
 import { createVariant, playVariant, setupSwap, readyVariant, squareIndex, viewVariant, type VariantState } from './variant-rules.ts';
@@ -222,7 +223,7 @@ function applyVariantAction(state:RoomGameState,actor:Color,action:OnlineAction,
    else if(action.type==='offer-draw'){if(next.drawOffer!==null)return fail('A draw offer is already pending.');next.drawOffer=actor;}
    else {if(!next.drawOffer||next.drawOffer===actor)return fail('No opponent draw offer to answer.');next.drawOffer=null;if(action.type==='accept-draw')v={...v,result:'1/2-1/2',reason:'Draw by agreement'};}
   }catch(e){if(e instanceof OnlineRulesError)throw e;return fail(e instanceof Error?e.message:'Invalid action.');}
-  if(v.result){next={...next,status:'finished',result:v.result as RoomGameState['result'],reason:v.reason,drawOffer:null,pgn:JSON.stringify({mode:v.mode,board:v.board,history:v.history.map(m=>[m.from,m.to,m.color]),result:v.result})};}
+  if(v.result){next={...next,status:'finished',result:v.result as RoomGameState['result'],reason:v.reason,drawOffer:null,pgn:encodeVariantArchive(v)};}
  }
  return {...next,variant:v,recentRequests:[...state.recentRequests.slice(-(MAX_RECENT_ROOM_REQUESTS-1)),{id:action.requestId,actor}]};
 }

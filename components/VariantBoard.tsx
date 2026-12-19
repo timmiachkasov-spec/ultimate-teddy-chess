@@ -8,12 +8,15 @@ const han={w:{k:'帥',a:'仕',b:'相',n:'馬',r:'車',c:'炮',p:'兵'},b:{k:'將
 const names:Record<string,string>={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn',a:'advisor',c:'cannon','?':'unknown piece'};
 type VisiblePiece=NonNullable<VariantView['board'][number]>;
 type Drag={from:number;piece:VisiblePiece;x:number;y:number;size:number};
-export default function VariantBoard({view,color,enabled,flipped=color==='b',onMove,onSwap}:{view:VariantView;color:Side;enabled:boolean;flipped?:boolean;onMove:(m:VariantMove)=>void;onSwap?:(from:number,to:number)=>void}){
+export default function VariantBoard({view,color,enabled,flipped=color==='b',onMove,onSwap,onCheckSound}:{view:VariantView;color:Side;enabled:boolean;flipped?:boolean;onMove:(m:VariantMove)=>void;onCheckSound?:(position:string)=>void;onSwap?:(from:number,to:number)=>void}){
  const [selected,setSelected]=useState<number|null>(null),[promotion,setPromotion]=useState<VariantMove[]|null>(null),[drag,setDrag]=useState<Drag|null>(null),[pending,setPending]=useState<Drag|null>(null);
  const [w,h]=view.mode==='xiangqi'?[9,10]:[8,8];const last=view.history.at(-1),lastTo=last?squareIndex(view.mode,last.displayTo??last.to):-1,lastFrom=last?squareIndex(view.mode,last.from):-1;
  const boardRef=useRef<HTMLDivElement>(null),gesture=useRef<{from:number;x:number;y:number;dragging:boolean}|null>(null),drop=useRef<{from:number;to:number;x:number;y:number}|null>(null);
  const setup=view.phase==='setup'&&!view.ready.includes(color)&&!!onSwap;
  const signature=view.board.map(p=>p?p.color+p.kind:'--').join('')+view.history.length+view.phase;
+ const checkedKey=onCheckSound&&last&&view.mode!=='secret'&&view.checkedColor===color&&view.board.some(p=>p?.kind==='k'&&p.color===color)?signature:null;
+ const checkSoundRef=useRef(onCheckSound);checkSoundRef.current=onCheckSound;
+ useEffect(()=>{if(checkedKey)checkSoundRef.current?.(checkedKey);},[checkedKey]);
  useEffect(()=>{setSelected(null);setPromotion(null);setDrag(null);setPending(null);gesture.current=null;},[signature,flipped]);
  useEffect(()=>{if(!enabled){setSelected(null);setDrag(null);gesture.current=null;}},[enabled]);
  useEffect(()=>{if(!pending)return;const t=setTimeout(()=>{setPending(null);drop.current=null;},2200);return()=>clearTimeout(t);},[pending]);

@@ -10,8 +10,8 @@ import MoveBadge,{RATINGS} from './MoveBadge';
 
 type CardProps={playing:boolean;result:unknown;gameElo:number;mood:string;dock:ReactNode;start:()=>void;experimental?:boolean};
 export type VariantSave={id:string;mode:GameMode;elo:number;color:Side;result:'win'|'loss'|'draw';pgn:string;resignation:boolean};
-type Props={saveGame:(game:VariantSave)=>void;saveStates:Record<string,string>;openAccount:()=>void;mode:VariantMode;elo:number;side:Side|'random';renderTeddyCard:(options:CardProps)=>ReactNode;renderPlayer:(color:Side,player:Side,elo:number,turn:Side|null)=>ReactNode;sayTeddy:(e:TeddyEvent)=>void;activateVoice:()=>void;playSound:(capture?:boolean,end?:boolean)=>void;sound:boolean;toggleSound:()=>void;openGuide:()=>void};
-export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPlayer,sayTeddy,activateVoice,playSound,sound,toggleSound,openGuide,saveGame,saveStates,openAccount}:Props){
+type Props={saveGame:(game:VariantSave)=>void;saveStates:Record<string,string>;openAccount:()=>void;mode:VariantMode;elo:number;side:Side|'random';renderTeddyCard:(options:CardProps)=>ReactNode;renderPlayer:(color:Side,player:Side,elo:number,turn:Side|null)=>ReactNode;sayTeddy:(e:TeddyEvent)=>void;activateVoice:()=>void;playSound:(capture?:boolean,end?:boolean)=>void;onCheckSound?:(key:string)=>void;sound:boolean;toggleSound:()=>void;openGuide:()=>void};
+export default function VariantPractice({mode,elo,side,renderTeddyCard,renderPlayer,sayTeddy,activateVoice,playSound,onCheckSound,sound,toggleSound,openGuide,saveGame,saveStates,openAccount}:Props){
  const [game,setGame]=useState<VariantState|null>(null),[player,setPlayer]=useState<Side>('w'),[gameElo,setGameElo]=useState(elo),[error,setError]=useState(''),[busy,setBusy]=useState(false),[flipped,setFlipped]=useState(false);
  const [gameId,setGameId]=useState('');
  const [past,setPast]=useState<VariantState[]>([]),[review,setReview]=useState<number|null>(null);

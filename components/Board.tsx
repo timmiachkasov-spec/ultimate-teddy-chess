@@ -6,11 +6,14 @@ import KingArt from './KingArt';
 import MoveBadge, {type RatingCategory} from './MoveBadge';
 
 type LastMove={from:string;to:string;category?:RatingCategory|null;explanation?:string};
-type Props={fen:string;flipped:boolean;enabled:boolean;playerColor:Color;lastMove:LastMove|null;onMove:(from:string,to:string,promotion?:string)=>void};
+type Props={fen:string;flipped:boolean;enabled:boolean;playerColor:Color;lastMove:LastMove|null;onCheckSound?:(position:string)=>void;onMove:(from:string,to:string,promotion?:string)=>void};
 const names:Record<PieceSymbol,string>={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
 
-export default function Board({fen,flipped,enabled,playerColor,lastMove,onMove}:Props){
+export default function Board({fen,flipped,enabled,playerColor,lastMove,onMove,onCheckSound}:Props){
  const chess=useMemo(()=>new Chess(fen),[fen]);
+ const checkedKey=onCheckSound&&lastMove&&chess.turn()===playerColor&&chess.isCheck()?fen:null;
+ const checkSoundRef=useRef(onCheckSound);checkSoundRef.current=onCheckSound;
+ useEffect(()=>{if(checkedKey)checkSoundRef.current?.(checkedKey);},[checkedKey]);
  const [selected,setSelected]=useState<string|null>(null);
  const [drag,setDrag]=useState<{from:string;type:PieceSymbol;color:Color;x:number;y:number;size:number}|null>(null);
  const drop=useRef<{from:string;to:string;x:number;y:number}|null>(null);

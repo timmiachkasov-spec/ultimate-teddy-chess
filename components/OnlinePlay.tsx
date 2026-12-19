@@ -19,6 +19,7 @@ export type OnlinePlayProps = {
   accountLoading: boolean;
   onAccount: () => void;
   onFinished?: () => void;
+  onCheckSound?: (key:string)=>void;
   initialCode?: string;
   mode: GameMode;
   onMode: (m:GameMode)=>void;
@@ -34,7 +35,7 @@ function resultTitle(room: OnlineRoomSummary) {
   return winner === room.yourColor ? 'You won!' : `${playerAt(room, winner)?.username ?? colorName(winner)} won`;
 }
 
-export default function OnlinePlay({ authenticated, profile, accountLoading, onAccount, onFinished, initialCode, mode, onMode }: OnlinePlayProps) {
+export default function OnlinePlay({ authenticated, profile, accountLoading, onAccount, onFinished, onCheckSound, initialCode, mode, onMode }: OnlinePlayProps) {
   const identity = !accountLoading && authenticated && profile ? profile.username : null;
   const online = useOnlineRoom({ identity, initialCode });
   const [side, setSide] = useState<Color | 'random'>('random');
@@ -200,7 +201,7 @@ export default function OnlinePlay({ authenticated, profile, accountLoading, onA
     <div className="online-game-grid"><div className="online-board-column">
       {playerRow(opponentColor(bottomColor))}
       <div className={`board-frame online-board-frame ${v?'variant-board-frame':''} ${room.status === 'waiting' ? 'waiting' : ''}`}>
-        {v?<VariantBoard view={v} color={room.yourColor} flipped={flipped} enabled={variantActing} onMove={m=>{void online.send({type:'move',from:squareName(v.mode,m.from),to:squareName(v.mode,m.to),promotion:m.promotion},{code:room.code,revision:room.revision,fen:room.fen});}} onSwap={(a,b)=>{void online.send({type:'swap',from:squareName(v.mode,a),to:squareName(v.mode,b)},{code:room.code,revision:room.revision,fen:room.fen});}}/>:position ? <Board key={`${room.code}:${room.yourColor}:${flipped}:${room.status}:${viewPly === null ? 'live' : 'replay'}`} fen={displayFen} flipped={flipped} enabled={room.status === 'playing' && yourTurn && viewPly === null && canAct} playerColor={room.yourColor} lastMove={last ? { from: last.from, to: last.to, category:viewPly===null&&rating?.key===ratingKey?rating.value.category:undefined, explanation:viewPly===null&&rating?.key===ratingKey?RATINGS[rating.value.category].description:undefined } : null} onMove={makeMove} /> : <div className="online-board-unavailable"><p>The board needs to be synced.</p><button className="secondary-button" onClick={online.retry}><RefreshCw size={16} />Sync board</button></div>}
+        {v?<VariantBoard onCheckSound={onCheckSound?key=>onCheckSound(room.code+':'+key):undefined} view={v} color={room.yourColor} flipped={flipped} enabled={variantActing} onMove={m=>{void online.send({type:'move',from:squareName(v.mode,m.from),to:squareName(v.mode,m.to),promotion:m.promotion},{code:room.code,revision:room.revision,fen:room.fen});}} onSwap={(a,b)=>{void online.send({type:'swap',from:squareName(v.mode,a),to:squareName(v.mode,b)},{code:room.code,revision:room.revision,fen:room.fen});}}/>:position ? <Board onCheckSound={viewPly===null&&onCheckSound?key=>onCheckSound(room.code+':'+key):undefined} key={`${room.code}:${room.yourColor}:${flipped}:${room.status}:${viewPly === null ? 'live' : 'replay'}`} fen={displayFen} flipped={flipped} enabled={room.status === 'playing' && yourTurn && viewPly === null && canAct} playerColor={room.yourColor} lastMove={last ? { from: last.from, to: last.to, category:viewPly===null&&rating?.key===ratingKey?rating.value.category:undefined, explanation:viewPly===null&&rating?.key===ratingKey?RATINGS[rating.value.category].description:undefined } : null} onMove={makeMove} /> : <div className="online-board-unavailable"><p>The board needs to be synced.</p><button className="secondary-button" onClick={online.retry}><RefreshCw size={16} />Sync board</button></div>}
         {room.status === 'waiting' && <div className="online-waiting-overlay"><span><Users size={24} /></span><strong>A friend-shaped space.</strong><p>Share your invitation to start.</p></div>}
       </div>
       {playerRow(bottomColor)}
